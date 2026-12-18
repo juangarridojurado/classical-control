@@ -1,0 +1,1370 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lazo PID en tiempo real</title>
+<meta name="claude:search" content="Simulador interactivo en tiempo real de un lazo de control PID de un horno o de una cámara frigorífica. Se cambian consigna, modo manual o automático, ganancia o banda proporcional, tiempos integral y derivativo, ruido de medida, filtro de la derivada y perturbaciones, y se ven la variable medida y la salida del controlador. Para clases de control automático.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:#e9eaec;--card:#f6f6f7;--ink:#111214;--mute:#5b6069;--line:#c9ccd1;--acc:#ff4f00;--cB:#1f5fbf;--cG:#6b7078;--cS:#111214}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#141517;--card:#1d1f22;--ink:#e8e9eb;--mute:#9aa0a8;--line:#33363b;--cB:#6aa4ff;--cG:#a3a8b0;--cS:#e8e9eb}}
+:root[data-theme=dark]{--bg:#141517;--card:#1d1f22;--ink:#e8e9eb;--mute:#9aa0a8;--line:#33363b;--cB:#6aa4ff;--cG:#a3a8b0;--cS:#e8e9eb}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Geist,system-ui,sans-serif;overflow-x:clip}
+h1{font-weight:600;font-size:20px;line-height:1.2;margin:0}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.cust{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;margin:2px 0 8px;font-size:13px}.cust[hidden]{display:none}.cust label{display:grid;gap:2px;color:var(--mute)}.cust .cg{grid-column:1/-1}.cust input,.cust select{font-size:14px;padding:3px 6px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink);width:100%;box-sizing:border-box}.cust .btn{align-self:end}.cerr{grid-column:1/-1;margin:0;color:var(--acc);font-size:12.5px;min-height:0}
+
+.lang{margin-left:auto;display:flex;gap:6px;align-self:center}
+.lang button{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:3px;line-height:0;cursor:pointer;opacity:.55}
+.lang button svg{display:block;border-radius:2px}
+.lang button[aria-pressed=true]{opacity:1;border-color:var(--acc)}
+.ft{max-width:1300px;margin:0 auto;padding:4px 16px 18px}
+.ft-in{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;border-top:1px solid var(--line);padding-top:10px;font-size:13px;color:var(--mute)}
+.ft-in b{color:var(--ink);font-weight:600}
+.ft-logos{display:flex;align-items:center;gap:14px;background:#fff;border-radius:8px;padding:4px 10px}
+.ft-logos img{height:46px;width:auto;display:block}
+.ft-lic{margin-left:auto}
+
+.hbtn{margin-left:auto;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600;font-size:16px;line-height:1;color:var(--ink);flex:none;align-self:center}
+.hbtn[aria-expanded=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.hbtn+.lang{margin-left:8px}
+.hlp{max-width:1300px;margin:2px auto 4px;padding:0 16px}
+.hlp>div{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--cB);border-radius:10px;padding:10px 16px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 24px;font-size:14px}
+@media(max-width:900px){.hlp>div{grid-template-columns:1fr}}
+.hlp h3{font-size:14px;font-weight:600;margin:4px 0 4px;color:var(--cB)}
+.hlp figure.bd{grid-column:1/-1;margin:2px 0 8px;max-width:760px}.hlp figure.bd svg{width:100%;height:auto;display:block}
+.hlp p,.hlp ol,.hlp ul{margin:0 0 6px}.hlp ol,.hlp ul{padding-left:18px}.hlp li{margin:2px 0}
+
+.sbtn{margin-left:auto;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--card);cursor:pointer;color:var(--ink);flex:none;align-self:center;display:grid;place-items:center;padding:0}
+.sbtn svg{width:17px;height:17px}
+.sbtn[aria-expanded=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.sbtn+.hbtn{margin-left:8px}
+.shr{max-width:1300px;margin:2px auto 4px;padding:0 16px}
+.shr>div{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:10px;padding:10px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 20px;font-size:14px;align-items:start}
+.shr p{margin:0 0 6px}.shr small{color:var(--mute);display:block;margin-top:6px}
+.shr input{width:100%;box-sizing:border-box;font-size:13px;padding:5px 7px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink)}
+.shr .shb{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.shr .shb button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:7px;padding:4px 10px;min-height:32px;cursor:pointer;font-size:13px}
+.shr .shq{width:150px;height:150px;background:#fff;border-radius:6px;padding:6px;box-sizing:border-box}
+.shr .shq svg{width:100%;height:100%;display:block}
+@media(max-width:600px){.shr>div{grid-template-columns:1fr}.shr .shq{justify-self:center}}
+
+@media(max-width:760px){main{display:flex!important;flex-direction:column;gap:12px}main>:nth-child(3){display:contents!important}main>:nth-child(1){order:20}main>:nth-child(2){order:21}main>:nth-child(3)>:nth-child(1){order:10}main>:nth-child(3)>:nth-child(2){order:30}main>:nth-child(3)>:nth-child(3){order:40}}
+</style>
+<script>
+var I18N={es:{ft_uni:'Universidad de Córdoba',ft_lic:'Código bajo licencia MIT'},en:{ft_uni:'University of Córdoba',ft_lic:'Code under the MIT license'},zh:{ft_uni:'科尔多瓦大学（西班牙）',ft_lic:'代码采用 MIT 许可证'}};
+var LANG=(function(){try{var q=new URLSearchParams(location.search).get('lang');if(q==='es'||q==='en'||q==='zh')return q;var s=localStorage.getItem('ra-lang');if(s==='es'||s==='en'||s==='zh')return s}catch(e){}return 'es'})();
+function t(k){var d=I18N[LANG]||{};if(d[k]!=null)return d[k];if(LANG==='zh'&&I18N.en[k]!=null)return I18N.en[k];return I18N.es[k]!=null?I18N.es[k]:k}
+var tr=t;
+function applyI18n(){document.documentElement.lang=LANG;
+  document.querySelectorAll('[data-i18n]').forEach(function(e){e.innerHTML=t(e.getAttribute('data-i18n'))});
+  document.querySelectorAll('[data-i18n-title]').forEach(function(e){e.title=t(e.getAttribute('data-i18n-title'))});
+  document.querySelectorAll('[data-i18n-aria]').forEach(function(e){e.setAttribute('aria-label',t(e.getAttribute('data-i18n-aria')))});
+  if(I18N.es.title)document.title=t('title');
+  document.querySelectorAll('.lang button').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-lang')===LANG)})}
+function setLang(l){LANG=l;try{localStorage.setItem('ra-lang',l)}catch(e){}applyI18n();if(window.onLang)window.onLang()}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.lang button');if(b)setLang(b.getAttribute('data-lang'))});
+</script>
+</head>
+<body>
+<style>
+header{padding:10px 16px 4px;max-width:1300px;margin:auto;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 20px}
+header p{margin:0;color:var(--mute);font-size:14px;flex:1 1 400px}
+main{max-width:1300px;margin:auto;padding:6px 16px 20px;display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:12px}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.plots{display:grid;gap:4px;align-self:start}
+canvas{width:100%;display:block}
+#c1{height:clamp(200px,calc((100vh - 190px)*0.55),440px)}#c2{height:clamp(150px,calc((100vh - 190px)*0.45),360px)}
+.read{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13.5px;color:var(--mute)}
+.read b{color:var(--ink);font-weight:600}
+.read .v{display:inline-block;min-width:4.6ch;text-align:right;font-variant-numeric:tabular-nums}
+.read .sat{visibility:hidden}.read .sat.on{visibility:visible}
+#tnow{display:inline-block;min-width:10ch;text-align:right;font-variant-numeric:tabular-nums;margin-right:6px}
+.leg{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:13px;color:var(--mute);align-items:center}
+.leg label{display:flex;gap:5px;align-items:center;cursor:pointer;min-height:26px}
+.sw{width:20px;border-top:3px solid}
+</style>
+<header>
+<h1 data-i18n="h1">Lazo PID en tiempo real</h1>
+<p data-i18n="sub">Simulación en tiempo real. Cambia la consigna, pasa de manual a automático, mete perturbaciones o ruido y ajusta el controlador mientras el proceso evoluciona.</p>
+<button type="button" class="sbtn" id="sbtn" aria-expanded="false" aria-controls="shr" data-i18n-title="shT" data-i18n-aria="shT"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></button><button type="button" class="hbtn" id="hbtn" aria-expanded="false" aria-controls="hlp" data-i18n-title="hlpT" data-i18n-aria="hlpT">?</button><div class="lang" role="group" aria-label="Idioma / Language"><button type="button" data-lang="es" title="Español" aria-label="Español"><svg viewBox="0 0 30 20" width="27" height="18" aria-hidden="true"><rect width="30" height="20" fill="#c60b1e"/><rect y="5" width="30" height="10" fill="#ffc400"/></svg></button><button type="button" data-lang="en" title="English" aria-label="English"><svg viewBox="0 0 60 30" width="27" height="18" preserveAspectRatio="none" aria-hidden="true"><clipPath id="ukc"><path d="M30,15h30v15zv15h-30zh-30v-15zv-15h30z"/></clipPath><path d="M0,0v30h60v-30z" fill="#012169"/><path d="M0,0L60,30M60,0L0,30" stroke="#fff" stroke-width="6"/><path d="M0,0L60,30M60,0L0,30" clip-path="url(#ukc)" stroke="#C8102E" stroke-width="4"/><path d="M30,0v30M0,15h60" stroke="#fff" stroke-width="10"/><path d="M30,0v30M0,15h60" stroke="#C8102E" stroke-width="6"/></svg></button><button type="button" data-lang="zh" title="中文" aria-label="中文"><svg viewBox="0 0 30 20" width="27" height="18" aria-hidden="true"><rect width="30" height="20" fill="#de2910"/><polygon points="5.00,2.00 5.67,4.07 7.85,4.07 6.09,5.35 6.76,7.43 5.00,6.15 3.24,7.43 3.91,5.35 2.15,4.07 4.33,4.07" fill="#ffde00"/><polygon points="10.39,1.08 10.33,1.80 11.00,2.09 10.29,2.25 10.22,2.97 9.85,2.35 9.14,2.52 9.62,1.97 9.25,1.34 9.91,1.63" fill="#ffde00"/><polygon points="12.71,3.29 12.38,3.94 12.89,4.45 12.17,4.34 11.84,4.99 11.73,4.27 11.01,4.16 11.66,3.83 11.55,3.11 12.06,3.62" fill="#ffde00"/><polygon points="12.94,6.66 12.37,7.11 12.62,7.79 12.01,7.38 11.44,7.83 11.64,7.13 11.04,6.72 11.76,6.70 11.97,6.00 12.21,6.68" fill="#ffde00"/><polygon points="10.34,8.06 10.32,8.79 11.00,9.03 10.30,9.24 10.28,9.96 9.87,9.36 9.17,9.56 9.62,8.99 9.21,8.38 9.89,8.63" fill="#ffde00"/></svg></button></div>
+</header>
+<section class="shr" id="shr" hidden><div><div><p data-i18n="shI"></p><input id="shu" readonly aria-label="URL"><div class="shb"><button type="button" id="shc" data-i18n="shC"></button><button type="button" id="shp" data-i18n="shP"></button><button type="button" id="shs" data-i18n="shS"></button></div><small data-i18n="shN"></small></div><div class="shq" id="shq"></div></div></section><section class="hlp" id="hlp" hidden><div data-i18n="help"></div></section>
+<main>
+<section class="panel plots">
+  <div style="display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:space-between"><div class="read" id="read"></div><div class="btns"><span id="tnow" style="color:var(--mute);font-size:13px;align-self:center"></span><button type="button" class="btn" id="play">Pausa</button><button type="button" class="btn" id="reset" data-i18n="reset">Reiniciar</button><select id="spd" class="btn" aria-label="Velocidad" data-i18n-aria="speed" title="×1: un minuto de proceso por segundo"><option value="0.25" data-i18n="s025">×0,25</option><option value="0.5" data-i18n="s05">×0,5</option><option value="1" selected>×1</option><option value="2">×2</option><option value="4">×4</option></select><select id="win" class="btn" aria-label="Ventana de tiempo" data-i18n-aria="win"><option value="20">20 min</option><option value="40" selected>40 min</option><option value="80">80 min</option></select></div></div>
+  <div class="leg" id="leg"></div>
+  <canvas id="c1" aria-label="Consigna y variable controlada" data-i18n-aria="c1aria"></canvas>
+  <canvas id="c2" aria-label="Salida del controlador" data-i18n-aria="c2aria"></canvas>
+</section>
+<style>
+aside{display:grid;gap:8px;align-content:start}
+aside h2{font-size:14px;font-weight:600;margin:0 0 4px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.row{display:grid;grid-template-columns:62px minmax(0,1fr) 72px;gap:6px;align-items:center;margin-top:4px}
+.row b{font-weight:600;font-size:14px;text-align:right}
+.row.off{opacity:.4}
+input[type=range]{width:100%;accent-color:var(--acc);min-height:26px}
+input[type=number]{width:100%;font-size:15px;padding:4px 6px;border:1px solid var(--line);border-radius:7px;background:var(--bg)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px}
+.seg button,.btn{border:1px solid var(--line);background:var(--bg);border-radius:7px;padding:4px 8px;min-height:32px;cursor:pointer;font-size:13px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chk{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--mute);cursor:pointer}
+.chk input{width:18px;height:18px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+small{color:var(--mute);font-size:12px}
+.btns{display:flex;flex-wrap:wrap;gap:6px}
+</style>
+<aside>
+  <div class="panel">
+    <h2><span data-i18n="proc">Proceso</span> <select id="proc" style="font-size:13px;padding:3px;border:1px solid var(--line);border-radius:6px;background:var(--bg)"><option value="h" data-i18n="ph">Horno</option><option value="f" data-i18n="pf">Cámara frigorífica</option><option value="t" data-i18n="pt">Depósito (no lineal)</option><option value="c" data-i18n="pc">Personalizado</option></select></h2>
+    <small id="pdesc" style="display:block;margin-bottom:6px"></small><div id="cust" class="cust" hidden><label class="cg"><span>G(s)</span><input id="cg" value="1.3/(55s+1)" spellcheck="false"></label><label><span data-i18n="cL">Retardo L</span><input type="number" id="cL" value="18" min="0" step="any"></label><label><span data-i18n="cU">Tiempo en</span><select id="cU"><option value="s" data-i18n="us">segundos</option><option value="min" data-i18n="umin">minutos</option></select></label><label><span>OP₀ (%)</span><input type="number" id="cOP" value="50" min="0" max="100" step="any"></label><label><span>PV₀ (%)</span><input type="number" id="cPV" value="50" step="any"></label><button type="button" class="btn" id="cAp" data-i18n="cAp">Aplicar</button><p id="cErr" class="cerr"></p></div>
+    <div class="seg" id="mode"><button type="button" data-m="man" data-i18n="man">Manual</button><button type="button" data-m="auto" data-i18n="auto">Automático</button></div>
+    <div class="row"><b>SP (%)</b><input type="range" id="rSP" min="0" max="100" step="0.5"><input type="number" id="nSP" min="0" max="100" step="1"></div>
+    <div class="row" id="opRow"><b>OP (%)</b><input type="range" id="rOP" min="0" max="100" step="0.5"><input type="number" id="nOP" min="0" max="100" step="1"></div>
+  </div>
+  <div class="panel">
+    <h2 data-i18n="ctrl">Controlador</h2>
+    <div class="two">
+      <div class="seg" id="act"><button type="button" data-a="inv" data-i18n="inv">Inversa</button><button type="button" data-a="dir" data-i18n="dir">Directa</button></div>
+      <div class="seg" id="str"><button type="button" data-s="std" title="Todas las acciones sobre el error" data-i18n-title="tStd">PID</button><button type="button" data-s="pid" title="Derivada solo sobre la medida" data-i18n-title="tPID">PI-D</button></div>
+    </div>
+    <div class="row"><b id="lK">K<sub>P</sub></b><input type="range" id="rK" min="-2" max="2" step="0.01"><input type="number" id="nK" step="0.1" min="0"></div>
+    <label class="chk" style="margin:2px 0 0 68px"><input type="checkbox" id="bp"><span data-i18n="useBP">Usar banda proporcional<br>(BP = 100/K<sub>P</sub>)</span></label>
+    <div class="row"><b>T<sub>I</sub> (<span class="tu">min</span>)</b><input type="range" id="rI" min="-1" max="2" step="0.01"><input type="number" id="nI" step="0.1" min="0"></div>
+    <label class="chk" style="margin:2px 0 0 68px"><input type="checkbox" id="noI"><span data-i18n="noI">Sin acción integral</span></label>
+    <div class="row" id="rowB"><b>Reset (%)</b><input type="range" id="rB" min="0" max="100" step="0.5"><input type="number" id="nB" min="0" max="100" step="1"></div>
+    <div class="row"><b>T<sub>D</sub> (<span class="tu">min</span>)</b><input type="range" id="rD" min="0" max="2" step="0.01"><input type="number" id="nD" step="0.01" min="0"></div>
+    <div class="two" style="margin-top:4px;align-items:center">
+      <label class="chk"><input type="checkbox" id="filt"><span data-i18n="filt">Filtro de la derivada</span></label>
+      <div class="row" id="rowN" style="grid-template-columns:24px minmax(0,1fr);margin:0"><b>N</b><input type="number" id="nN" min="1" step="1" value="10"></div>
+    </div>
+  </div>
+  <div class="panel">
+    <h2 data-i18n="dist">Perturbaciones y ruido</h2>
+    <div class="row"><b data-i18n="load">Carga</b><input type="range" id="rL" min="-30" max="30" step="0.5"><input type="number" id="nL" min="-30" max="30" step="1"></div>
+    <div class="row"><b data-i18n="noise">Ruido</b><input type="range" id="rR" min="0" max="1" step="0.01"><input type="number" id="nR" min="0" max="5" step="0.01"></div>
+    <small data-i18n="note">En %. La carga se suma a la entrada del proceso (p. ej., abrir la puerta); el ruido, a la medida.</small>
+  </div>
+</aside>
+</main>
+<footer class="ft"><div class="ft-in"><span class="ft-logos"><img src="data:image/jpeg;base64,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" alt="Universidad de Córdoba"><img src="data:image/jpeg;base64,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" alt="GID54-UCO"></span><span>© 2027 <b>Juan Garrido Jurado</b> · <span data-i18n="ft_uni">Universidad de Córdoba</span></span><span class="ft-lic" data-i18n="ft_lic">Código bajo licencia MIT</span></div></footer>
+<script>
+I18N.es.title='Lazo PID en tiempo real';I18N.en.title='Real-time PID loop';
+Object.assign(I18N.es,{
+ h1:'Lazo PID en tiempo real',
+ sub:'Simulación en tiempo real. Cambia la consigna, pasa de manual a automático, mete perturbaciones o ruido y ajusta el controlador mientras el proceso evoluciona.',
+ pause:'Pausa',cont:'Continuar',reset:'Reiniciar',speed:'Velocidad',speedTip:'×1: un minuto de proceso por segundo',win:'Ventana de tiempo',
+ s025:'×0,25',s05:'×0,5',
+ c1aria:'Consigna y variable controlada',c2aria:'Salida del controlador',
+ lsp:'Consigna SP',lpvm:'PV medida (con ruido)',lpv:'PV real (sin ruido)',lop:'OP (gráfica inferior)',
+ yPV:'PV y SP (%)',err:'error',sat:'OP saturada',
+ proc:'Proceso',ph:'Horno',pf:'Cámara frigorífica',
+ dh:'Temperatura (PV, % del rango del transmisor) frente a potencia de las resistencias (OP, %). Ganancia positiva: al subir la OP sube la PV. Modelo: 0,8·e^(−s)/((6s+1)(2s+1)), t en min.',
+ df:'Temperatura (PV, %) frente a apertura de la válvula de refrigerante (OP, %). Ganancia negativa: al abrir la válvula baja la PV. Modelo: −0,8·e^(−s)/((6s+1)(2s+1)), t en min.',
+ man:'Manual',auto:'Automático',ctrl:'Controlador',inv:'Inversa',dir:'Directa',
+ tStd:'Todas las acciones sobre el error',tPID:'Derivada solo sobre la medida',
+ useBP:'Usar banda proporcional<br>(BP = 100/K<sub>P</sub>)',BP:'BP (%)',noI:'Sin acción integral',filt:'Filtro de la derivada',
+ dist:'Perturbaciones y ruido',load:'Carga',noise:'Ruido',
+ note:'En %. La carga se suma a la entrada del proceso (p. ej., abrir la puerta); el ruido, a la medida.'});
+Object.assign(I18N.en,{
+ h1:'Real-time PID loop',
+ sub:'Real-time simulation. Change the setpoint, switch from manual to automatic, add disturbances or noise and tune the controller while the process evolves.',
+ pause:'Pause',cont:'Resume',reset:'Restart',speed:'Speed',speedTip:'×1: one minute of process time per second',win:'Time window',
+ s025:'×0.25',s05:'×0.5',
+ c1aria:'Setpoint and controlled variable',c2aria:'Controller output',
+ lsp:'Setpoint SP',lpvm:'Measured PV (noisy)',lpv:'True PV (noise-free)',lop:'OP (lower plot)',
+ yPV:'PV and SP (%)',err:'error',sat:'OP saturated',
+ proc:'Process',ph:'Furnace',pf:'Cold room',
+ dh:'Temperature (PV, % of transmitter range) vs. heater power (OP, %). Positive gain: raising the OP raises the PV. Model: 0.8·e^(−s)/((6s+1)(2s+1)), t in min.',
+ df:'Temperature (PV, %) vs. refrigerant valve opening (OP, %). Negative gain: opening the valve lowers the PV. Model: −0.8·e^(−s)/((6s+1)(2s+1)), t in min.',
+ man:'Manual',auto:'Automatic',ctrl:'Controller',inv:'Reverse',dir:'Direct',
+ tStd:'All actions on the error',tPID:'Derivative on the measurement only',
+ useBP:'Use proportional band<br>(PB = 100/K<sub>P</sub>)',BP:'PB (%)',noI:'No integral action',filt:'Derivative filter',
+ dist:'Disturbances and noise',load:'Load',noise:'Noise',
+ note:'In %. The load is added to the process input (e.g. opening the door); the noise, to the measurement.'});
+Object.assign(I18N.es,{pt:'Depósito (no lineal)',pc:'Personalizado',cL:'Retardo L',cU:'Tiempo en',us:'segundos',umin:'minutos',umin1:'minuto',cAp:'Aplicar',
+ dt:'Nivel de un depósito (PV, %) frente a apertura de la válvula de entrada (OP, %). Desagüe por gravedad: el caudal de salida crece con √h, así que la ganancia y la constante de tiempo aumentan con el nivel. Modelo no lineal: A·dh/dt = c·(OP + carga) − k·√h, con 1 min de retardo. Prueba el mismo PID con la consigna en el 20 % y en el 80 %.',
+ dc:'Escribe tu G(s), su retardo, las unidades de tiempo y el punto de operación: PV = PV₀ + G(s)·(OP − OP₀). La carga se suma a la entrada del proceso.',
+ spdT:'×1: {x} de proceso por segundo',eNum:'Revisa L, OP₀ y PV₀',eUns:'G(s) es inestable en lazo abierto',
+ eInv:'Expresión no válida',eExp:'Exponente no válido',eInc:'Expresión incompleta',ePar:'Falta un paréntesis',eSym:'Símbolo inesperado: ',eEnd:'Sobra algo al final',eDen:'Denominador nulo',
+ eProp:'G(s) debe ser propia (grado del numerador ≤ grado del denominador)',eOrd:'Como mucho, orden 8',ePole:'G(s) necesita al menos un polo'});
+Object.assign(I18N.en,{pt:'Tank (nonlinear)',pc:'Custom',cL:'Delay L',cU:'Time in',us:'seconds',umin:'minutes',umin1:'minute',cAp:'Apply',
+ dt:'Level of a tank (PV, %) vs. inlet valve opening (OP, %). Gravity drain: the outflow grows with √h, so the gain and the time constant increase with the level. Nonlinear model: A·dh/dt = c·(OP + load) − k·√h, with a 1 min delay. Try the same PID with the set point at 20 % and at 80 %.',
+ dc:'Type your G(s), its delay, the time units and the operating point: PV = PV₀ + G(s)·(OP − OP₀). The load is added to the process input.',
+ spdT:'×1: {x} of process time per second',eNum:'Check L, OP₀ and PV₀',eUns:'G(s) is open-loop unstable',
+ eInv:'Invalid expression',eExp:'Invalid exponent',eInc:'Incomplete expression',ePar:'Missing parenthesis',eSym:'Unexpected symbol: ',eEnd:'Unexpected text at the end',eDen:'Zero denominator',
+ eProp:'G(s) must be proper (numerator degree ≤ denominator degree)',eOrd:'Order 8 at most',ePole:'G(s) needs at least one pole'});
+I18N.es.help="<div><h3>Objetivo</h3><p>Ver cómo actúa un PID sobre un proceso industrial en tiempo real y el efecto de cada acción (P, I y D), del modo manual o automático, de las perturbaciones y del ruido de medida.</p></div><div><h3>Cómo se usa</h3><ol><li>Elige el proceso: horno, cámara frigorífica, depósito (no lineal) o uno personalizado con tu G(s) y su punto de operación.</li><li>Empieza en manual moviendo la OP y pasa a automático.</li><li>Ajusta K<sub>P</sub> (o la banda proporcional), T<sub>I</sub> y T<sub>D</sub> mientras el proceso evoluciona.</li><li>Cambia la consigna, añade carga o ruido y mira la PV y la OP.</li><li>Usa la velocidad ×0,25… para ir más lento o más rápido.</li></ol></div><div><h3>Prueba esto</h3><ul><li>Marca «Sin acción integral» y cambia la consigna: queda un error permanente. Desmárcala y mira cómo desaparece.</li><li>Sube T<sub>D</sub> con ruido activado: la OP se vuelve muy nerviosa. Activa el filtro de la derivada y compara.</li><li>En la cámara frigorífica, prueba la acción directa en lugar de la inversa: ¿qué ocurre?</li><li>Lleva la OP a saturación con un cambio grande de consigna y observa el windup.</li><li>Con el depósito, ajusta el PID con la consigna en el 50 % y después llévala al 20 % y al 80 % con pasos pequeños: la misma sintonía responde distinto.</li></ul></div>";I18N.en.help="<div><h3>Purpose</h3><p>See how a PID acts on an industrial process in real time and the effect of each action (P, I and D), of manual or automatic mode, of disturbances and of measurement noise.</p></div><div><h3>How to use it</h3><ol><li>Choose the process: furnace, cold room, tank (nonlinear) or a custom one with your G(s) and its operating point.</li><li>Start in manual moving the OP and switch to automatic.</li><li>Adjust K<sub>P</sub> (or the proportional band), T<sub>I</sub> and T<sub>D</sub> while the process evolves.</li><li>Change the set point, add load or noise and watch the PV and the OP.</li><li>Use the ×0.25… speed to go slower or faster.</li></ol></div><div><h3>Try this</h3><ul><li>Tick «No integral action» and change the set point: a steady-state error remains. Untick it and see it disappear.</li><li>Raise T<sub>D</sub> with noise on: the OP becomes very jittery. Turn on the derivative filter and compare.</li><li>In the cold room, try direct instead of reverse action: what happens?</li><li>Drive the OP into saturation with a large set-point change and watch the windup.</li><li>With the tank, tune the PID with the set point at 50 % and then take it to 20 % and to 80 % in small steps: the same tuning responds differently.</li></ul></div>";
+Object.assign(I18N.zh,{"eInv": "表达式无效", "eExp": "指数无效", "eInc": "表达式不完整", "ePar": "缺少括号", "eSym": "意外的符号：", "eEnd": "末尾有多余内容", "eDen": "分母为零", "eProp": "G(s) 必须是真有理函数（分子阶次 ≤ 分母阶次）", "eOrd": "最多 8 阶", "ePole": "G(s) 至少需要一个极点", "title": "实时 PID 回路", "h1": "实时 PID 回路", "sub": "实时仿真。在过程运行的同时改变设定值，在手动和自动之间切换，加入扰动或噪声，并整定控制器。", "pause": "暂停", "cont": "继续", "reset": "重新开始", "speed": "速度", "speedTip": "×1：每秒对应 1 分钟过程时间", "win": "时间窗口", "s025": "×0.25", "s05": "×0.5", "c1aria": "设定值与被控变量", "c2aria": "控制器输出", "lsp": "设定值 SP", "lpvm": "测量 PV（含噪声）", "lpv": "真实 PV（无噪声）", "lop": "OP（下方曲线）", "yPV": "PV 与 SP (%)", "err": "误差", "sat": "OP 饱和", "proc": "过程", "ph": "加热炉", "pf": "冷库", "dh": "温度（PV，变送器量程的 %）与加热功率（OP，%）的关系。正增益：OP 增大，PV 随之升高。模型：0.8·e^(−s)/((6s+1)(2s+1))，t 以 min 计。", "df": "温度（PV，%）与制冷剂阀门开度（OP，%）的关系。负增益：开大阀门，PV 下降。模型：−0.8·e^(−s)/((6s+1)(2s+1))，t 以 min 计。", "man": "手动", "auto": "自动", "ctrl": "控制器", "inv": "反作用", "dir": "正作用", "tStd": "所有作用都基于误差", "tPID": "微分只作用于测量值", "useBP": "使用比例带<br>(PB = 100/K<sub>P</sub>)", "BP": "PB (%)", "noI": "无积分作用", "filt": "微分滤波", "dist": "扰动与噪声", "load": "负载", "noise": "噪声", "note": "单位为 %。负载加在过程输入端（例如打开门）；噪声加在测量值上。", "pt": "水箱（非线性）", "pc": "自定义", "cL": "滞后 L", "cU": "时间单位", "us": "秒", "umin": "分钟", "umin1": "分钟", "cAp": "应用", "dt": "水箱液位（PV，%）与进水阀开度（OP，%）的关系。重力排水：出水流量随 √h 增大，因此增益和时间常数随液位升高而增大。非线性模型：A·dh/dt = c·(OP + 负载) − k·√h，滞后 1 min。试着用同一个 PID 分别把设定值放在 20 % 和 80 %。", "dc": "输入你的 G(s)、滞后、时间单位和工作点：PV = PV₀ + G(s)·(OP − OP₀)。负载加在过程输入端。", "spdT": "×1：每秒对应 {x} 过程时间", "eNum": "请检查 L、OP₀ 和 PV₀", "eUns": "G(s) 开环不稳定", "help": "<div><h3>目的</h3><p>实时观察 PID 如何作用于工业过程，以及每种作用（P、I 和 D）、手动或自动模式、扰动和测量噪声的影响。</p></div><div><h3>用法</h3><ol><li>选择过程：加热炉、冷库、水箱（非线性），或用你自己的 G(s) 及其工作点自定义一个过程。</li><li>先在手动模式下移动 OP，然后切换到自动。</li><li>在过程运行时调整 K<sub>P</sub>（或比例带）、T<sub>I</sub> 和 T<sub>D</sub>。</li><li>改变设定值，加入负载或噪声，观察 PV 和 OP。</li><li>用 ×0.25… 速度让仿真变慢或变快。</li></ol></div><div><h3>试一试</h3><ul><li>勾选「无积分作用」并改变设定值：会留下稳态误差。取消勾选，看它如何消失。</li><li>在有噪声时增大 T<sub>D</sub>：OP 会剧烈抖动。打开微分滤波并比较。</li><li>在冷库中，把反作用改成正作用：会发生什么？</li><li>用一次大的设定值变化把 OP 推入饱和，观察积分饱和现象。</li><li>对水箱，先在设定值 50 % 处整定 PID，再以小步长把设定值调到 20 % 和 80 %：同一组参数的响应不同。</li></ul></div>"});
+if(I18N.es)I18N.es.help="<figure class=\"bd\" style=\"max-width:756px\"><svg viewBox=\"0 0 720 195\" role=\"img\" aria-hidden=\"true\" style=\"color:var(--ink);font-family:inherit\"><defs><marker id=\"bdA\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0,0L10,5L0,10z\" fill=\"currentColor\"/></marker></defs><text x=\"6\" y=\"54\" text-anchor=\"start\" font-size=\"13\" fill=\"currentColor\">SP</text><polyline points=\"6,62 110,62\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/><rect x=\"110\" y=\"38\" width=\"80\" height=\"48\" rx=\"6\" fill=\"var(--card)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"150.0\" y=\"67.04\" text-anchor=\"middle\" font-size=\"14\" fill=\"currentColor\">PID</text><polyline points=\"190,62 308,62\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/><text x=\"198\" y=\"54\" text-anchor=\"start\" font-size=\"12\" fill=\"currentColor\">OP</text><circle cx=\"320\" cy=\"62\" r=\"10\" fill=\"var(--card)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"305\" y=\"56\" text-anchor=\"middle\" font-size=\"13\" fill=\"currentColor\">+</text><text x=\"329\" y=\"50\" text-anchor=\"middle\" font-size=\"13\" fill=\"currentColor\">+</text><polyline points=\"320,10 320,52\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/><text x=\"328\" y=\"20\" text-anchor=\"start\" font-size=\"12\" fill=\"currentColor\">carga d</text><polyline points=\"330,62 360,62\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/><rect x=\"360\" y=\"38\" width=\"150\" height=\"48\" rx=\"6\" fill=\"var(--card)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"435.0\" y=\"67.04\" text-anchor=\"middle\" font-size=\"14\" fill=\"currentColor\">Proceso</text><polyline points=\"510,62 690,62\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/><text x=\"686\" y=\"54\" text-anchor=\"end\" font-size=\"13\" fill=\"currentColor\">PV</text><circle cx=\"650\" cy=\"62\" r=\"2.6\" fill=\"currentColor\"/><polyline points=\"650,62 650,135 570,135\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/><circle cx=\"560\" cy=\"135\" r=\"10\" fill=\"var(--card)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"575\" y=\"129\" text-anchor=\"middle\" font-size=\"13\" fill=\"currentColor\">+</text><text x=\"547\" y=\"156\" text-anchor=\"middle\" font-size=\"13\" fill=\"currentColor\">+</text><polyline points=\"560,183 560,145\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/><text x=\"568\" y=\"179\" text-anchor=\"start\" font-size=\"12\" fill=\"currentColor\">ruido n</text><polyline points=\"550,135 150,135 150,86\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/><text x=\"540\" y=\"129\" text-anchor=\"end\" font-size=\"12\" fill=\"currentColor\">PV medida</text><text x=\"156\" y=\"113\" text-anchor=\"start\" font-size=\"12\" fill=\"currentColor\"></text></svg></figure>"+(I18N.es.help||'');
+if(I18N.en)I18N.en.help="<figure class=\"bd\" style=\"max-width:756px\"><svg viewBox=\"0 0 720 195\" role=\"img\" aria-hidden=\"true\" style=\"color:var(--ink);font-family:inherit\"><defs><marker id=\"bdA\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0,0L10,5L0,10z\" fill=\"currentColor\"/></marker></defs><text x=\"6\" y=\"54\" text-anchor=\"start\" font-size=\"13\" fill=\"currentColor\">SP</text><polyline points=\"6,62 110,62\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/><rect x=\"110\" y=\"38\" width=\"80\" height=\"48\" rx=\"6\" fill=\"var(--card)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"150.0\" y=\"67.04\" text-anchor=\"middle\" font-size=\"14\" fill=\"currentColor\">PID</text><polyline points=\"190,62 308,62\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/><text x=\"198\" y=\"54\" text-anchor=\"start\" font-size=\"12\" fill=\"currentColor\">OP</text><circle cx=\"320\" cy=\"62\" r=\"10\" fill=\"var(--card)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"305\" y=\"56\" text-anchor=\"middle\" font-size=\"13\" fill=\"currentColor\">+</text><text x=\"329\" y=\"50\" text-anchor=\"middle\" font-size=\"13\" fill=\"currentColor\">+</text><polyline points=\"320,10 320,52\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/><text x=\"328\" y=\"20\" text-anchor=\"start\" font-size=\"12\" fill=\"currentColor\">load d</text><polyline points=\"330,62 360,62\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/><rect x=\"360\" y=\"38\" width=\"150\" height=\"48\" rx=\"6\" fill=\"var(--card)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"435.0\" y=\"67.04\" text-anchor=\"middle\" font-size=\"14\" fill=\"currentColor\">Process</text><polyline points=\"510,62 690,62\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/><text x=\"686\" y=\"54\" text-anchor=\"end\" font-size=\"13\" fill=\"currentColor\">PV</text><circle cx=\"650\" cy=\"62\" r=\"2.6\" fill=\"currentColor\"/><polyline points=\"650,62 650,135 570,135\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/><circle cx=\"560\" cy=\"135\" r=\"10\" fill=\"var(--card)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"575\" y=\"129\" text-anchor=\"middle\" font-size=\"13\" fill=\"currentColor\">+</text><text x=\"547\" y=\"156\" text-anchor=\"middle\" font-size=\"13\" fill=\"currentColor\">+</text><polyline points=\"560,183 560,145\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/><text x=\"568\" y=\"179\" text-anchor=\"start\" font-size=\"12\" fill=\"currentColor\">noise n</text><polyline points=\"550,135 150,135 150,86\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/><text x=\"540\" y=\"129\" text-anchor=\"end\" font-size=\"12\" fill=\"currentColor\">measured PV</text><text x=\"156\" y=\"113\" text-anchor=\"start\" font-size=\"12\" fill=\"currentColor\"></text></svg></figure>"+(I18N.en.help||'');
+if(I18N.zh)I18N.zh.help="<figure class=\"bd\" style=\"max-width:756px\"><svg viewBox=\"0 0 720 195\" role=\"img\" aria-hidden=\"true\" style=\"color:var(--ink);font-family:inherit\"><defs><marker id=\"bdA\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0,0L10,5L0,10z\" fill=\"currentColor\"/></marker></defs><text x=\"6\" y=\"54\" text-anchor=\"start\" font-size=\"13\" fill=\"currentColor\">设定值 SP</text><polyline points=\"6,62 110,62\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/><rect x=\"110\" y=\"38\" width=\"80\" height=\"48\" rx=\"6\" fill=\"var(--card)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"150.0\" y=\"67.04\" text-anchor=\"middle\" font-size=\"14\" fill=\"currentColor\">PID</text><polyline points=\"190,62 308,62\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/><text x=\"198\" y=\"54\" text-anchor=\"start\" font-size=\"12\" fill=\"currentColor\">OP</text><circle cx=\"320\" cy=\"62\" r=\"10\" fill=\"var(--card)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"305\" y=\"56\" text-anchor=\"middle\" font-size=\"13\" fill=\"currentColor\">+</text><text x=\"329\" y=\"50\" text-anchor=\"middle\" font-size=\"13\" fill=\"currentColor\">+</text><polyline points=\"320,10 320,52\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/><text x=\"328\" y=\"20\" text-anchor=\"start\" font-size=\"12\" fill=\"currentColor\">负载 d</text><polyline points=\"330,62 360,62\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/><rect x=\"360\" y=\"38\" width=\"150\" height=\"48\" rx=\"6\" fill=\"var(--card)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"435.0\" y=\"67.04\" text-anchor=\"middle\" font-size=\"14\" fill=\"currentColor\">过程</text><polyline points=\"510,62 690,62\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/><text x=\"686\" y=\"54\" text-anchor=\"end\" font-size=\"13\" fill=\"currentColor\">PV</text><circle cx=\"650\" cy=\"62\" r=\"2.6\" fill=\"currentColor\"/><polyline points=\"650,62 650,135 570,135\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/><circle cx=\"560\" cy=\"135\" r=\"10\" fill=\"var(--card)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"575\" y=\"129\" text-anchor=\"middle\" font-size=\"13\" fill=\"currentColor\">+</text><text x=\"547\" y=\"156\" text-anchor=\"middle\" font-size=\"13\" fill=\"currentColor\">+</text><polyline points=\"560,183 560,145\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/><text x=\"568\" y=\"179\" text-anchor=\"start\" font-size=\"12\" fill=\"currentColor\">噪声 n</text><polyline points=\"550,135 150,135 150,86\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/><text x=\"540\" y=\"129\" text-anchor=\"end\" font-size=\"12\" fill=\"currentColor\">测量 PV</text><text x=\"156\" y=\"113\" text-anchor=\"start\" font-size=\"12\" fill=\"currentColor\"></text></svg></figure>"+(I18N.zh.help||'');
+</script>
+<script>
+I18N.es.shT='Compartir este caso: enlace y QR';I18N.en.shT='Share this case: link and QR code';
+I18N.es.shI='Este enlace abre la herramienta con los valores que tienes ahora. Pégalo en tus transparencias o apuntes, o descarga el QR.';
+I18N.en.shI='This link opens the tool with your current values. Paste it into your slides or notes, or download the QR code.';
+I18N.es.shC='Copiar enlace';I18N.en.shC='Copy link';I18N.es.shOk='Copiado ✓';I18N.en.shOk='Copied ✓';
+I18N.es.shP='Descargar QR (PNG)';I18N.en.shP='Download QR (PNG)';I18N.es.shS='Descargar QR (SVG)';I18N.en.shS='Download QR (SVG)';
+I18N.es.shN='Se guardan los valores de los controles: casillas, cursores, listas y botones. Lo que se arrastra con el ratón solo se guarda si queda reflejado en algún control.';
+I18N.en.shN='The values of the controls are saved: boxes, sliders, lists and buttons. Anything dragged with the mouse is only saved if it is reflected in some control.';
+I18N.es.hlpT='Ayuda: objetivo, cómo se usa y qué probar';I18N.en.hlpT='Help: purpose, how to use it and what to try';I18N.zh.hlpT='帮助：目的、用法和可以尝试的内容';
+I18N.zh.shT='分享当前案例：链接和二维码';I18N.zh.shI='此链接会以你当前的参数打开本工具。可以把它粘贴到幻灯片或讲义中，也可以下载二维码。';I18N.zh.shC='复制链接';I18N.zh.shOk='已复制 ✓';I18N.zh.shP='下载二维码 (PNG)';I18N.zh.shS='下载二维码 (SVG)';
+I18N.zh.shN='保存的是各控件的数值：输入框、滑块、下拉列表和按钮。用鼠标拖动的内容只有反映在某个控件上时才会被保存。';
+document.getElementById('hbtn').addEventListener('click',function(){var p=document.getElementById('hlp'),o=p.hidden;p.hidden=!o;this.setAttribute('aria-expanded',o)});
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+// ---------- polinomios y analizador de expresiones (coeficientes en orden ascendente)
+const padd=(a,b)=>{const n=Math.max(a.length,b.length),r=[];for(let i=0;i<n;i++)r.push((a[i]||0)+(b[i]||0));return r};
+const pmul=(a,b)=>{const r=new Array(a.length+b.length-1).fill(0);a.forEach((x,i)=>b.forEach((y,j)=>r[i+j]+=x*y));return r};
+const psc=(a,k)=>a.map(x=>x*k);
+const trim=a=>{a=a.slice();while(a.length>1&&Math.abs(a[a.length-1])<1e-14)a.pop();return a};
+const R=(n,d=[1])=>({n,d});
+const radd=(x,y)=>R(padd(pmul(x.n,y.d),pmul(y.n,x.d)),pmul(x.d,y.d));
+const rneg=x=>R(psc(x.n,-1),x.d);
+const rmul=(x,y)=>R(pmul(x.n,y.n),pmul(x.d,y.d));
+const rdiv=(x,y)=>R(pmul(x.n,y.d),pmul(x.d,y.n));
+function rpow(x,k){let r=R([1]);for(let i=0;i<k;i++)r=rmul(r,x);return r}
+function parse(str){
+  const clean=str.replace(/\s+/g,'').replace(/·/g,'*').replace(/,/g,'.');
+  const t=clean.match(/\d*\.?\d+(?:e[-+]?\d+)?|[s()+\-*/^]/gi);
+  if(!t||t.join('')!==clean)throw Error(tr('eInv'));
+  let i=0;const pk=()=>t[i],nx=()=>t[i++];
+  const isStart=v=>v!==undefined&&(/^[\d.]/.test(v)||v==='s'||v==='S'||v==='(');
+  function expr(){let v=term();while(pk()==='+'||pk()==='-'){const o=nx(),w=term();v=o==='+'?radd(v,w):radd(v,rneg(w))}return v}
+  function term(){let v=unary();for(;;){if(pk()==='*'){nx();v=rmul(v,unary())}else if(pk()==='/'){nx();v=rdiv(v,unary())}else if(isStart(pk()))v=rmul(v,power());else return v}}
+  function unary(){if(pk()==='-'){nx();return rneg(unary())}if(pk()==='+'){nx();return unary()}return power()}
+  function power(){let v=prim();if(pk()==='^'){nx();const e=nx();if(!/^\d+$/.test(e||''))throw Error(tr('eExp'));v=rpow(v,+e)}return v}
+  function prim(){const v=nx();if(v===undefined)throw Error(tr('eInc'));if(v==='('){const r=expr();if(nx()!==')')throw Error(tr('ePar'));return r}if(v==='s'||v==='S')return R([0,1]);if(/^[\d.]/.test(v))return R([parseFloat(v)]);throw Error(tr('eSym')+v)}
+  const r=expr();if(i<t.length)throw Error(tr('eEnd'));
+  const n=trim(r.n),d=trim(r.d);if(d.every(x=>x===0))throw Error(tr('eDen'));return {n,d};
+}
+function roots(a){
+  a=trim(a);let z=0;while(a.length>1&&Math.abs(a[0])<1e-14){a.shift();z++}
+  const n=a.length-1,out=[];for(let k=0;k<z;k++)out.push([0,0]);if(n<1)return out;
+  const c=a.map(x=>x/a[n]);
+  const ev=(re,im)=>{let pr=1,pi=0,sr=0,si=0;for(let k=0;k<=n;k++){sr+=c[k]*pr;si+=c[k]*pi;const t=pr*re-pi*im;pi=pr*im+pi*re;pr=t}return [sr,si]};
+  let r=[];const rad=1+Math.max(...c.slice(0,n).map(Math.abs));for(let k=0;k<n;k++){const th=2*Math.PI*k/n+0.4;r.push([rad*0.9*Math.cos(th),rad*0.9*Math.sin(th)])}
+  for(let it=0;it<800;it++){let mx=0;r=r.map((ri,k)=>{const [fr,fi]=ev(ri[0],ri[1]);let dr=1,di=0;r.forEach((rj,j)=>{if(j!==k){const xr=ri[0]-rj[0],xi=ri[1]-rj[1];const t=dr*xr-di*xi;di=dr*xi+di*xr;dr=t}});const den=dr*dr+di*di||1e-30;const qr=(fr*dr+fi*di)/den,qi=(fi*dr-fr*di)/den;mx=Math.max(mx,Math.hypot(qr,qi));return [ri[0]-qr,ri[1]-qi]});if(mx<1e-13)break}
+  return out.concat(r);
+}
+// ---------- planta en espacio de estados (forma canónica controlable) y simulación
+function makePlant(n,d){d=trim(d);n=trim(n);const N=d.length-1,a=d.map(v=>v/d[N]),b=n.map(v=>v/d[N]);
+  if(b.length>N+1)throw Error(tr('eProp'));const bb=new Array(N+1).fill(0);b.forEach((v,i)=>bb[i]=v);
+  const D=bb[N],c=[];for(let i=0;i<N;i++)c.push(bb[i]-D*a[i]);
+  return {N,a,c,D,x:new Array(N).fill(0),
+    f(x,u){const dx=new Array(N);for(let i=0;i<N-1;i++)dx[i]=x[i+1];let s=u;for(let i=0;i<N;i++)s-=a[i]*x[i];if(N)dx[N-1]=s;return dx},
+    out(x,u){let y=D*u;for(let i=0;i<N;i++)y+=c[i]*x[i];return y},
+    step(u,dt){const x=this.x,f=this.f.bind(this);if(!N)return;const k1=f(x,u),k2=f(x.map((v,i)=>v+dt/2*k1[i]),u),k3=f(x.map((v,i)=>v+dt/2*k2[i]),u),k4=f(x.map((v,i)=>v+dt*k3[i]),u);
+      for(let i=0;i<N;i++)x[i]+=dt/6*(k1[i]+2*k2[i]+2*k3[i]+k4[i])}}}
+// signo de la ganancia a bajas frecuencias (primer coeficiente no nulo de num y den)
+function ctlSign(n,d){if(timeInfo(d).unstable){const nn=trim(n),dd=trim(d);return Math.sign(nn[nn.length-1]/dd[dd.length-1])||1}return lfSign(n,d)}
+function lfSign(n,d){const fn=n.find(v=>Math.abs(v)>1e-14)||1,fd=d.find(v=>Math.abs(v)>1e-14)||1;return Math.sign(fn/fd)||1}
+// escala de tiempo: suma de constantes de tiempo de los polos no nulos y número de integradores
+function timeInfo(d){const rs=roots(d);let st=0,mn=1e9,ni=0;for(const [re,im] of rs){const m=Math.hypot(re,im);if(m<1e-9){ni++;continue}const tau=1/Math.max(Math.abs(re),0.05*m);st+=tau;mn=Math.min(mn,1/m)}
+  return {sumTau:st,minTau:mn<1e9?mn:1,nint:ni,unstable:rs.some(([re,im])=>re>1e-9)}}
+
+const PROC={h:{name:'Horno',K:0.8,T1:6,T2:2,L:1,pv0:10,desc:'Temperatura (PV, % del rango del transmisor) frente a potencia de las resistencias (OP, %). Ganancia positiva: al subir la OP sube la PV. Modelo: 0,8·e^(−s)/((6s+1)(2s+1)), t en min.'},
+            f:{name:'Cámara frigorífica',K:-0.8,T1:6,T2:2,L:1,pv0:90,desc:'Temperatura (PV, %) frente a apertura de la válvula de refrigerante (OP, %). Ganancia negativa: al abrir la válvula baja la PV. Modelo: −0,8·e^(−s)/((6s+1)(2s+1)), t en min.'}};
+let Ts=0.02,SC=1,UNIT='min'; // periodo de muestreo del controlador y escala de tiempo
+// depósito: A·dh/dt = c·(OP+carga) − k·√h  (h = nivel en %); ganancia y constante de tiempo crecen con √h
+const TK={A:0.70711,c:0.141421,k:1};const hSS=u=>Math.min(100,Math.pow(TK.c*Math.max(0,u)/TK.k,2));
+PROC.t={K:1,L:1,pv0:0,sc:1,unit:'min'};PROC.c={K:1,L:18,pv0:50,sc:10,unit:'s'};PROC.h.sc=PROC.f.sc=1;PROC.h.unit=PROC.f.unit='min';
+const CP={pl:null,op0:50,pv0:50,minTau:1};
+function procInit(u){const P=PROC[S.proc];
+  if(S.proc==='t'){S.h=hSS(u);return S.h}
+  if(S.proc==='c'){const pl=CP.pl,du=u-CP.op0;pl.x=new Array(pl.N).fill(0);if(pl.N&&Math.abs(pl.a[0])>1e-12)pl.x[0]=du/pl.a[0];return CP.pv0+pl.out(pl.x,du)}
+  S.x1=P.K*u;S.x2=P.K*u;return P.pv0+P.K*u}
+function procStep(v){const P=PROC[S.proc];
+  if(S.proc==='t'){const q=TK.c*Math.max(0,v),n=4,h=Ts/n;for(let i=0;i<n;i++)S.h=Math.min(100,Math.max(0,S.h+h*(q-TK.k*Math.sqrt(Math.max(S.h,0)))/TK.A));return S.h}
+  if(S.proc==='c'){const pl=CP.pl,du=v-CP.op0,n=Math.max(1,Math.ceil(5*Ts/CP.minTau)),h=Ts/n;for(let i=0;i<n;i++)pl.step(du,h);return CP.pv0+pl.out(pl.x,du)}
+  S.x1+=Ts*(P.K*v-S.x1)/P.T1;S.x2+=Ts*(S.x1-S.x2)/P.T2;return P.pv0+S.x2}
+function setScale(){const P=PROC[S.proc];SC=P.sc||1;UNIT=P.unit||'min';Ts=0.02*SC;
+  const w=$('win'),opts=[20,40,80].map(v=>v*SC);w.innerHTML=opts.map(v=>`<option value="${v}">${v} ${UNIT}</option>`).join('');S.win=40*SC;w.value=S.win;
+  $('rI').min=-1+Math.log10(SC);$('rI').max=2+Math.log10(SC);$('rD').max=2*SC;$('rD').step=0.01*SC;
+  document.querySelectorAll('.tu').forEach(e=>e.textContent=UNIT);$('cust').hidden=S.proc!=='c';
+  tipUpd()}
+function tipUpd(){$('spd').title=t('spdT').replace('{x}',SC+' '+(UNIT==='min'?(SC===1?t('umin1'):t('umin')):t('us')))}
+function applyCustom(){try{const g=parse($('cg').value);if(g.n.length>g.d.length)throw Error(t('eProp'));if(g.d.length-1>8)throw Error(t('eOrd'));if(g.d.length<2)throw Error(t('ePole'));
+    const L=parseFloat($('cL').value),op0=parseFloat($('cOP').value),pv0=parseFloat($('cPV').value);if(!(L>=0)||!Number.isFinite(op0)||!Number.isFinite(pv0))throw Error(t('eNum'));
+    const ti=timeInfo(g.d);if(ti.unstable)throw Error(t('eUns'));const pl=makePlant(g.n,g.d),kdc=Math.abs(g.d[0])>1e-12?g.n[0]/g.d[0]:lfSign(g.n,g.d);
+    CP.pl=pl;CP.op0=op0;CP.pv0=pv0;CP.minTau=ti.minTau;const span=ti.sumTau+L,u=$('cU').value;
+    PROC.c={K:kdc,L,pv0,unit:u,sc:Math.pow(10,Math.round(Math.log10(Math.max(span,1e-3)/9)))};$('cErr').textContent='';return true}
+  catch(e){$('cErr').textContent=e.message;return false}}
+function startProc(){const P=PROC[S.proc];setScale();S.act=P.K>0?'inv':'dir';
+  if(S.proc==='c'){S.SP=CP.pv0;S.OP=Math.min(100,Math.max(0,CP.op0));S.K=Math.min(10,0.5/Math.max(Math.abs(P.K),1e-3));setI(Math.max(0.1*SC,Math.min(100*SC,timeInfo(PARSED_D()).sumTau||SC)));setD(0)}
+  else if(S.proc==='t'){S.SP=50;S.OP=50;S.K=1;setI(10);setD(0)}
+  else{S.SP=50;S.OP=Math.min(100,Math.max(0,(S.SP-P.pv0)/P.K))}
+  showK();setOP(S.OP);setSP(S.SP);reset();sync();draw()}
+function PARSED_D(){try{return parse($('cg').value).d}catch(e){return [1,1]}}
+const S={proc:'h',mode:'auto',act:'inv',str:'std',K:2,Ti:6,noI:false,bias:50,Td:0,filt:false,N:10,SP:50,OP:50,load:0,noise:0,run:true,spd:1,win:40,bp:false,
+  t:0,x1:0,x2:0,buf:[],I:0,prevX:0,Df:0,pv:0,pvm:0,hist:[]};
+function stepsDelay(){return Math.max(1,Math.round(PROC[S.proc].L/Ts))}
+function reset(){S.t=0;S.I=0;S.Df=0;S.hist=[];
+  // estado estacionario con la OP actual
+  const u=S.OP;S.buf=new Array(stepsDelay()).fill(u);const y=procInit(u);S.pv=y;S.pvm=y;S.prevX=xForD();
+  S.I=S.OP-pTerm();}
+function err(){const e=S.SP-S.pvm;return S.act==='inv'?e:-e}
+function xForD(){return S.str==='std'?err():(S.act==='inv'?-S.pvm:S.pvm)}
+function pTerm(){return S.K*err()+(S.noI?S.bias:0)}
+let gauss=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+function simStep(){
+  // proceso con retardo sobre u+carga
+  const uin=S.buf.shift();S.buf.push(S.OP);
+  const v=uin+S.load;
+  S.pv=procStep(v);S.pvm=S.pv+S.noise*gauss();
+  // controlador
+  if(S.mode==='auto'){
+    const e=err(),x=xForD();let D=0;
+    if(S.Td>0){const dx=x-S.prevX;
+      if(S.filt){const a=S.Td/(S.Td+S.N*Ts);S.Df=a*S.Df+S.K*S.Td*S.N/(S.Td+S.N*Ts)*dx;D=S.Df}else{D=S.K*S.Td*dx/Ts;S.Df=D}}
+    else S.Df=0;
+    S.prevX=x;
+    if(!S.noI)S.I+=S.K*Ts/S.Ti*e;
+    let u=S.K*e+(S.noI?S.bias:S.I)+D;
+    S.OP=Math.min(100,Math.max(0,u));S.uRaw=u;
+  }else{S.prevX=xForD();S.Df=0;S.I=S.OP-S.K*err();S.uRaw=S.OP}
+  S.t+=Ts;S.hist.push([S.t,S.SP,S.pvm,S.pv,S.OP]);
+  const tmin=S.t-S.win-1;while(S.hist.length&&S.hist[0][0]<tmin)S.hist.shift();
+}
+// ---------- dibujo
+const probe=document.createElement('i');probe.style.display='none';document.body.appendChild(probe);
+function col(n){probe.style.color=`var(${n})`;return getComputedStyle(probe).color}
+const VIS={sp:true,pvm:true,pv:true};
+function plot(cv,series,ylo,yhi,ylab,lims){
+  const dpr=devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;if(cv.width!==W*dpr||cv.height!==H*dpr){cv.width=W*dpr;cv.height=H*dpr}
+  const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);
+  const L=44,R=10,T=8,B=26,t1=Math.max(S.t,S.win),t0=t1-S.win;
+  const X=t=>L+(t-t0)/(t1-t0)*(W-L-R),Y=v=>T+(yhi-v)/(yhi-ylo)*(H-T-B);
+  x.font='12px Geist,system-ui,sans-serif';const line=col('--line'),mute=col('--mute');
+  const st=(S.win/SC<=20?2:S.win/SC<=40?5:10)*SC;
+  for(let t=Math.ceil(t0/st)*st;t<=t1;t+=st){x.strokeStyle=line;x.lineWidth=1;x.beginPath();x.moveTo(X(t),T);x.lineTo(X(t),H-B);x.stroke();x.fillStyle=mute;x.textAlign='center';x.fillText(t.toFixed(0),X(t),H-B+15)}
+  const ys=(yhi-ylo)>60?20:10;
+  for(let v=Math.ceil(ylo/ys)*ys;v<=yhi;v+=ys){x.strokeStyle=line;x.beginPath();x.moveTo(L,Y(v));x.lineTo(W-R,Y(v));x.stroke();x.fillStyle=mute;x.textAlign='right';x.fillText(v,L-5,Y(v)+4)}
+  if(lims){x.strokeStyle=col('--ink');x.setLineDash([4,4]);for(const v of lims){x.beginPath();x.moveTo(L,Y(v));x.lineTo(W-R,Y(v));x.stroke()}x.setLineDash([])}
+  x.save();x.translate(12,(T+H-B)/2);x.rotate(-Math.PI/2);x.textAlign='center';x.fillStyle=mute;x.fillText(ylab,0,0);x.restore();
+  if(cv===$('c2')){x.textAlign='right';x.fillText('t ('+UNIT+')',W-R,H-2)}
+  x.save();x.beginPath();x.rect(L,T,W-L-R,H-T-B);x.clip();
+  for(const [i,c,w,dash] of series){x.strokeStyle=c;x.lineWidth=w;x.setLineDash(dash||[]);x.beginPath();let first=true;
+    for(const h of S.hist){if(h[0]<t0)continue;const px=X(h[0]),py=Y(h[i]);first?x.moveTo(px,py):x.lineTo(px,py);first=false}x.stroke()}
+  x.restore();x.setLineDash([]);
+}
+function draw(){
+  const s=[];if(VIS.sp)s.push([1,col('--cS'),1.6,[6,4]]);if(VIS.pvm)s.push([2,col('--cB'),1.3]);if(VIS.pv)s.push([3,col('--acc'),2]);
+  plot($('c1'),s,0,100,t('yPV'));
+  plot($('c2'),[[4,col('--cG'),2]],-5,105,'OP (%)',[0,100]);
+  const e=S.SP-S.pv;
+  const f=v=>{const t=Math.abs(v).toFixed(1);return (v<0&&t!=='0.0'?'−':'')+t};
+  $('read').innerHTML=`<span>SP <b class="v">${f(S.SP)}</b> %</span><span>PV <b class="v">${f(S.pvm)}</b> %</span><span>OP <b class="v">${f(S.OP)}</b> %</span><span>${t('err')} <b class="v" style="min-width:5.4ch">${f(e)}</b> %</span><b class="sat${S.mode==='auto'&&!S.noI&&(S.uRaw>100.5||S.uRaw<-0.5)?' on':''}" style="color:var(--acc)">${t('sat')}</b>`;
+  $('tnow').textContent=`t = ${S.t.toFixed(1)} ${UNIT}`;
+}
+// ---------- controles
+function link(r,n,key,{log=false,fmt=v=>+v.toPrecision(3),after}={}){
+  const set=v=>{S[key]=v;n.value=fmt(v);r.value=log?Math.log10(v):v;after&&after()};
+  r.addEventListener('input',()=>{const v=log?10**(+r.value):+r.value;S[key]=v;n.value=fmt(v);after&&after()});
+  n.addEventListener('change',()=>{let v=parseFloat(n.value);if(!Number.isFinite(v)){n.value=fmt(S[key]);return}set(v)});
+  return set;
+}
+const setSP=link($('rSP'),$('nSP'),'SP',{fmt:v=>+v.toFixed(1)});
+const setOP=link($('rOP'),$('nOP'),'OP',{fmt:v=>+v.toFixed(1)});
+const setB=link($('rB'),$('nB'),'bias',{fmt:v=>+v.toFixed(1)});
+const setI=link($('rI'),$('nI'),'Ti',{log:true});
+const setD=link($('rD'),$('nD'),'Td',{fmt:v=>+v.toFixed(2)});
+const setL=link($('rL'),$('nL'),'load',{fmt:v=>+v.toFixed(1)});
+const setR=link($('rR'),$('nR'),'noise',{fmt:v=>+v.toFixed(2)});
+// K / BP
+function showK(){const v=S.bp?100/S.K:S.K;$('lK').innerHTML=S.bp?t('BP'):'K<sub>P</sub>';$('rK').min=S.bp?0:-2;$('rK').max=S.bp?4:2;$('rK').value=Math.log10(v);$('nK').value=+v.toPrecision(3)}
+$('rK').addEventListener('input',()=>{const v=10**(+$('rK').value);S.K=S.bp?100/v:v;$('nK').value=+v.toPrecision(3)});
+$('nK').addEventListener('change',()=>{const v=parseFloat($('nK').value);if(!(v>0)){showK();return}S.K=S.bp?100/v:v;showK()});
+$('bp').addEventListener('change',e=>{S.bp=e.target.checked;showK()});
+$('rSP').addEventListener('input',()=>{});
+function sync(){
+  for(const b of $('mode').children)b.setAttribute('aria-pressed',b.dataset.m===S.mode);
+  for(const b of $('act').children)b.setAttribute('aria-pressed',b.dataset.a===S.act);
+  for(const b of $('str').children)b.setAttribute('aria-pressed',b.dataset.s===S.str);
+  $('opRow').classList.toggle('off',S.mode==='auto');$('rOP').disabled=$('nOP').disabled=S.mode==='auto';
+  $('rowB').style.display=S.noI?'grid':'none';
+  $('rI').disabled=$('nI').disabled=S.noI;$('rI').parentElement.classList.toggle('off',S.noI);
+  $('rowN').classList.toggle('off',!S.filt);$('nN').disabled=!S.filt;
+  $('pdesc').textContent=t('d'+S.proc);
+}
+$('mode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.mode=b.dataset.m;if(S.mode==='auto'){S.prevX=xForD();S.I=S.OP-S.K*err();S.Df=0}sync()});
+$('act').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.act=b.dataset.a;S.prevX=xForD();S.I=S.OP-S.K*err();sync()});
+$('str').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.str=b.dataset.s;S.prevX=xForD();sync()});
+$('noI').addEventListener('change',e=>{S.noI=e.target.checked;if(!S.noI)S.I=S.OP-S.K*err();sync()});
+$('filt').addEventListener('change',e=>{S.filt=e.target.checked;sync()});
+$('nN').addEventListener('change',e=>{const v=parseFloat(e.target.value);if(v>=1)S.N=v;else e.target.value=S.N});
+$('proc').addEventListener('change',e=>{const v=e.target.value;if(v==='c'&&!applyCustom()){S.proc='c';setScale();return}S.proc=v;startProc()});
+$('cAp').addEventListener('click',()=>{if(applyCustom()){S.proc='c';startProc()}});
+$('play').addEventListener('click',()=>{S.run=!S.run;$('play').textContent=S.run?t('pause'):t('cont')});
+$('reset').addEventListener('click',()=>{reset();draw()});
+$('spd').addEventListener('change',e=>S.spd=+e.target.value);
+$('win').addEventListener('change',e=>{S.win=+e.target.value;draw()});
+setScale();
+const LEG=[['sp','lsp','--cS',true],['pvm','lpvm','--cB'],['pv','lpv','--acc']];
+$('leg').innerHTML=LEG.map(([k,tk,c,d])=>`<label><input type="checkbox" data-k="${k}" checked><span class="sw" style="border-color:var(${c});${d?'border-top-style:dashed':''}"></span><span data-i18n="${tk}"></span></label>`).join('')+`<span style="display:flex;gap:5px;align-items:center"><span class="sw" style="border-color:var(--cG)"></span><span data-i18n="lop"></span></span>`;
+$('leg').addEventListener('change',e=>{const k=e.target.dataset.k;if(k){VIS[k]=e.target.checked;draw()}});
+// arranque
+setSP(50);setOP(50);setB(50);setI(6);setD(0);setL(0);setR(0);S.K=2;showK();
+window.onLang=()=>{tipUpd();$('play').textContent=S.run?t('pause'):t('cont');showK();sync();draw()};
+applyI18n();window.onLang();
+reset();sync();
+let last=performance.now(),acc=0;
+function loop(now){const dt=Math.min(0.1,(now-last)/1000);last=now;
+  if(S.run){acc+=dt*S.spd*SC;let n=0;while(acc>=Ts&&n<2000){simStep();acc-=Ts;n++}
+    if(S.mode==='auto'){$('rOP').value=S.OP;$('nOP').value=S.OP.toFixed(1)}}
+  draw();requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+const ro=new ResizeObserver(draw);ro.observe($('c1'));
+}
+</script>
+<script>
+/* QR Code generator — Copyright (c) 2009 Kazuhiko Arase, MIT license (http://www.d-project.com/). "QR Code" is a registered trademark of DENSO WAVE INCORPORATED. */
+var QRLIB=(function(){var M={},C={};function req(n){n=n.replace('./','');if(C[n])return C[n].exports;var m={exports:{}};C[n]=m;M[n](m,m.exports,req);return m.exports}
+M['QR8bitByte']=function(module,exports,require){
+var QRMode = require('./QRMode');
+function QR8bitByte(data) {
+this.mode = QRMode.MODE_8BIT_BYTE;
+this.data = data;
+}
+QR8bitByte.prototype = {
+getLength : function() {
+return this.data.length;
+},
+write : function(buffer) {
+for (var i = 0; i < this.data.length; i++) {
+buffer.put(this.data.charCodeAt(i), 8);
+}
+}
+};
+module.exports = QR8bitByte;
+};
+M['QRBitBuffer']=function(module,exports,require){
+function QRBitBuffer() {
+this.buffer = [];
+this.length = 0;
+}
+QRBitBuffer.prototype = {
+get : function(index) {
+var bufIndex = Math.floor(index / 8);
+return ( (this.buffer[bufIndex] >>> (7 - index % 8) ) & 1) == 1;
+},
+put : function(num, length) {
+for (var i = 0; i < length; i++) {
+this.putBit( ( (num >>> (length - i - 1) ) & 1) == 1);
+}
+},
+getLengthInBits : function() {
+return this.length;
+},
+putBit : function(bit) {
+var bufIndex = Math.floor(this.length / 8);
+if (this.buffer.length <= bufIndex) {
+this.buffer.push(0);
+}
+if (bit) {
+this.buffer[bufIndex] |= (0x80 >>> (this.length % 8) );
+}
+this.length++;
+}
+};
+module.exports = QRBitBuffer;
+};
+M['QRErrorCorrectLevel']=function(module,exports,require){
+module.exports = {
+L : 1,
+M : 0,
+Q : 3,
+H : 2
+};
+};
+M['QRMaskPattern']=function(module,exports,require){
+module.exports = {
+PATTERN000 : 0,
+PATTERN001 : 1,
+PATTERN010 : 2,
+PATTERN011 : 3,
+PATTERN100 : 4,
+PATTERN101 : 5,
+PATTERN110 : 6,
+PATTERN111 : 7
+};
+};
+M['QRMath']=function(module,exports,require){
+var QRMath = {
+glog : function(n) {
+if (n < 1) {
+throw new Error("glog(" + n + ")");
+}
+return QRMath.LOG_TABLE[n];
+},
+gexp : function(n) {
+while (n < 0) {
+n += 255;
+}
+while (n >= 256) {
+n -= 255;
+}
+return QRMath.EXP_TABLE[n];
+},
+EXP_TABLE : new Array(256),
+LOG_TABLE : new Array(256)
+};
+for (var i = 0; i < 8; i++) {
+QRMath.EXP_TABLE[i] = 1 << i;
+}
+for (var i = 8; i < 256; i++) {
+QRMath.EXP_TABLE[i] = QRMath.EXP_TABLE[i - 4]
+^ QRMath.EXP_TABLE[i - 5]
+^ QRMath.EXP_TABLE[i - 6]
+^ QRMath.EXP_TABLE[i - 8];
+}
+for (var i = 0; i < 255; i++) {
+QRMath.LOG_TABLE[QRMath.EXP_TABLE[i] ] = i;
+}
+module.exports = QRMath;
+};
+M['QRMode']=function(module,exports,require){
+module.exports = {
+MODE_NUMBER :       1 << 0,
+MODE_ALPHA_NUM :    1 << 1,
+MODE_8BIT_BYTE :    1 << 2,
+MODE_KANJI :        1 << 3
+};
+};
+M['QRPolynomial']=function(module,exports,require){
+var QRMath = require('./QRMath');
+function QRPolynomial(num, shift) {
+if (num.length === undefined) {
+throw new Error(num.length + "/" + shift);
+}
+var offset = 0;
+while (offset < num.length && num[offset] === 0) {
+offset++;
+}
+this.num = new Array(num.length - offset + shift);
+for (var i = 0; i < num.length - offset; i++) {
+this.num[i] = num[i + offset];
+}
+}
+QRPolynomial.prototype = {
+get : function(index) {
+return this.num[index];
+},
+getLength : function() {
+return this.num.length;
+},
+multiply : function(e) {
+var num = new Array(this.getLength() + e.getLength() - 1);
+for (var i = 0; i < this.getLength(); i++) {
+for (var j = 0; j < e.getLength(); j++) {
+num[i + j] ^= QRMath.gexp(QRMath.glog(this.get(i) ) + QRMath.glog(e.get(j) ) );
+}
+}
+return new QRPolynomial(num, 0);
+},
+mod : function(e) {
+if (this.getLength() - e.getLength() < 0) {
+return this;
+}
+var ratio = QRMath.glog(this.get(0) ) - QRMath.glog(e.get(0) );
+var num = new Array(this.getLength() );
+for (var i = 0; i < this.getLength(); i++) {
+num[i] = this.get(i);
+}
+for (var x = 0; x < e.getLength(); x++) {
+num[x] ^= QRMath.gexp(QRMath.glog(e.get(x) ) + ratio);
+}
+return new QRPolynomial(num, 0).mod(e);
+}
+};
+module.exports = QRPolynomial;
+};
+M['QRRSBlock']=function(module,exports,require){
+var QRErrorCorrectLevel = require('./QRErrorCorrectLevel');
+function QRRSBlock(totalCount, dataCount) {
+this.totalCount = totalCount;
+this.dataCount  = dataCount;
+}
+QRRSBlock.RS_BLOCK_TABLE = [
+[1, 26, 19],
+[1, 26, 16],
+[1, 26, 13],
+[1, 26, 9],
+[1, 44, 34],
+[1, 44, 28],
+[1, 44, 22],
+[1, 44, 16],
+[1, 70, 55],
+[1, 70, 44],
+[2, 35, 17],
+[2, 35, 13],
+[1, 100, 80],
+[2, 50, 32],
+[2, 50, 24],
+[4, 25, 9],
+[1, 134, 108],
+[2, 67, 43],
+[2, 33, 15, 2, 34, 16],
+[2, 33, 11, 2, 34, 12],
+[2, 86, 68],
+[4, 43, 27],
+[4, 43, 19],
+[4, 43, 15],
+[2, 98, 78],
+[4, 49, 31],
+[2, 32, 14, 4, 33, 15],
+[4, 39, 13, 1, 40, 14],
+[2, 121, 97],
+[2, 60, 38, 2, 61, 39],
+[4, 40, 18, 2, 41, 19],
+[4, 40, 14, 2, 41, 15],
+[2, 146, 116],
+[3, 58, 36, 2, 59, 37],
+[4, 36, 16, 4, 37, 17],
+[4, 36, 12, 4, 37, 13],
+[2, 86, 68, 2, 87, 69],
+[4, 69, 43, 1, 70, 44],
+[6, 43, 19, 2, 44, 20],
+[6, 43, 15, 2, 44, 16],
+[4, 101, 81],
+[1, 80, 50, 4, 81, 51],
+[4, 50, 22, 4, 51, 23],
+[3, 36, 12, 8, 37, 13],
+[2, 116, 92, 2, 117, 93],
+[6, 58, 36, 2, 59, 37],
+[4, 46, 20, 6, 47, 21],
+[7, 42, 14, 4, 43, 15],
+[4, 133, 107],
+[8, 59, 37, 1, 60, 38],
+[8, 44, 20, 4, 45, 21],
+[12, 33, 11, 4, 34, 12],
+[3, 145, 115, 1, 146, 116],
+[4, 64, 40, 5, 65, 41],
+[11, 36, 16, 5, 37, 17],
+[11, 36, 12, 5, 37, 13],
+[5, 109, 87, 1, 110, 88],
+[5, 65, 41, 5, 66, 42],
+[5, 54, 24, 7, 55, 25],
+[11, 36, 12],
+[5, 122, 98, 1, 123, 99],
+[7, 73, 45, 3, 74, 46],
+[15, 43, 19, 2, 44, 20],
+[3, 45, 15, 13, 46, 16],
+[1, 135, 107, 5, 136, 108],
+[10, 74, 46, 1, 75, 47],
+[1, 50, 22, 15, 51, 23],
+[2, 42, 14, 17, 43, 15],
+[5, 150, 120, 1, 151, 121],
+[9, 69, 43, 4, 70, 44],
+[17, 50, 22, 1, 51, 23],
+[2, 42, 14, 19, 43, 15],
+[3, 141, 113, 4, 142, 114],
+[3, 70, 44, 11, 71, 45],
+[17, 47, 21, 4, 48, 22],
+[9, 39, 13, 16, 40, 14],
+[3, 135, 107, 5, 136, 108],
+[3, 67, 41, 13, 68, 42],
+[15, 54, 24, 5, 55, 25],
+[15, 43, 15, 10, 44, 16],
+[4, 144, 116, 4, 145, 117],
+[17, 68, 42],
+[17, 50, 22, 6, 51, 23],
+[19, 46, 16, 6, 47, 17],
+[2, 139, 111, 7, 140, 112],
+[17, 74, 46],
+[7, 54, 24, 16, 55, 25],
+[34, 37, 13],
+[4, 151, 121, 5, 152, 122],
+[4, 75, 47, 14, 76, 48],
+[11, 54, 24, 14, 55, 25],
+[16, 45, 15, 14, 46, 16],
+[6, 147, 117, 4, 148, 118],
+[6, 73, 45, 14, 74, 46],
+[11, 54, 24, 16, 55, 25],
+[30, 46, 16, 2, 47, 17],
+[8, 132, 106, 4, 133, 107],
+[8, 75, 47, 13, 76, 48],
+[7, 54, 24, 22, 55, 25],
+[22, 45, 15, 13, 46, 16],
+[10, 142, 114, 2, 143, 115],
+[19, 74, 46, 4, 75, 47],
+[28, 50, 22, 6, 51, 23],
+[33, 46, 16, 4, 47, 17],
+[8, 152, 122, 4, 153, 123],
+[22, 73, 45, 3, 74, 46],
+[8, 53, 23, 26, 54, 24],
+[12, 45, 15, 28, 46, 16],
+[3, 147, 117, 10, 148, 118],
+[3, 73, 45, 23, 74, 46],
+[4, 54, 24, 31, 55, 25],
+[11, 45, 15, 31, 46, 16],
+[7, 146, 116, 7, 147, 117],
+[21, 73, 45, 7, 74, 46],
+[1, 53, 23, 37, 54, 24],
+[19, 45, 15, 26, 46, 16],
+[5, 145, 115, 10, 146, 116],
+[19, 75, 47, 10, 76, 48],
+[15, 54, 24, 25, 55, 25],
+[23, 45, 15, 25, 46, 16],
+[13, 145, 115, 3, 146, 116],
+[2, 74, 46, 29, 75, 47],
+[42, 54, 24, 1, 55, 25],
+[23, 45, 15, 28, 46, 16],
+[17, 145, 115],
+[10, 74, 46, 23, 75, 47],
+[10, 54, 24, 35, 55, 25],
+[19, 45, 15, 35, 46, 16],
+[17, 145, 115, 1, 146, 116],
+[14, 74, 46, 21, 75, 47],
+[29, 54, 24, 19, 55, 25],
+[11, 45, 15, 46, 46, 16],
+[13, 145, 115, 6, 146, 116],
+[14, 74, 46, 23, 75, 47],
+[44, 54, 24, 7, 55, 25],
+[59, 46, 16, 1, 47, 17],
+[12, 151, 121, 7, 152, 122],
+[12, 75, 47, 26, 76, 48],
+[39, 54, 24, 14, 55, 25],
+[22, 45, 15, 41, 46, 16],
+[6, 151, 121, 14, 152, 122],
+[6, 75, 47, 34, 76, 48],
+[46, 54, 24, 10, 55, 25],
+[2, 45, 15, 64, 46, 16],
+[17, 152, 122, 4, 153, 123],
+[29, 74, 46, 14, 75, 47],
+[49, 54, 24, 10, 55, 25],
+[24, 45, 15, 46, 46, 16],
+[4, 152, 122, 18, 153, 123],
+[13, 74, 46, 32, 75, 47],
+[48, 54, 24, 14, 55, 25],
+[42, 45, 15, 32, 46, 16],
+[20, 147, 117, 4, 148, 118],
+[40, 75, 47, 7, 76, 48],
+[43, 54, 24, 22, 55, 25],
+[10, 45, 15, 67, 46, 16],
+[19, 148, 118, 6, 149, 119],
+[18, 75, 47, 31, 76, 48],
+[34, 54, 24, 34, 55, 25],
+[20, 45, 15, 61, 46, 16]
+];
+QRRSBlock.getRSBlocks = function(typeNumber, errorCorrectLevel) {
+var rsBlock = QRRSBlock.getRsBlockTable(typeNumber, errorCorrectLevel);
+if (rsBlock === undefined) {
+throw new Error("bad rs block @ typeNumber:" + typeNumber + "/errorCorrectLevel:" + errorCorrectLevel);
+}
+var length = rsBlock.length / 3;
+var list = [];
+for (var i = 0; i < length; i++) {
+var count = rsBlock[i * 3 + 0];
+var totalCount = rsBlock[i * 3 + 1];
+var dataCount  = rsBlock[i * 3 + 2];
+for (var j = 0; j < count; j++) {
+list.push(new QRRSBlock(totalCount, dataCount) );
+}
+}
+return list;
+};
+QRRSBlock.getRsBlockTable = function(typeNumber, errorCorrectLevel) {
+switch(errorCorrectLevel) {
+case QRErrorCorrectLevel.L :
+return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
+case QRErrorCorrectLevel.M :
+return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
+case QRErrorCorrectLevel.Q :
+return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
+case QRErrorCorrectLevel.H :
+return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
+default :
+return undefined;
+}
+};
+module.exports = QRRSBlock;
+};
+M['QRUtil']=function(module,exports,require){
+var QRMode = require('./QRMode');
+var QRPolynomial = require('./QRPolynomial');
+var QRMath = require('./QRMath');
+var QRMaskPattern = require('./QRMaskPattern');
+var QRUtil = {
+PATTERN_POSITION_TABLE : [
+[],
+[6, 18],
+[6, 22],
+[6, 26],
+[6, 30],
+[6, 34],
+[6, 22, 38],
+[6, 24, 42],
+[6, 26, 46],
+[6, 28, 50],
+[6, 30, 54],
+[6, 32, 58],
+[6, 34, 62],
+[6, 26, 46, 66],
+[6, 26, 48, 70],
+[6, 26, 50, 74],
+[6, 30, 54, 78],
+[6, 30, 56, 82],
+[6, 30, 58, 86],
+[6, 34, 62, 90],
+[6, 28, 50, 72, 94],
+[6, 26, 50, 74, 98],
+[6, 30, 54, 78, 102],
+[6, 28, 54, 80, 106],
+[6, 32, 58, 84, 110],
+[6, 30, 58, 86, 114],
+[6, 34, 62, 90, 118],
+[6, 26, 50, 74, 98, 122],
+[6, 30, 54, 78, 102, 126],
+[6, 26, 52, 78, 104, 130],
+[6, 30, 56, 82, 108, 134],
+[6, 34, 60, 86, 112, 138],
+[6, 30, 58, 86, 114, 142],
+[6, 34, 62, 90, 118, 146],
+[6, 30, 54, 78, 102, 126, 150],
+[6, 24, 50, 76, 102, 128, 154],
+[6, 28, 54, 80, 106, 132, 158],
+[6, 32, 58, 84, 110, 136, 162],
+[6, 26, 54, 82, 110, 138, 166],
+[6, 30, 58, 86, 114, 142, 170]
+],
+G15 : (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | (1 << 0),
+G18 : (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0),
+G15_MASK : (1 << 14) | (1 << 12) | (1 << 10)    | (1 << 4) | (1 << 1),
+getBCHTypeInfo : function(data) {
+var d = data << 10;
+while (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G15) >= 0) {
+d ^= (QRUtil.G15 << (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G15) ) );
+}
+return ( (data << 10) | d) ^ QRUtil.G15_MASK;
+},
+getBCHTypeNumber : function(data) {
+var d = data << 12;
+while (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G18) >= 0) {
+d ^= (QRUtil.G18 << (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G18) ) );
+}
+return (data << 12) | d;
+},
+getBCHDigit : function(data) {
+var digit = 0;
+while (data !== 0) {
+digit++;
+data >>>= 1;
+}
+return digit;
+},
+getPatternPosition : function(typeNumber) {
+return QRUtil.PATTERN_POSITION_TABLE[typeNumber - 1];
+},
+getMask : function(maskPattern, i, j) {
+switch (maskPattern) {
+case QRMaskPattern.PATTERN000 : return (i + j) % 2 === 0;
+case QRMaskPattern.PATTERN001 : return i % 2 === 0;
+case QRMaskPattern.PATTERN010 : return j % 3 === 0;
+case QRMaskPattern.PATTERN011 : return (i + j) % 3 === 0;
+case QRMaskPattern.PATTERN100 : return (Math.floor(i / 2) + Math.floor(j / 3) ) % 2 === 0;
+case QRMaskPattern.PATTERN101 : return (i * j) % 2 + (i * j) % 3 === 0;
+case QRMaskPattern.PATTERN110 : return ( (i * j) % 2 + (i * j) % 3) % 2 === 0;
+case QRMaskPattern.PATTERN111 : return ( (i * j) % 3 + (i + j) % 2) % 2 === 0;
+default :
+throw new Error("bad maskPattern:" + maskPattern);
+}
+},
+getErrorCorrectPolynomial : function(errorCorrectLength) {
+var a = new QRPolynomial([1], 0);
+for (var i = 0; i < errorCorrectLength; i++) {
+a = a.multiply(new QRPolynomial([1, QRMath.gexp(i)], 0) );
+}
+return a;
+},
+getLengthInBits : function(mode, type) {
+if (1 <= type && type < 10) {
+switch(mode) {
+case QRMode.MODE_NUMBER     : return 10;
+case QRMode.MODE_ALPHA_NUM  : return 9;
+case QRMode.MODE_8BIT_BYTE  : return 8;
+case QRMode.MODE_KANJI      : return 8;
+default :
+throw new Error("mode:" + mode);
+}
+} else if (type < 27) {
+switch(mode) {
+case QRMode.MODE_NUMBER     : return 12;
+case QRMode.MODE_ALPHA_NUM  : return 11;
+case QRMode.MODE_8BIT_BYTE  : return 16;
+case QRMode.MODE_KANJI      : return 10;
+default :
+throw new Error("mode:" + mode);
+}
+} else if (type < 41) {
+switch(mode) {
+case QRMode.MODE_NUMBER     : return 14;
+case QRMode.MODE_ALPHA_NUM  : return 13;
+case QRMode.MODE_8BIT_BYTE  : return 16;
+case QRMode.MODE_KANJI      : return 12;
+default :
+throw new Error("mode:" + mode);
+}
+} else {
+throw new Error("type:" + type);
+}
+},
+getLostPoint : function(qrCode) {
+var moduleCount = qrCode.getModuleCount();
+var lostPoint = 0;
+var row = 0;
+var col = 0;
+for (row = 0; row < moduleCount; row++) {
+for (col = 0; col < moduleCount; col++) {
+var sameCount = 0;
+var dark = qrCode.isDark(row, col);
+for (var r = -1; r <= 1; r++) {
+if (row + r < 0 || moduleCount <= row + r) {
+continue;
+}
+for (var c = -1; c <= 1; c++) {
+if (col + c < 0 || moduleCount <= col + c) {
+continue;
+}
+if (r === 0 && c === 0) {
+continue;
+}
+if (dark === qrCode.isDark(row + r, col + c) ) {
+sameCount++;
+}
+}
+}
+if (sameCount > 5) {
+lostPoint += (3 + sameCount - 5);
+}
+}
+}
+for (row = 0; row < moduleCount - 1; row++) {
+for (col = 0; col < moduleCount - 1; col++) {
+var count = 0;
+if (qrCode.isDark(row,     col    ) ) count++;
+if (qrCode.isDark(row + 1, col    ) ) count++;
+if (qrCode.isDark(row,     col + 1) ) count++;
+if (qrCode.isDark(row + 1, col + 1) ) count++;
+if (count === 0 || count === 4) {
+lostPoint += 3;
+}
+}
+}
+for (row = 0; row < moduleCount; row++) {
+for (col = 0; col < moduleCount - 6; col++) {
+if (qrCode.isDark(row, col) &&
+!qrCode.isDark(row, col + 1) &&
+qrCode.isDark(row, col + 2) &&
+qrCode.isDark(row, col + 3) &&
+qrCode.isDark(row, col + 4) &&
+!qrCode.isDark(row, col + 5) &&
+qrCode.isDark(row, col + 6) ) {
+lostPoint += 40;
+}
+}
+}
+for (col = 0; col < moduleCount; col++) {
+for (row = 0; row < moduleCount - 6; row++) {
+if (qrCode.isDark(row, col) &&
+!qrCode.isDark(row + 1, col) &&
+qrCode.isDark(row + 2, col) &&
+qrCode.isDark(row + 3, col) &&
+qrCode.isDark(row + 4, col) &&
+!qrCode.isDark(row + 5, col) &&
+qrCode.isDark(row + 6, col) ) {
+lostPoint += 40;
+}
+}
+}
+var darkCount = 0;
+for (col = 0; col < moduleCount; col++) {
+for (row = 0; row < moduleCount; row++) {
+if (qrCode.isDark(row, col) ) {
+darkCount++;
+}
+}
+}
+var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
+lostPoint += ratio * 10;
+return lostPoint;
+}
+};
+module.exports = QRUtil;
+};
+M['index']=function(module,exports,require){
+var QR8bitByte = require('./QR8bitByte');
+var QRUtil = require('./QRUtil');
+var QRPolynomial = require('./QRPolynomial');
+var QRRSBlock = require('./QRRSBlock');
+var QRBitBuffer = require('./QRBitBuffer');
+function QRCode(typeNumber, errorCorrectLevel) {
+this.typeNumber = typeNumber;
+this.errorCorrectLevel = errorCorrectLevel;
+this.modules = null;
+this.moduleCount = 0;
+this.dataCache = null;
+this.dataList = [];
+}
+QRCode.prototype = {
+addData : function(data) {
+var newData = new QR8bitByte(data);
+this.dataList.push(newData);
+this.dataCache = null;
+},
+isDark : function(row, col) {
+if (row < 0 || this.moduleCount <= row || col < 0 || this.moduleCount <= col) {
+throw new Error(row + "," + col);
+}
+return this.modules[row][col];
+},
+getModuleCount : function() {
+return this.moduleCount;
+},
+make : function() {
+if (this.typeNumber < 1 ){
+var typeNumber = 1;
+for (typeNumber = 1; typeNumber < 40; typeNumber++) {
+var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, this.errorCorrectLevel);
+var buffer = new QRBitBuffer();
+var totalDataCount = 0;
+for (var i = 0; i < rsBlocks.length; i++) {
+totalDataCount += rsBlocks[i].dataCount;
+}
+for (var x = 0; x < this.dataList.length; x++) {
+var data = this.dataList[x];
+buffer.put(data.mode, 4);
+buffer.put(data.getLength(), QRUtil.getLengthInBits(data.mode, typeNumber) );
+data.write(buffer);
+}
+if (buffer.getLengthInBits() <= totalDataCount * 8)
+break;
+}
+this.typeNumber = typeNumber;
+}
+this.makeImpl(false, this.getBestMaskPattern() );
+},
+makeImpl : function(test, maskPattern) {
+this.moduleCount = this.typeNumber * 4 + 17;
+this.modules = new Array(this.moduleCount);
+for (var row = 0; row < this.moduleCount; row++) {
+this.modules[row] = new Array(this.moduleCount);
+for (var col = 0; col < this.moduleCount; col++) {
+this.modules[row][col] = null;//(col + row) % 3;
+}
+}
+this.setupPositionProbePattern(0, 0);
+this.setupPositionProbePattern(this.moduleCount - 7, 0);
+this.setupPositionProbePattern(0, this.moduleCount - 7);
+this.setupPositionAdjustPattern();
+this.setupTimingPattern();
+this.setupTypeInfo(test, maskPattern);
+if (this.typeNumber >= 7) {
+this.setupTypeNumber(test);
+}
+if (this.dataCache === null) {
+this.dataCache = QRCode.createData(this.typeNumber, this.errorCorrectLevel, this.dataList);
+}
+this.mapData(this.dataCache, maskPattern);
+},
+setupPositionProbePattern : function(row, col)  {
+for (var r = -1; r <= 7; r++) {
+if (row + r <= -1 || this.moduleCount <= row + r) continue;
+for (var c = -1; c <= 7; c++) {
+if (col + c <= -1 || this.moduleCount <= col + c) continue;
+if ( (0 <= r && r <= 6 && (c === 0 || c === 6) ) ||
+(0 <= c && c <= 6 && (r === 0 || r === 6) ) ||
+(2 <= r && r <= 4 && 2 <= c && c <= 4) ) {
+this.modules[row + r][col + c] = true;
+} else {
+this.modules[row + r][col + c] = false;
+}
+}
+}
+},
+getBestMaskPattern : function() {
+var minLostPoint = 0;
+var pattern = 0;
+for (var i = 0; i < 8; i++) {
+this.makeImpl(true, i);
+var lostPoint = QRUtil.getLostPoint(this);
+if (i === 0 || minLostPoint >  lostPoint) {
+minLostPoint = lostPoint;
+pattern = i;
+}
+}
+return pattern;
+},
+createMovieClip : function(target_mc, instance_name, depth) {
+var qr_mc = target_mc.createEmptyMovieClip(instance_name, depth);
+var cs = 1;
+this.make();
+for (var row = 0; row < this.modules.length; row++) {
+var y = row * cs;
+for (var col = 0; col < this.modules[row].length; col++) {
+var x = col * cs;
+var dark = this.modules[row][col];
+if (dark) {
+qr_mc.beginFill(0, 100);
+qr_mc.moveTo(x, y);
+qr_mc.lineTo(x + cs, y);
+qr_mc.lineTo(x + cs, y + cs);
+qr_mc.lineTo(x, y + cs);
+qr_mc.endFill();
+}
+}
+}
+return qr_mc;
+},
+setupTimingPattern : function() {
+for (var r = 8; r < this.moduleCount - 8; r++) {
+if (this.modules[r][6] !== null) {
+continue;
+}
+this.modules[r][6] = (r % 2 === 0);
+}
+for (var c = 8; c < this.moduleCount - 8; c++) {
+if (this.modules[6][c] !== null) {
+continue;
+}
+this.modules[6][c] = (c % 2 === 0);
+}
+},
+setupPositionAdjustPattern : function() {
+var pos = QRUtil.getPatternPosition(this.typeNumber);
+for (var i = 0; i < pos.length; i++) {
+for (var j = 0; j < pos.length; j++) {
+var row = pos[i];
+var col = pos[j];
+if (this.modules[row][col] !== null) {
+continue;
+}
+for (var r = -2; r <= 2; r++) {
+for (var c = -2; c <= 2; c++) {
+if (Math.abs(r) === 2 ||
+Math.abs(c) === 2 ||
+(r === 0 && c === 0) ) {
+this.modules[row + r][col + c] = true;
+} else {
+this.modules[row + r][col + c] = false;
+}
+}
+}
+}
+}
+},
+setupTypeNumber : function(test) {
+var bits = QRUtil.getBCHTypeNumber(this.typeNumber);
+var mod;
+for (var i = 0; i < 18; i++) {
+mod = (!test && ( (bits >> i) & 1) === 1);
+this.modules[Math.floor(i / 3)][i % 3 + this.moduleCount - 8 - 3] = mod;
+}
+for (var x = 0; x < 18; x++) {
+mod = (!test && ( (bits >> x) & 1) === 1);
+this.modules[x % 3 + this.moduleCount - 8 - 3][Math.floor(x / 3)] = mod;
+}
+},
+setupTypeInfo : function(test, maskPattern) {
+var data = (this.errorCorrectLevel << 3) | maskPattern;
+var bits = QRUtil.getBCHTypeInfo(data);
+var mod;
+for (var v = 0; v < 15; v++) {
+mod = (!test && ( (bits >> v) & 1) === 1);
+if (v < 6) {
+this.modules[v][8] = mod;
+} else if (v < 8) {
+this.modules[v + 1][8] = mod;
+} else {
+this.modules[this.moduleCount - 15 + v][8] = mod;
+}
+}
+for (var h = 0; h < 15; h++) {
+mod = (!test && ( (bits >> h) & 1) === 1);
+if (h < 8) {
+this.modules[8][this.moduleCount - h - 1] = mod;
+} else if (h < 9) {
+this.modules[8][15 - h - 1 + 1] = mod;
+} else {
+this.modules[8][15 - h - 1] = mod;
+}
+}
+this.modules[this.moduleCount - 8][8] = (!test);
+},
+mapData : function(data, maskPattern) {
+var inc = -1;
+var row = this.moduleCount - 1;
+var bitIndex = 7;
+var byteIndex = 0;
+for (var col = this.moduleCount - 1; col > 0; col -= 2) {
+if (col === 6) col--;
+while (true) {
+for (var c = 0; c < 2; c++) {
+if (this.modules[row][col - c] === null) {
+var dark = false;
+if (byteIndex < data.length) {
+dark = ( ( (data[byteIndex] >>> bitIndex) & 1) === 1);
+}
+var mask = QRUtil.getMask(maskPattern, row, col - c);
+if (mask) {
+dark = !dark;
+}
+this.modules[row][col - c] = dark;
+bitIndex--;
+if (bitIndex === -1) {
+byteIndex++;
+bitIndex = 7;
+}
+}
+}
+row += inc;
+if (row < 0 || this.moduleCount <= row) {
+row -= inc;
+inc = -inc;
+break;
+}
+}
+}
+}
+};
+QRCode.PAD0 = 0xEC;
+QRCode.PAD1 = 0x11;
+QRCode.createData = function(typeNumber, errorCorrectLevel, dataList) {
+var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, errorCorrectLevel);
+var buffer = new QRBitBuffer();
+for (var i = 0; i < dataList.length; i++) {
+var data = dataList[i];
+buffer.put(data.mode, 4);
+buffer.put(data.getLength(), QRUtil.getLengthInBits(data.mode, typeNumber) );
+data.write(buffer);
+}
+var totalDataCount = 0;
+for (var x = 0; x < rsBlocks.length; x++) {
+totalDataCount += rsBlocks[x].dataCount;
+}
+if (buffer.getLengthInBits() > totalDataCount * 8) {
+throw new Error("code length overflow. (" +
+buffer.getLengthInBits() +
+">" +
+totalDataCount * 8 +
+")");
+}
+if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
+buffer.put(0, 4);
+}
+while (buffer.getLengthInBits() % 8 !== 0) {
+buffer.putBit(false);
+}
+while (true) {
+if (buffer.getLengthInBits() >= totalDataCount * 8) {
+break;
+}
+buffer.put(QRCode.PAD0, 8);
+if (buffer.getLengthInBits() >= totalDataCount * 8) {
+break;
+}
+buffer.put(QRCode.PAD1, 8);
+}
+return QRCode.createBytes(buffer, rsBlocks);
+};
+QRCode.createBytes = function(buffer, rsBlocks) {
+var offset = 0;
+var maxDcCount = 0;
+var maxEcCount = 0;
+var dcdata = new Array(rsBlocks.length);
+var ecdata = new Array(rsBlocks.length);
+for (var r = 0; r < rsBlocks.length; r++) {
+var dcCount = rsBlocks[r].dataCount;
+var ecCount = rsBlocks[r].totalCount - dcCount;
+maxDcCount = Math.max(maxDcCount, dcCount);
+maxEcCount = Math.max(maxEcCount, ecCount);
+dcdata[r] = new Array(dcCount);
+for (var i = 0; i < dcdata[r].length; i++) {
+dcdata[r][i] = 0xff & buffer.buffer[i + offset];
+}
+offset += dcCount;
+var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
+var rawPoly = new QRPolynomial(dcdata[r], rsPoly.getLength() - 1);
+var modPoly = rawPoly.mod(rsPoly);
+ecdata[r] = new Array(rsPoly.getLength() - 1);
+for (var x = 0; x < ecdata[r].length; x++) {
+var modIndex = x + modPoly.getLength() - ecdata[r].length;
+ecdata[r][x] = (modIndex >= 0)? modPoly.get(modIndex) : 0;
+}
+}
+var totalCodeCount = 0;
+for (var y = 0; y < rsBlocks.length; y++) {
+totalCodeCount += rsBlocks[y].totalCount;
+}
+var data = new Array(totalCodeCount);
+var index = 0;
+for (var z = 0; z < maxDcCount; z++) {
+for (var s = 0; s < rsBlocks.length; s++) {
+if (z < dcdata[s].length) {
+data[index++] = dcdata[s][z];
+}
+}
+}
+for (var xx = 0; xx < maxEcCount; xx++) {
+for (var t = 0; t < rsBlocks.length; t++) {
+if (xx < ecdata[t].length) {
+data[index++] = ecdata[t][xx];
+}
+}
+}
+return data;
+};
+module.exports = QRCode;
+};
+return {QRCode:req('index'),EC:req('QRErrorCorrectLevel')}})();
+(function(){
+var main=document.querySelector('main'),DEF={};
+function ctrls(){return [].slice.call(main.querySelectorAll('input[id],select[id],textarea[id]')).filter(function(e){return e.type!=='file'&&e.type!=='button'&&e.type!=='submit'})}
+function paired(e){return e.type==='range'&&e.parentElement&&!!e.parentElement.querySelector('input[type=number]')}
+function val(e){return (e.type==='checkbox'||e.type==='radio')?(e.checked?'1':'0'):e.value}
+function pressed(){var o={};[].forEach.call(main.querySelectorAll('[aria-pressed="true"]'),function(b){var p=b.parentElement;if(p&&p.id)o['@'+p.id]=String([].indexOf.call(p.children,b))});return o}
+function snap(){var o={};ctrls().forEach(function(e){if(!paired(e))o[e.id]=val(e)});var p=pressed();for(var k in p)o[k]=p[k];return o}
+function state(){var q=new URLSearchParams(),o=snap();for(var k in o)if(DEF[k]!==o[k])q.set(k,o[k]);var l=new URLSearchParams(location.search).get('lang');return q}
+function url(){var q=state().toString();return location.href.split('#')[0].split('?')[0]+(q?'?'+q:'')}
+function fire(e,t){e.dispatchEvent(new Event(t,{bubbles:true}))}
+function apply(q){var kv=[];q.forEach(function(v,k){if(k!=='lang')kv.push([k,v])});if(!kv.length)return;
+  var g=function(k){return document.getElementById(k)};
+  var each=function(test,fn){kv.forEach(function(p){if(p[0].charAt(0)==='@')return;var e=g(p[0]);if(e&&test(e))fn(e,p[1])})};
+  var isTxt=function(e){return e.tagName==='TEXTAREA'||(e.tagName==='INPUT'&&(e.type==='text'||e.type==='search'))};
+  each(function(e){return isTxt(e)||e.type==='number'},function(e,v){e.value=v});
+  each(isTxt,function(e,v){e.value=v;fire(e,'input');fire(e,'change')});
+  each(function(e){return e.tagName==='SELECT'},function(e,v){if(e.value!==v){e.value=v;fire(e,'change')}});
+  kv.forEach(function(p){if(p[0].charAt(0)!=='@')return;var c=g(p[0].slice(1));var b=c&&c.children[+p[1]];if(b&&b.getAttribute('aria-pressed')!=='true')b.click()});
+  each(function(e){return e.type==='checkbox'||e.type==='radio'},function(e,v){if(e.checked!==(v==='1'))e.click()});
+  each(function(e){return e.type==='number'},function(e,v){e.value=v;fire(e,'input');fire(e,'change')});
+  each(function(e){return e.type==='range'},function(e,v){e.value=v;fire(e,'input');fire(e,'change')});
+}
+function qr(text){var q=new QRLIB.QRCode(-1,QRLIB.EC.M);q.addData(text);q.make();return q}
+function qrSVG(q,px){var n=q.getModuleCount(),m=4,N=n+2*m,d='';for(var r=0;r<n;r++)for(var c=0;c<n;c++)if(q.isDark(r,c))d+='M'+(c+m)+','+(r+m)+'h1v1h-1z';
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+N+' '+N+'"'+(px?' width="'+px+'" height="'+px+'"':'')+' shape-rendering="crispEdges"><rect width="'+N+'" height="'+N+'" fill="#fff"/><path d="'+d+'" fill="#000"/></svg>'}
+function name(){var f=location.pathname.split('/').pop().replace(/\.html?$/,'')||'tool';return 'qr-'+f}
+function dl(href,fn){var a=document.createElement('a');a.href=href;a.download=fn;document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},100)}
+function refresh(){var u=url();document.getElementById('shu').value=u;document.getElementById('shq').innerHTML=qrSVG(qr(u))}
+document.getElementById('sbtn').addEventListener('click',function(){var p=document.getElementById('shr'),o=p.hidden;p.hidden=!o;this.setAttribute('aria-expanded',o);if(o)refresh()});
+main.addEventListener('change',function(){if(!document.getElementById('shr').hidden)setTimeout(refresh,30)});
+main.addEventListener('click',function(){if(!document.getElementById('shr').hidden)setTimeout(refresh,30)});
+document.getElementById('shc').addEventListener('click',function(){var i=document.getElementById('shu'),b=this,done=function(){b.textContent=t('shOk');setTimeout(function(){b.textContent=t('shC')},1500)};
+  if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(i.value).then(done,function(){i.select();document.execCommand('copy');done()});else{i.focus();i.select();try{document.execCommand('copy')}catch(e){}done()}});
+document.getElementById('shs').addEventListener('click',function(){dl(URL.createObjectURL(new Blob([qrSVG(qr(url()),600)],{type:'image/svg+xml'})),name()+'.svg')});
+document.getElementById('shp').addEventListener('click',function(){var q=qr(url()),n=q.getModuleCount(),m=4,s=12,cv=document.createElement('canvas');cv.width=cv.height=(n+2*m)*s;var x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);x.fillStyle='#000';
+  for(var r=0;r<n;r++)for(var c=0;c<n;c++)if(q.isDark(r,c))x.fillRect((c+m)*s,(r+m)*s,s,s);dl(cv.toDataURL('image/png'),name()+'.png')});
+window.addEventListener('load',function(){setTimeout(function(){DEF=snap();try{apply(new URLSearchParams(location.search))}catch(e){console.error(e)}},60)});
+})();
+</script>
+</body>
+</html>

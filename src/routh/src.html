@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estabilidad de Routh</title>
+<meta name="claude:search" content="Herramienta interactiva del criterio de Routh-Hurwitz en función de la ganancia K: tabla de Routh numérica y en función de K, cambios de signo en la primera columna, casos especiales (cero en la primera columna con ε y fila de ceros con polinomio auxiliar), rango de K estable, K crítico con su frecuencia de oscilación y polos en lazo cerrado en el plano s. Para clases de control automático.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--card:light-dark(#f6f6f7,#1d1f22);--ink:light-dark(#111214,#e8e9eb);--mute:light-dark(#5b6069,#9aa0a8);--line:light-dark(#c9ccd1,#33363b);--line2:light-dark(#dfe1e4,#26282c);--acc:#ff4f00;--cB:light-dark(#1f5fbf,#6aa4ff);--cG:light-dark(#4b5058,#b8bdc5);--cS:light-dark(#111214,#e8e9eb);--cR:light-dark(#a9adb4,#5d6168);--cA:light-dark(#14894a,#4cc483)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Geist,system-ui,sans-serif;overflow-x:clip}
+h1{font-weight:600;font-size:20px;line-height:1.2;margin:0}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{padding:10px 16px 4px;max-width:1300px;margin:auto;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 20px}
+header p{margin:0;color:var(--mute);font-size:14px;flex:1 1 400px}
+main{max-width:1300px;margin:auto;padding:6px 16px 20px;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:12px}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.left{display:grid;gap:10px;align-content:start}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+@media(max-width:700px){.duo{grid-template-columns:1fr}}
+canvas{width:100%;display:block}
+#cp{height:clamp(240px,calc(100vh - 420px),420px)}
+#cy{height:220px}
+.sep{border:0;border-top:1px solid var(--line);margin:12px 0 8px}
+.rt.sm{font-size:12.5px}.rt.sm td{padding:2px 9px}
+#tsN .note,#tsN .cond{font-size:12px}
+h2{font-size:14px;font-weight:600;margin:0 0 6px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+aside{display:grid;gap:8px;align-content:start}
+.row{display:grid;grid-template-columns:30px minmax(0,1fr) 86px;gap:6px;align-items:center;margin-top:4px}
+.row b{font-weight:600;font-size:14px;text-align:right}
+input[type=range]{width:100%;accent-color:var(--acc);min-height:26px}
+input[type=number],#gin{width:100%;font-size:15px;padding:4px 6px;border:1px solid var(--line);border-radius:7px;background:var(--bg)}
+.ej{display:grid;grid-template-columns:repeat(2,1fr);gap:5px;margin-top:6px}.ej button,.chip{border:1px solid var(--line);background:var(--bg);border-radius:7px;padding:3px 6px;min-height:32px;cursor:pointer;font-size:12.5px;line-height:1.2}
+.ej button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+small{color:var(--mute);font-size:12px}
+.eq{font-size:14px;margin:4px 0 0;overflow-x:auto}
+.rt{border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums;margin:2px 0}
+.rt td{padding:4px 12px;text-align:center;border-top:1px solid var(--line2);white-space:nowrap}
+.rt td.p{text-align:left;color:var(--mute);padding-left:4px;border-right:1px solid var(--line)}
+.rt td.c1{font-weight:600;background:color-mix(in srgb,var(--cB) 9%,transparent)}
+.rt td.neg{color:var(--acc)}
+.rt td.ch{color:var(--acc);font-size:12.5px;text-align:left;padding-left:6px}
+.rt tr.aux td.p::after{content:" *"}
+.tw{overflow-x:auto}
+.note{font-size:12.5px;color:var(--mute);margin:4px 0 0}
+.verd{font-weight:600;font-size:15px;margin-top:8px}
+.verd.st{color:var(--cA)}.verd.cr{color:var(--cB)}.verd.un{color:var(--acc)}
+.lst{font-size:13px;margin-top:6px;color:var(--mute)}
+.cond{font-size:13.5px;margin:6px 0 0;padding-left:18px}
+.cond li{margin:2px 0}
+.big{font-size:15px;font-weight:600;margin-top:2px}
+#err{color:var(--acc);font-size:12.5px}
+</style>
+<header>
+<h1 data-i18n="h1">Estabilidad de Routh</h1>
+<p data-i18n="sub">Cierra el lazo con una ganancia K y mira cómo cambia la tabla de Routh, los cambios de signo de la primera columna y los polos en lazo cerrado. La tabla en función de K da el rango de K estable.</p>
+</header>
+<main>
+<div class="left">
+<div class="duo">
+<section class="panel">
+  <h2 id="tnT"></h2>
+  <div class="tw"><table class="rt" id="tn"></table></div>
+  <div id="tnN"></div>
+  <hr class="sep">
+  <h2 data-i18n="tsT">Tabla de Routh en función de K</h2>
+  <div class="tw"><table class="rt sm" id="ts"></table></div>
+  <div id="tsN"></div>
+</section>
+<section class="panel">
+  <h2 data-i18n="clT">Polos en lazo cerrado</h2>
+  <canvas id="cp" aria-label="" data-i18n-aria="cpa"></canvas>
+  <div class="lst" id="pl"></div>
+</section>
+</div>
+<section class="panel">
+  <h2 data-i18n="stT">Respuesta al escalón en lazo cerrado</h2>
+  <canvas id="cy" aria-label="" data-i18n-aria="stT"></canvas>
+</section>
+</div>
+<aside>
+  <div class="panel">
+    <h2 data-i18n="sys">Sistema</h2>
+    <label style="display:grid;gap:2px;font-size:13px;color:var(--mute)"><span>G(s)</span><input id="gin" spellcheck="false"></label>
+    <div id="err"></div>
+    <div class="ej" id="ej"></div>
+    <small data-i18n="loop" style="display:block;margin-top:6px">Lazo cerrado con realimentación unitaria y la ganancia K en serie con G(s).</small>
+    <div class="eq" id="ce"></div>
+  </div>
+  <div class="panel">
+    <div class="row"><b>K</b><input type="range" id="rK"><input type="number" id="nK" step="any"></div>
+    <div class="eq" id="cek"></div>
+    <div class="verd" id="vd"></div>
+    <div class="note" id="vn"></div>
+  </div>
+  <div class="panel">
+    <h2 data-i18n="rng">Rango de estabilidad</h2>
+    <div class="big" id="rg"></div>
+    <small data-i18n="crit" style="display:block;margin-top:8px">Valores críticos de K (pulsa para ir a ellos):</small>
+    <div class="chips" id="cr"></div>
+  </div>
+</aside>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+// ---------- polinomios (coeficientes en orden ascendente) y analizador de G(s)
+const padd=(a,b)=>{const n=Math.max(a.length,b.length),r=[];for(let i=0;i<n;i++)r.push((a[i]||0)+(b[i]||0));return r};
+const pmul=(a,b)=>{const r=new Array(a.length+b.length-1).fill(0);a.forEach((x,i)=>b.forEach((y,j)=>r[i+j]+=x*y));return r};
+const psc=(a,k)=>a.map(x=>x*k);
+const trim=a=>{a=a.slice();while(a.length>1&&Math.abs(a[a.length-1])<1e-14)a.pop();return a};
+const R=(n,d=[1])=>({n,d});
+const radd=(x,y)=>R(padd(pmul(x.n,y.d),pmul(y.n,x.d)),pmul(x.d,y.d));
+const rneg=x=>R(psc(x.n,-1),x.d);
+const rmul=(x,y)=>R(pmul(x.n,y.n),pmul(x.d,y.d));
+const rdiv=(x,y)=>R(pmul(x.n,y.d),pmul(x.d,y.n));
+function rpow(x,k){let r=R([1]);for(let i=0;i<k;i++)r=rmul(r,x);return r}
+function parse(str){
+  const clean=str.replace(/\s+/g,'').replace(/·/g,'*').replace(/,/g,'.');
+  const t=clean.match(/\d*\.?\d+(?:e[-+]?\d+)?|[s()+\-*/^]/gi);
+  if(!t||t.join('')!==clean)throw Error(tr('eInv'));
+  let i=0;const pk=()=>t[i],nx=()=>t[i++];
+  const isStart=v=>v!==undefined&&(/^[\d.]/.test(v)||v==='s'||v==='S'||v==='(');
+  function expr(){let v=term();while(pk()==='+'||pk()==='-'){const o=nx(),w=term();v=o==='+'?radd(v,w):radd(v,rneg(w))}return v}
+  function term(){let v=unary();for(;;){if(pk()==='*'){nx();v=rmul(v,unary())}else if(pk()==='/'){nx();v=rdiv(v,unary())}else if(isStart(pk()))v=rmul(v,power());else return v}}
+  function unary(){if(pk()==='-'){nx();return rneg(unary())}if(pk()==='+'){nx();return unary()}return power()}
+  function power(){let v=prim();if(pk()==='^'){nx();const e=nx();if(!/^\d+$/.test(e||''))throw Error(tr('eExp'));v=rpow(v,+e)}return v}
+  function prim(){const v=nx();if(v===undefined)throw Error(tr('eInc'));if(v==='('){const r=expr();if(nx()!==')')throw Error(tr('ePar'));return r}if(v==='s'||v==='S')return R([0,1]);if(/^[\d.]/.test(v))return R([parseFloat(v)]);throw Error(tr('eSym')+v)}
+  const r=expr();if(i<t.length)throw Error(tr('eEnd'));
+  const n=trim(r.n),d=trim(r.d);if(d.every(x=>x===0))throw Error(tr('eDen'));if(n.every(x=>x===0))throw Error(tr('eNum'));
+  if(n.length>d.length)throw Error(tr('eProp'));if(d.length<2)throw Error(tr('ePole'));if(d.length>9)throw Error(tr('eOrd'));
+  // normaliza: denominador con coeficiente principal 1
+  const ld=d[d.length-1];return {n:psc(n,1/ld),d:psc(d,1/ld)};
+}
+function roots(a){
+  a=trim(a);let z=0;while(a.length>1&&Math.abs(a[0])<1e-14){a.shift();z++}
+  const n=a.length-1,out=[];for(let k=0;k<z;k++)out.push([0,0]);if(n<1)return out;
+  const c=a.map(x=>x/a[n]);
+  const ev=(re,im)=>{let pr=1,pi=0,sr=0,si=0;for(let k=0;k<=n;k++){sr+=c[k]*pr;si+=c[k]*pi;const t=pr*re-pi*im;pi=pr*im+pi*re;pr=t}return [sr,si]};
+  let r=[];const rad=1+Math.max(...c.slice(0,n).map(Math.abs));for(let k=0;k<n;k++){const th=2*Math.PI*k/n+0.4;r.push([rad*0.9*Math.cos(th),rad*0.9*Math.sin(th)])}
+  for(let it=0;it<800;it++){let mx=0;r=r.map((ri,k)=>{const [fr,fi]=ev(ri[0],ri[1]);let dr=1,di=0;r.forEach((rj,j)=>{if(j!==k){const xr=ri[0]-rj[0],xi=ri[1]-rj[1];const t=dr*xr-di*xi;di=dr*xi+di*xr;dr=t}});const den=dr*dr+di*di||1e-30;const qr=(fr*dr+fi*di)/den,qi=(fi*dr-fr*di)/den;mx=Math.max(mx,Math.hypot(qr,qi));return [ri[0]-qr,ri[1]-qi]});if(mx<1e-13)break}
+  // pule cada raíz con Newton sobre el polinomio original
+  return out.concat(r);
+}
+function niceUp(v){const p=10**Math.floor(Math.log10(v)),f=v/p;for(const k of [1,1.2,1.5,2,2.5,3,4,5,6,8,10])if(f<=k+1e-9)return k*p;return 10*p}
+function realRoots(p){p=trim(p);if(p.length<2)return [];const sc=Math.max(...p.map(Math.abs));if(sc===0)return [];return roots(p).filter(([re,im])=>Math.abs(im)<1e-6*(1+Math.abs(re))).map(([re])=>re)}
+
+// ---------- funciones racionales en una variable v (K o ε): {n,d}, coeficientes ascendentes
+function fromRoots(rs){let p=[1];for(const [re,im] of rs){if(Math.abs(im)<=1e-9*(1+Math.abs(re)))p=pmul(p,[-re,1]);else if(im>0)p=pmul(p,[re*re+im*im,-2*re,1])}return p}
+function simp(r,tol){let n=trim(r.n),d=trim(r.d);
+  if(n.every(c=>Math.abs(c)<=tol))return {n:[0],d:[1]};
+  if(n.length>1&&d.length>1){const rn=roots(n),rd=roots(d);let cut=false;
+    for(let i=rn.length-1;i>=0;i--){const j=rd.findIndex(q=>Math.hypot(q[0]-rn[i][0],q[1]-rn[i][1])<1e-6*(1+Math.hypot(rn[i][0],rn[i][1])));if(j>=0){rn.splice(i,1);rd.splice(j,1);cut=true}}
+    if(cut){n=psc(fromRoots(rn),n[n.length-1]);d=psc(fromRoots(rd),d[d.length-1])}}
+  if(d.length===1){n=psc(n,1/d[0]);d=[1]}
+  return {n,d}}
+let TOL=1e-12;
+const Q0=()=>({n:[0],d:[1]}),Qc=v=>({n:[v],d:[1]});
+const qsub=(a,b)=>simp({n:padd(pmul(a.n,b.d),psc(pmul(b.n,a.d),-1)),d:pmul(a.d,b.d)},TOL);
+const qmul=(a,b)=>simp({n:pmul(a.n,b.n),d:pmul(a.d,b.d)},TOL);
+const qdiv=(a,b)=>simp({n:pmul(a.n,b.d),d:pmul(a.d,b.n)},TOL);
+const qsc=(a,k)=>({n:psc(a.n,k),d:a.d});
+const qZ=a=>a.n.every(c=>Math.abs(c)<=TOL);
+const qval=(a,v)=>{const ev=p=>p.reduceRight((s,c)=>s*v+c,0);return ev(a.n)/ev(a.d)};
+// signo cuando ε → 0⁺: primer coeficiente no nulo de numerador y denominador
+const lowSign=p=>{for(const c of p)if(Math.abs(c)>TOL)return Math.sign(c);return 0};
+const qsgnEps=a=>lowSign(a.n)*lowSign(a.d);
+
+// ---------- tabla de Routh sobre funciones racionales
+// c: coeficientes (racionales) en potencias descendentes de s. eps: permitir sustituir un cero por ε
+function routh(c,eps){const n=c.length-1,w=Math.floor(n/2)+1,rows=[],info=[];
+  const r0=[],r1=[];for(let j=0;j<w;j++){r0.push(c[2*j]||Q0());r1.push(c[2*j+1]||Q0())}
+  rows.push(r0);info.push({});if(n===0)return {rows,info,n};
+  rows.push(r1);info.push({});
+  const fix=i=>{const row=rows[i],m=n-i,cnt=Math.floor(m/2)+1;
+    if(row.slice(0,cnt).every(qZ)){const pp=rows[i-1],A=[];for(let j=0;j<=Math.floor((m+1)/2);j++)A.push(pp[j]);
+      info[i].aux={A,p:m+1};for(let j=0;j<w;j++)row[j]=j<cnt?qsc(pp[j],m+1-2*j):Q0()}
+    if(qZ(row[0])){if(!eps)return false;row[0]={n:[0,1],d:[1]};info[i].eps=true}
+    return true};
+  if(!fix(1))return {rows,info,n,fail:1};
+  for(let i=2;i<=n;i++){const p=rows[i-1],pp=rows[i-2],row=[];
+    for(let j=0;j<w;j++)row.push(qdiv(qsub(qmul(p[0],pp[j+1]||Q0()),qmul(pp[0],p[j+1]||Q0())),p[0]));
+    rows.push(row);info.push({});if(!fix(i))return {rows,info,n,fail:i}}
+  return {rows,info,n}}
+
+// ---------- formato
+const num=v=>{if(Math.abs(v)<1e-12)return '0';const r=Math.round(v);if(Math.abs(v-r)<1e-9*Math.max(1,Math.abs(v)))return String(r).replace('-','−');return String(+v.toPrecision(4)).replace('-','−')};
+const sup=k=>k===1?'':`<sup>${k}</sup>`;
+// polinomio ascendente p en la variable v; desc: escribir de mayor a menor potencia
+function fpoly(p,v,desc){const ts=[];p.forEach((c,k)=>{if(Math.abs(c)>1e-12)ts.push([c,k])});if(!ts.length)return '0';if(desc||(ts[0][0]<0&&ts.some(t=>t[0]>0)))ts.reverse();
+  return ts.map(([c,k],i)=>{const a=Math.abs(c),s=c<0?(i?' − ':'−'):(i?' + ':'');const body=k===0?num(a):(Math.abs(a-1)<1e-12?'':num(a))+v+sup(k);return s+body}).join('')}
+const nterms=p=>p.filter(c=>Math.abs(c)>1e-12).length;
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};
+// escala numerador y denominador para que salgan enteros, si se puede
+function intForm(r){const all=r.n.concat(r.d);
+  for(let m=1;m<=120;m++){if(all.every(c=>Math.abs(c*m-Math.round(c*m))<1e-7*Math.max(1,Math.abs(c*m)))){
+    let n=r.n.map(c=>Math.round(c*m)),d=r.d.map(c=>Math.round(c*m));let g=0;for(const c of n.concat(d))if(c)g=gcd(g,c);if(g>1){n=n.map(c=>c/g);d=d.map(c=>c/g)}
+    const ld=d.slice().reverse().find(c=>c)||1;if(ld<0){n=n.map(c=>-c);d=d.map(c=>-c)}return {n,d}}}
+  return r}
+function frat(r,v,desc){if(qZ(r))return '0';const f=intForm(r);
+  if(f.d.length===1&&f.d[0]===1)return fpoly(f.n,v,desc);
+  const ns=fpoly(f.n,v,desc),ds=fpoly(f.d,v,desc);
+  return (nterms(f.n)>1?`(${ns})`:ns)+'/'+(nterms(f.d)>1?`(${ds})`:ds)}
+// fracción sencilla para un número (K críticos)
+function frac(v){for(let q=1;q<=60;q++){const p=Math.round(v*q);if(Math.abs(v-p/q)<1e-9*Math.max(1,Math.abs(v)))return {p,q,v:p/q}}return null}
+function fK(v){const f=frac(v);if(f&&f.q>1)return `${num(f.p)}/${f.q} ≈ ${num(v)}`;return num(f?f.v:v)}
+const fnum=v=>num(v);
+const fcplx=([re,im])=>{if(Math.abs(im)<1e-9*(1+Math.abs(re)))return fnum(re);return `${fnum(re)} ± j${fnum(Math.abs(im))}`};
+
+// ---------- estado
+const EJ=[['a','1/(s(s+1)(s+2))',2],['b','1/(s+1)^3',4],['c','1/(s(s^2+s+1)(s+2))',1],['d','(s+3)/(s(s-1))',0.5],['e','1/(s(s+1)(s^2+2))',1],['f','(s+1)/(s^2(s+4))',2]];
+const S={G:null,txt:EJ[0][1],K:2,ej:'a',Kmin:0,Kmax:10,dom:null};
+// coeficientes del polinomio característico D(s) + K·N(s): [d_i, n_i] por potencia ascendente
+function charParts(){const {n,d}=S.G,L=d.length,out=[];for(let i=0;i<L;i++)out.push([d[i]||0,n[i]||0]);return out}
+const charAt=K=>charParts().map(([a,b])=>a+K*b);
+function hurwitzDet(c,k){// c ascendente; Δ_k del polinomio de grado N
+  const N=c.length-1,a=j=>(j>=0&&j<=N)?c[N-j]:0,M=[];for(let i=1;i<=k;i++){const r=[];for(let j=1;j<=k;j++)r.push(a(2*j-i));M.push(r)}
+  let det=1;for(let i=0;i<k;i++){let p=i;for(let r=i+1;r<k;r++)if(Math.abs(M[r][i])>Math.abs(M[p][i]))p=r;if(Math.abs(M[p][i])<1e-300)return 0;if(p!==i){[M[p],M[i]]=[M[i],M[p]];det=-det}det*=M[i][i];
+    for(let r=i+1;r<k;r++){const f=M[r][i]/M[i][i];for(let j=i;j<k;j++)M[r][j]-=f*M[i][j]}}return det}
+function interp(f,deg){// polinomio de grado ≤ deg que pasa por f(0..deg)
+  const xs=[],ys=[];for(let i=0;i<=deg;i++){xs.push(i);ys.push(f(i))}
+  let p=[0];for(let i=0;i<=deg;i++){let b=[1],den=1;for(let j=0;j<=deg;j++)if(j!==i){b=pmul(b,[-xs[j],1]);den*=xs[i]-xs[j]}p=padd(p,psc(b,ys[i]/den))}
+  return p.map(c=>Math.abs(c)<1e-9*Math.max(1,...p.map(Math.abs))?0:c)}
+const scl=c=>Math.max(1e-300,...c.map(Math.abs));
+function clRoots(K){return roots(charAt(K))}
+function stableAt(K){const c=charAt(K),N=S.G.d.length-1;if(Math.abs(c[N])<1e-12*scl(c))return false;return roots(c).every(([re,im])=>re<-1e-9*(1+Math.hypot(re,im)))}
+function analyse(){const P=charParts(),N=P.length-1;
+  const aN=[P[N][0],P[N][1]],a0=[P[0][0],P[0][1]];
+  const dH=N>=2?interp(K=>hurwitzDet(charAt(K),N-1),N-1):[1];
+  let B=[...realRoots(aN),...realRoots(a0),...realRoots(dH)].map(v=>{const f=frac(v);return f?f.v:v}).sort((x,y)=>x-y);
+  B=B.filter((v,i)=>i===0||Math.abs(v-B[i-1])>1e-9*(1+Math.abs(v)));
+  const iv=[];if(!B.length){if(stableAt(0))iv.push([-Infinity,Infinity])}
+  else{const pts=[[-Infinity,B[0],B[0]-1-Math.abs(B[0])]];for(let i=0;i<B.length-1;i++)pts.push([B[i],B[i+1],(B[i]+B[i+1])/2]);pts.push([B[B.length-1],Infinity,B[B.length-1]+1+Math.abs(B[B.length-1])]);
+    for(const [lo,hi,mid] of pts)if(stableAt(mid)){if(iv.length&&iv[iv.length-1][1]===lo)iv[iv.length-1][1]=hi;else iv.push([lo,hi])}}
+  const crit=[];for(const [lo,hi] of iv)for(const v of [lo,hi])if(Number.isFinite(v)&&!crit.includes(v))crit.push(v);
+  return {iv,crit,B}}
+let AN=null;
+// ---------- dibujo de la tabla
+const SIGN=['','',''];
+function tableHTML(T,mode,Kv){// mode 'n' (numérico, variable ε) o 's' (simbólico en K)
+  let h='';const n=T.n;let prevS=null,changes=0;
+  for(let i=0;i<T.rows.length;i++){const m=n-i,cnt=Math.floor(m/2)+1,row=T.rows[i];
+    if(T.fail!=null&&i>T.fail)break;
+    const failed=T.fail===i;
+    let cells='';for(let j=0;j<cnt;j++){const x=row[j];let txt,cls=j===0?'c1':'';
+      if(failed&&j===0)txt='0';else txt=mode==='n'?(x.n.length>1||x.d.length>1?frat(x,'ε',true):fnum(qval(x,0))):frat(x,'K',false);
+      let sg=0;if(mode==='n'&&j===0&&!failed){sg=qsgnEps(x);if(sg<0)cls+=' neg'}
+      cells+=`<td class="${cls}">${txt}</td>`}
+    let ch='';if(mode==='n'&&!failed){const sg=qsgnEps(row[0]);if(prevS!==null&&sg&&prevS&&sg!==prevS){changes++;ch=tr('chg')}if(sg)prevS=sg}
+    h+=`<tr class="${T.info[i].aux?'aux':''}"><td class="p">s${sup(m)||''}${m===1?'':''}</td>${cells}${'<td></td>'.repeat(Math.floor(n/2)+1-cnt)}<td class="ch">${ch}</td></tr>`}
+  return {h,changes}}
+function auxNotes(T,mode){let o='';T.info.forEach((f,i)=>{const m=T.n-i,v=mode==='n'?'ε':'K';
+  const fx=x=>mode==='n'?(x.n.length>1||x.d.length>1?frat(x,'ε',true):fnum(qval(x,0))):frat(x,'K',false);
+  if(f.aux){const A=f.aux.A.map((x,j)=>{const p=f.aux.p-2*j,c=fx(x);const cc=/[+−]/.test(c.slice(1))?`(${c})`:c;return p===0?c:(c==='1'?'':c==='−1'?'−':cc)+'s'+sup(p)}).join(' + ').replace(/\+ −/g,'− ');
+    o+=`<p class="note">${tr('auxN').replace('{p}','s'+sup(m)).replace('{A}',A)}</p>`}
+  if(f.eps)o+=`<p class="note">${tr('epsN').replace('{p}','s'+sup(m))}</p>`});return o}
+function interval([lo,hi]){const K='K';if(lo===-Infinity&&hi===Infinity)return tr('anyK');if(lo===-Infinity)return `${K} &lt; ${fK(hi)}`;if(hi===Infinity)return `${K} &gt; ${fK(lo)}`;return `${fK(lo)} &lt; ${K} &lt; ${fK(hi)}`}
+function posSet(r){// valores de K con r(K) > 0
+  const pts=[...realRoots(r.n),...realRoots(r.d)].sort((a,b)=>a-b);const iv=[];
+  const test=v=>qval(r,v)>0;
+  if(!pts.length)return test(0)?[[-Infinity,Infinity]]:[];
+  const seg=[[-Infinity,pts[0],pts[0]-1-Math.abs(pts[0])]];for(let i=0;i<pts.length-1;i++)seg.push([pts[i],pts[i+1],(pts[i]+pts[i+1])/2]);seg.push([pts[pts.length-1],Infinity,pts[pts.length-1]+1+Math.abs(pts[pts.length-1])]);
+  for(const [lo,hi,mid] of seg)if(test(mid)){if(iv.length&&iv[iv.length-1][1]===lo)iv[iv.length-1][1]=hi;else iv.push([lo,hi])}
+  return iv.map(([lo,hi])=>[snap(lo),snap(hi)])}
+const snap=v=>{if(!Number.isFinite(v))return v;const f=frac(v);return f?f.v:v};
+// ---------- plano s
+const probe=document.createElement('i');probe.style.display='none';document.body.appendChild(probe);
+function col(n){probe.style.color=`var(${n})`;return getComputedStyle(probe).color}
+function nice(r){const p=10**Math.floor(Math.log10(r)),f=r/p;return (f<1.5?1:f<3.5?2:f<7.5?5:10)*p}
+function prep(cv){const dpr=devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+  const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);return [x,W,H]}
+function domain(){let r0=0,r1=0,im=0;const zs=roots(S.G.n);
+  for(let k=0;k<=40;k++){const K=S.Kmin+(S.Kmax-S.Kmin)*k/40;for(const [re,i] of clRoots(K)){r0=Math.min(r0,re);r1=Math.max(r1,re);im=Math.max(im,Math.abs(i))}}
+  for(const [re,i] of zs){r0=Math.min(r0,re);r1=Math.max(r1,re);im=Math.max(im,Math.abs(i))}
+  const span=Math.max(r1-r0,2*im,1);return {re0:r0-0.12*span,re1:Math.max(r1,0)+0.12*span,im:Math.max(im,0.25*span)*1.12}}
+function drawP(roots_){const [x,W,H]=prep($('cp'));let D=S.dom;
+  for(const [re,im] of roots_)if(re<D.re0||re>D.re1||Math.abs(im)>D.im){S.dom=D=domain();break}
+  const pad=8,sc=Math.min((W-2*pad)/(D.re1-D.re0),(H-2*pad)/(2*D.im)),cx=W/2-(D.re0+D.re1)/2*sc,cy=H/2,X=v=>cx+v*sc,Y=v=>cy-v*sc;
+  const xr0=(0-cx)/sc,xr1=(W-cx)/sc,yr=H/2/sc;
+  const line2=col('--line2'),mute=col('--mute'),ink=col('--ink'),acc=col('--acc'),cB=col('--cB'),cA=col('--cA');
+  x.fillStyle=col('--bg');x.fillRect(0,0,W,H);
+  x.fillStyle=acc;x.globalAlpha=0.07;x.fillRect(X(0),0,W-X(0),H);x.globalAlpha=1;
+  const st=nice((xr1-xr0)/6);x.strokeStyle=line2;x.lineWidth=1;
+  for(let v=Math.ceil(xr0/st)*st;v<=xr1;v+=st){x.beginPath();x.moveTo(X(v),0);x.lineTo(X(v),H);x.stroke()}
+  for(let v=Math.ceil(-yr/st)*st;v<=yr;v+=st){x.beginPath();x.moveTo(0,Y(v));x.lineTo(W,Y(v));x.stroke()}
+  x.strokeStyle=mute;x.beginPath();x.moveTo(0,Y(0));x.lineTo(W,Y(0));x.moveTo(X(0),0);x.lineTo(X(0),H);x.stroke();
+  x.fillStyle=mute;x.font='11.5px Geist,system-ui,sans-serif';x.textAlign='center';
+  for(let v=Math.ceil(xr0/st)*st;v<=xr1;v+=st)if(Math.abs(v)>st/2)x.fillText(String(+v.toPrecision(6)).replace('-','−'),X(v),Y(0)+13);
+  x.textAlign='left';x.fillText('jω',X(0)+5,12);x.textAlign='right';x.fillText('σ',W-4,Y(0)-5);
+  for(let v=Math.ceil(-yr/st)*st;v<=yr;v+=st)if(Math.abs(v)>st/2&&Y(v)>22){x.textAlign='left';x.fillText((v<0?'−j':'j')+(+Math.abs(v).toPrecision(6)),X(0)+4,Y(v)+4)}
+  for(const [re,im] of roots(S.G.n)){x.strokeStyle=cA;x.lineWidth=2.2;x.beginPath();x.arc(X(re),Y(im),6,0,7);x.stroke()}
+  for(const [re,im] of roots_){const t=1e-6*(1+Math.hypot(re,im)),c=re>t?acc:re<-t?ink:cB,a=X(re),b=Y(im);x.strokeStyle=c;x.lineWidth=2.4;x.beginPath();x.moveTo(a-6,b-6);x.lineTo(a+6,b+6);x.moveTo(a+6,b-6);x.lineTo(a-6,b+6);x.stroke()}}
+// ---------- respuesta al escalón en lazo cerrado
+function makePlant(n,d){d=trim(d);n=trim(n);const N=d.length-1,a=d.map(v=>v/d[N]),b=n.map(v=>v/d[N]);
+  const bb=new Array(N+1).fill(0);b.forEach((v,i)=>bb[i]=v);const D=bb[N],c=[];for(let i=0;i<N;i++)c.push(bb[i]-D*a[i]);
+  return {N,x:new Array(N).fill(0),
+    f(x,u){const dx=new Array(N);for(let i=0;i<N-1;i++)dx[i]=x[i+1];let s=u;for(let i=0;i<N;i++)s-=a[i]*x[i];if(N)dx[N-1]=s;return dx},
+    out(x,u){let y=D*u;for(let i=0;i<N;i++)y+=c[i]*x[i];return y},
+    step(u,dt){const x=this.x,f=this.f.bind(this);if(!N)return;const k1=f(x,u),k2=f(x.map((v,i)=>v+dt/2*k1[i]),u),k3=f(x.map((v,i)=>v+dt/2*k2[i]),u),k4=f(x.map((v,i)=>v+dt*k3[i]),u);
+      for(let i=0;i<N;i++)x[i]+=dt/6*(k1[i]+2*k2[i]+2*k3[i]+k4[i])}}}
+function stepCL(K,T){const n=psc(S.G.n,K),d=padd(S.G.d,n);if(Math.abs(trim(d)[trim(d).length-1])<1e-12||trim(d).length<S.G.d.length)return null;
+  const fast=Math.max(1e-3,...roots(d).map(([re,im])=>Math.hypot(re,im)));const pl=makePlant(n,d),M=1500,dt=T/M,sub=Math.max(1,Math.ceil(dt*fast/0.3)),h=dt/sub;
+  const out=[[0,pl.out(pl.x,1)]];for(let k=1;k<=M;k++){for(let j=0;j<sub;j++)pl.step(1,h);const y=pl.out(pl.x,1);out.push([k*dt,y]);if(!Number.isFinite(y)||Math.abs(y)>1e8)break}return out}
+function tWin(){// ventana fija para cada sistema, según los polos en lazo cerrado de un K estable (o los de lazo abierto)
+  let Kr=null;for(const [lo,hi] of AN.iv){if(lo<=S.K&&S.K<=hi){Kr=S.K;break}}
+  if(Kr==null&&AN.iv.length){const [lo,hi]=AN.iv[0];Kr=Number.isFinite(lo)&&Number.isFinite(hi)?(lo+hi)/2:Number.isFinite(lo)?lo+1+Math.abs(lo):hi-1-Math.abs(hi)}
+  let slow=Infinity;if(Kr!=null)for(const [re] of clRoots(Kr))slow=Math.min(slow,Math.abs(re));
+  if(!Number.isFinite(slow)||slow<1e-6){slow=Infinity;for(const [re,im] of roots(S.G.d)){const m=Math.hypot(re,im);if(m>1e-6)slow=Math.min(slow,m)}if(!Number.isFinite(slow))slow=1;slow*=0.5}
+  return Math.min(niceUp(7.5/slow),1e4)}
+let YA=null;
+function drawY(stable,marg){const [x,W,H]=prep($('cy'));if(!S.T)S.T=tWin();const T=S.T,d=stepCL(S.K,T);
+  const L=44,Rr=10,Tp=8,B=24;const line=col('--line'),mute=col('--mute'),acc=col('--acc'),ink=col('--ink');
+  if(d){let lo=0,hi=0;for(const [,y] of d){lo=Math.min(lo,y);hi=Math.max(hi,y)}
+    if(stable&&(!YA||lo<YA[0]||hi>YA[1]||(hi-lo)<0.3*(YA[1]-YA[0]))){const sp=Math.max(hi-lo,1e-3);YA=[lo-(lo<-1e-9?0.15:0.05)*sp,hi+(hi>1e-9?0.15:0.05)*sp]}}
+  if(!YA)YA=[-0.2,1.5];let [lo,hi]=YA;
+  // inestable: el eje se abre hasta 3 veces el rango estable para que se vea crecer la respuesta
+  if(!stable&&d){const sp=YA[1]-YA[0];let a=Infinity,b=-Infinity;for(const [,y] of d){if(Number.isFinite(y)){a=Math.min(a,y);b=Math.max(b,y)}}
+    lo=Math.min(YA[0],Math.max(a,YA[0]-3*sp));hi=Math.max(YA[1],Math.min(b,YA[1]+3*sp))}
+  const X=t=>L+t/T*(W-L-Rr),Y=v=>Tp+(hi-v)/(hi-lo)*(H-Tp-B);
+  x.font='12px Geist,system-ui,sans-serif';
+  const st=nice(T/8);for(let t=0;t<=T+1e-9;t+=st){x.strokeStyle=line;x.lineWidth=1;x.beginPath();x.moveTo(X(t),Tp);x.lineTo(X(t),H-B);x.stroke();x.fillStyle=mute;x.textAlign='center';x.fillText(+t.toPrecision(6),X(t),H-B+15)}
+  const sy=nice((hi-lo)/5);for(let v=Math.ceil(lo/sy)*sy;v<=hi+1e-9;v+=sy){x.strokeStyle=line;x.beginPath();x.moveTo(L,Y(v));x.lineTo(W-Rr,Y(v));x.stroke();x.fillStyle=mute;x.textAlign='right';x.fillText(String(+v.toPrecision(6)).replace('-','−'),L-5,Y(v)+4)}
+  x.textAlign='right';x.fillText('t (s)',W-Rr,H-2);x.textAlign='left';x.fillText('y(t)',L+4,Tp+12);
+  if(!d)return;x.save();x.beginPath();x.rect(L,Tp,W-L-Rr,H-Tp-B);x.clip();
+  x.strokeStyle=stable?ink:marg?col('--cB'):acc;x.lineWidth=2.2;x.beginPath();for(let i=0;i<d.length;i++){const [t,y]=d[i],yy=Y(y);i?x.lineTo(X(t),yy):x.moveTo(X(t),yy);if(!(yy>-2*H&&yy<3*H))break}x.stroke();x.restore()}
+// ---------- actualización
+function update(){const K=S.K;let c=charAt(K);while(c.length>2&&Math.abs(c[c.length-1])<1e-12*scl(c))c.pop();const N=c.length-1;
+  // ecuación característica con K
+  const P=charParts();const terms=[];for(let i=N;i>=0;i--){const [a,b]=P[i];if(Math.abs(a)<1e-12&&Math.abs(b)<1e-12)continue;
+    let co;if(Math.abs(b)<1e-12)co=num(a);else if(Math.abs(a)<1e-12)co=(Math.abs(b-1)<1e-12?'':Math.abs(b+1)<1e-12?'−':num(b))+'K';else co=`(${fpoly([a,b],'K',false)})`;
+    terms.push(i===0?co:((co==='1'?'':co==='−1'?'−':co)+'s'+sup(i)))}
+  $('ce').innerHTML=`1 + K·G(s) = 0 &nbsp;⇒&nbsp; ${terms.join(' + ').replace(/\+ −/g,'− ')} = 0`;
+  $('cek').innerHTML=`K = ${fnum(K)}: &nbsp;${fpoly(c.map(v=>Math.abs(v)<1e-12*scl(c)?0:v),'s',true)} = 0`;
+  // tabla numérica
+  TOL=1e-9*scl(c);const Tn=routh(c.slice().reverse().map(Qc),true);const tn=tableHTML(Tn,'n');
+  $('tnT').innerHTML=tr('tnT')+fnum(K);$('tn').innerHTML=tn.h;
+  // eje imaginario: raíces de los polinomios auxiliares
+  let jw=[];Tn.info.forEach(f=>{if(f.aux){const A=[];f.aux.A.forEach((x,j)=>{const p=f.aux.p-2*j;A[p]=qval(x,0)});for(let p=0;p<A.length;p++)A[p]=A[p]||0;for(const [re,im] of roots(A))if(Math.abs(re)<1e-6*(1+Math.abs(im))&&im>=-1e-9)jw.push(Math.abs(im))}});
+  jw=jw.filter((v,i)=>jw.findIndex(u=>Math.abs(u-v)<1e-6*(1+v))===i);
+  let note=auxNotes(Tn,'n');
+  const ch=tn.changes;note+=`<p class="note">${ch===0?tr('ch0'):ch===1?tr('ch1'):tr('chN').replace(/\{n\}/g,ch)}</p>`;
+  $('tnN').innerHTML=note;
+  const vd=$('vd');if(ch>0){vd.className='verd un';vd.textContent=tr('vUn')}else if(jw.length){vd.className='verd cr';vd.textContent=tr('vCr')}else{vd.className='verd st';vd.textContent=tr('vSt')}
+  drawY(ch===0&&!jw.length,ch===0&&jw.length>0);
+  $('vn').innerHTML=jw.length?tr('jw')+jw.map(w=>w<1e-9?'s = 0':`±j${fnum(w)}`).join(', '):'';
+  // polos
+  const rs=clRoots(K);drawP(rs);
+  const shown=[];for(const r of rs){if(r[1]<-1e-9*(1+Math.abs(r[0])))continue;shown.push(fcplx(r))}
+  $('pl').innerHTML=tr('clp')+shown.join(' &nbsp;·&nbsp; ')}
+function updateSym(){const P=charParts(),N=P.length-1;
+  TOL=1e-9*Math.max(1,...P.flat().map(Math.abs));
+  const c=[];for(let i=N;i>=0;i--)c.push(simp({n:[P[i][0],P[i][1]],d:[1]},TOL));
+  const T=routh(c,false);$('ts').innerHTML=tableHTML(T,'s').h;
+  let o=auxNotes(T,'s');
+  if(T.fail!=null)o+=`<p class="note">${tr('symFail').replace('{p}','s'+sup(N-T.fail))}</p>`;
+  else{const it=[];T.rows.forEach(r=>{const x=r[0];if(x.n.length>1||x.d.length>1){const e=frat(x,'K',false),ps=posSet(x),r=ps.length?ps.map(interval).join(` ${tr('or')} `):tr('never');it.push(`<li>${e} &gt; 0${r===e+' &gt; 0'?'':' &nbsp;⇒&nbsp; '+r}</li>`)}});
+    if(it.length)o+=`<p class="note">${tr('cond')}</p><ul class="cond">${it.join('')}</ul>`;else o+=`<p class="note">${tr('noK')}</p>`}
+  $('tsN').innerHTML=o;
+  AN=analyse();$('rg').innerHTML=AN.iv.length?tr('stFor')+' '+AN.iv.map(interval).join(` ${tr('or')} `):tr('stNone');
+  $('cr').innerHTML=AN.crit.length?AN.crit.map(v=>{const rs=clRoots(v).filter(([re,im])=>Math.abs(re)<1e-5*(1+Math.hypot(re,im))&&im>=-1e-9);
+    const ws=[...new Set(rs.map(([,im])=>+Math.abs(im).toPrecision(6)))];const desc=ws.map(w=>w<1e-6?tr('pole0'):`ω = ${fnum(w)} rad/s`).join(', ');
+    return `<button type="button" class="chip" data-k="${v}">K = ${fK(v)}${desc?' · '+desc:''}</button>`}).join(''):`<small>${tr('noCrit')}</small>`}
+function setRange(){const pos=AN.crit.filter(v=>v>0),neg=AN.crit.filter(v=>v<0);S.Kmax=pos.length?niceUp(2.5*Math.max(...pos)):10;S.Kmin=-S.Kmax/5;if(neg.length)S.Kmin=Math.min(S.Kmin,-niceUp(1.5*Math.abs(Math.min(...neg))));
+  const r=$('rK');r.min=S.Kmin;r.max=S.Kmax;r.step=(S.Kmax-S.Kmin)/1000;S.dom=domain()}
+function setK(v,fromSlider){S.K=v;if(!fromSlider)$('rK').value=v;$('nK').value=+(+v).toPrecision(6);update()}
+function setG(txt,ej){try{S.G=parse(txt);S.txt=txt;$('err').textContent='';S.ej=ej||null;$('gin').value=txt;
+    for(const b of $('ej').children)b.setAttribute('aria-pressed',b.dataset.k===S.ej);
+    updateSym();setRange();S.T=null;YA=null;const e=EJ.find(x=>x[0]===ej),pos=AN.crit.filter(v=>v>0);setK(e?e[2]:(pos.length?+(Math.max(...pos)/2).toPrecision(2):1))}catch(e){$('err').textContent=e.message}}
+$('ej').innerHTML=EJ.map(e=>`<button type="button" data-k="${e[0]}" data-i18n="e${e[0]}"></button>`).join('');
+$('ej').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;setG(EJ.find(x=>x[0]===k)[1],k)});
+$('gin').addEventListener('change',()=>setG($('gin').value));
+$('rK').addEventListener('input',()=>setK(+(+$('rK').value).toPrecision(3),true));
+$('nK').addEventListener('change',()=>{const v=parseFloat($('nK').value);if(Number.isFinite(v))setK(v);else $('nK').value=S.K});
+$('cr').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setK(+b.dataset.k)});
+window.onLang=()=>{if(S.G){updateSym();update()}};
+applyI18n();
+setG(EJ[0][1],'a');
+new ResizeObserver(()=>S.G&&update()).observe($('cp'));new ResizeObserver(()=>S.G&&update()).observe($('cy'));
+}
+</script>
+</body>

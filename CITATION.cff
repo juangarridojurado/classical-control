@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+type: software
+title: "Interactive tools for classical control"
+abstract: "Interactive web tools for teaching and learning classical control engineering: PID control, system modelling, time response, frequency response and root locus. Available in Spanish, English and Chinese."
+authors:
+  - family-names: "Garrido Jurado"
+    given-names: "Juan"
+    orcid: "https://orcid.org/0000-0001-5122-4803"
+    affiliation: "Universidad de Córdoba"
+repository-code: "https://github.com/juangarridojurado/classical-control"
+url: "https://juangarridojurado.github.io/classical-control/"
+license: MIT
+keywords:
+  - control engineering
+  - classical control
+  - PID control
+  - engineering education
+  - interactive simulation
+  - Bode
+  - Nyquist
+  - root locus

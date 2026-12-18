@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modelo no lineal frente a linealizado</title>
+<meta name="claude:search" content="Herramienta interactiva que compara la respuesta de un sistema no lineal (depósito con desagüe por gravedad o péndulo) con la de su modelo linealizado en torno a un punto de equilibrio, al variar el punto de equilibrio y el tamaño del escalón. Muestra la característica estática con su recta tangente y el modelo lineal resultante. Para clases de control automático.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--card:light-dark(#f6f6f7,#1d1f22);--ink:light-dark(#111214,#e8e9eb);--mute:light-dark(#5b6069,#9aa0a8);--line:light-dark(#c9ccd1,#33363b);--line2:light-dark(#dfe1e4,#26282c);--acc:#ff4f00;--cB:light-dark(#1f5fbf,#6aa4ff);--cG:light-dark(#6b7078,#a3a8b0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Geist,system-ui,sans-serif;overflow-x:clip}
+h1{font-weight:600;font-size:20px;line-height:1.2;margin:0}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{padding:10px 16px 4px;max-width:1300px;margin:auto;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 20px}
+header p{margin:0;color:var(--mute);font-size:14px;flex:1 1 400px}
+main{max-width:1300px;margin:auto;padding:6px 16px 20px;display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:12px}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.left{display:grid;gap:10px;align-content:start}
+canvas{width:100%;display:block}
+#c1{height:clamp(200px,calc((100vh - 230px)*0.53),460px)}
+#c2{height:clamp(170px,calc((100vh - 230px)*0.47),380px)}
+h2{font-size:14px;font-weight:600;margin:0 0 4px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.leg{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:12.5px;color:var(--mute);align-items:center}
+.leg span{display:flex;gap:5px;align-items:center}
+.sw{width:20px;border-top:3px solid}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+aside{display:grid;gap:8px;align-content:start}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px}
+.seg button{border:1px solid var(--line);background:var(--bg);border-radius:7px;padding:4px 8px;min-height:32px;cursor:pointer;font-size:13.5px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.row{display:grid;grid-template-columns:96px minmax(0,1fr) 74px;gap:6px;align-items:center;margin-top:6px}
+.row b{font-weight:600;font-size:13.5px;text-align:right;line-height:1.2}
+input[type=range]{width:100%;accent-color:var(--acc);min-height:26px}
+input[type=number]{width:100%;font-size:15px;padding:4px 6px;border:1px solid var(--line);border-radius:7px;background:var(--bg)}
+small{color:var(--mute);font-size:12px}
+.eq{font-size:13.5px;line-height:1.55;margin:4px 0}
+.eq .lab{color:var(--mute);font-size:12px;display:block;margin-top:4px}
+.res{font-size:13.5px;line-height:1.6;font-variant-numeric:tabular-nums}
+.res b{font-weight:600}
+.pbtn{border:1px solid var(--line);background:var(--bg);border-radius:7px;padding:2px 10px;min-height:28px;cursor:pointer;font-size:13px;font-weight:400}
+#c3{height:clamp(200px,calc((100vh - 230px)*0.53),460px);border-left:1px solid var(--line2)}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) clamp(200px,28%,300px);gap:8px}
+@media(max-width:600px){.duo{grid-template-columns:1fr}#c3{height:240px}}
+.warn{color:var(--acc);font-size:13px;margin-top:4px}
+sub,sup{line-height:0}
+</style>
+<header>
+<h1>Modelo no lineal frente a linealizado</h1>
+<p>Linealizar es sustituir la característica del sistema por su recta tangente en el punto de equilibrio. Cambia el punto y el tamaño del escalón y mira cuándo deja de valer.</p>
+</header>
+<main>
+<div class="left">
+<section class="panel">
+  <h2><span>Respuesta a un escalón de entrada en t = <span id="tst">1</span> <span id="tu"></span></span><button type="button" class="pbtn" id="play">Reproducir</button></h2>
+  <div class="leg"><span><span class="sw" style="border-color:var(--cB)"></span>Modelo no lineal</span><span><span class="sw" style="border-color:var(--acc);border-top-style:dashed"></span>Modelo linealizado</span><span><span class="sw" style="border-color:var(--cG);border-top-style:dotted"></span>Punto de equilibrio</span></div>
+  <div class="duo"><canvas id="c1" aria-label="Respuesta temporal de los dos modelos"></canvas><canvas id="c3" aria-label="Croquis animado del sistema"></canvas></div>
+</section>
+<section class="panel">
+  <h2 id="h2c">Característica estática</h2>
+  <div class="leg" id="leg2"></div>
+  <canvas id="c2" aria-label="Característica estática y recta tangente"></canvas>
+</section>
+</div>
+<aside>
+  <div class="panel">
+    <div class="seg" id="sys"><button type="button" data-s="dep" aria-pressed="true">Depósito</button><button type="button" data-s="pen" aria-pressed="false">Péndulo</button></div>
+    <div class="eq" id="eq"></div>
+  </div>
+  <div class="panel">
+    <h2>Punto de equilibrio y escalón</h2>
+    <div class="row"><b id="l0"></b><input type="range" id="r0"><input type="number" id="n0"></div>
+    <div class="row"><b id="l1"></b><input type="range" id="r1"><input type="number" id="n1"></div>
+    <small id="inf"></small>
+  </div>
+  <div class="panel">
+    <h2>Modelo linealizado en el punto de equilibrio</h2>
+    <div class="res" id="res"></div>
+  </div>
+</aside>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+// ---------- parámetros físicos
+const DEP={A:2,k:0.5,H:5};            // A en m², q = k·√h con q en m³/min y h en m; altura del depósito 5 m
+const PEN={m:1,l:1,g:9.81,b:1};       // kg, m, m/s², N·m·s/rad
+const S={sys:'dep',h0:0.5,dq:100,th0:45,dT:2.5};
+const fx=(v,d=2)=>{const t=Math.abs(v).toFixed(d);return (v<0&&+t!==0?'−':'')+t};
+const f3=v=>{const a=Math.abs(v);const d=a>=100?0:a>=10?1:a>=1?2:3;return fx(v,d)};
+// ---------- integración RK4
+function rk4(f,x0,dt,n){let x=x0.slice();const out=[x.slice()];
+  for(let i=0;i<n;i++){const t=i*dt;const k1=f(t,x),k2=f(t+dt/2,x.map((v,j)=>v+dt/2*k1[j])),k3=f(t+dt/2,x.map((v,j)=>v+dt/2*k2[j])),k4=f(t+dt,x.map((v,j)=>v+dt*k3[j]));
+    x=x.map((v,j)=>v+dt/6*(k1[j]+2*k2[j]+2*k3[j]+k4[j]));if(f.clamp)x=f.clamp(x);out.push(x.slice())}return out}
+// ---------- cálculo de cada sistema
+function calcDep(){const {A,k,H}=DEP,h0=S.h0,q0=k*Math.sqrt(h0),dq=q0*S.dq/100,q1=q0+dq;
+  const K=2*Math.sqrt(h0)/k,tau=2*A*Math.sqrt(h0)/k;
+  const h1=q1>0?(q1/k)**2:0,h1L=h0+K*dq,tau1=h1>0?2*A*Math.sqrt(h1)/k:tau;
+  const ts=Math.max(1,Math.round(tau/4)),dur=ts+Math.min(200,6*Math.max(tau,tau1));const n=600,dt=dur/n;
+  const u=t=>t<ts?q0:q1;
+  const fn=(t,x)=>[(u(t)-k*Math.sqrt(Math.max(0,x[0])))/A];fn.clamp=x=>[Math.min(H,Math.max(0,x[0]))];
+  const fl=(t,x)=>[(u(t)-q0-(k/(2*Math.sqrt(h0)))*(x[0]-h0))/A];
+  const yn=rk4(fn,[h0],dt,n),yl=rk4(fl,[h0],dt,n);
+  const T=[],NL=[],LI=[];for(let i=0;i<=n;i++){T.push(i*dt);NL.push(yn[i][0]);LI.push(yl[i][0])}
+  return {T,NL,LI,ts,y0:h0,yf:Math.min(h1,H),yfL:h1L,over:h1>H,empty:q1<=0,K,tau,q0,dq,q1,h1,unit:'m',ylab:'h (m)',tu:'min'}}
+function calcPen(){const {m,l,g,b}=PEN,mgl=m*g*l,J=m*l*l,th0=S.th0*Math.PI/180,T0=mgl*Math.sin(th0),dT=S.dT,T1=T0+dT;
+  const c=mgl*Math.cos(th0),stable=c>1e-9;
+  const K=1/c,wn=Math.sqrt(Math.abs(c)/J),xi=b/(2*J*wn);
+  const ts=1,dur=ts+12,n=1500,dt=dur/n;const u=t=>t<ts?T0:T1;
+  const fn=(t,x)=>[x[1],(u(t)-b*x[1]-mgl*Math.sin(x[0]))/J];
+  const fl=(t,x)=>[x[1],(u(t)-T0-b*x[1]-c*(x[0]-th0))/J];
+  const yn=rk4(fn,[th0,0],dt,n),yl=rk4(fl,[th0,0],dt,n);
+  const D=180/Math.PI,T=[],NL=[],LI=[];for(let i=0;i<=n;i++){T.push(i*dt);NL.push(yn[i][0]*D);LI.push(yl[i][0]*D)}
+  let yf=NaN;const noeq=Math.abs(T1)>mgl;if(stable&&!noeq)yf=Math.asin(T1/mgl)*D;
+  return {T,NL,LI,ts,y0:S.th0,yf,yfL:S.th0+K*dT*D,stable,noeq,K,wn,xi,T0,T1,c,unit:'°',ylab:'θ (°)',tu:'s'}}
+// ---------- dibujo
+const probe=document.createElement('i');probe.style.display='none';document.body.appendChild(probe);
+function col(n){probe.style.color=`var(${n})`;return getComputedStyle(probe).color}
+function nice(r){const p=10**Math.floor(Math.log10(r)),f=r/p;return (f<1.5?1:f<3.5?2:f<7.5?5:10)*p}
+function frame(cv,x0,x1,y0,y1,xlab,ylab){
+  const dpr=devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+  const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);
+  const L=52,R=12,T=8,B=28;const X=v=>L+(v-x0)/(x1-x0)*(W-L-R),Y=v=>T+(y1-v)/(y1-y0)*(H-T-B);
+  x.font='12px Geist,system-ui,sans-serif';const line=col('--line'),mute=col('--mute');
+  const sx=nice((x1-x0)/8),sy=nice((y1-y0)/6);
+  for(let v=Math.ceil(x0/sx)*sx;v<=x1+1e-9;v+=sx){x.strokeStyle=line;x.lineWidth=1;x.beginPath();x.moveTo(X(v),T);x.lineTo(X(v),H-B);x.stroke();x.fillStyle=mute;x.textAlign='center';x.fillText(+v.toFixed(6),X(v),H-B+15)}
+  for(let v=Math.ceil(y0/sy)*sy;v<=y1+1e-9;v+=sy){x.strokeStyle=line;x.beginPath();x.moveTo(L,Y(v));x.lineTo(W-R,Y(v));x.stroke();x.fillStyle=mute;x.textAlign='right';x.fillText(+v.toFixed(6),L-5,Y(v)+4)}
+  x.save();x.translate(13,(T+H-B)/2);x.rotate(-Math.PI/2);x.textAlign='center';x.fillStyle=mute;x.fillText(ylab,0,0);x.restore();
+  x.textAlign='right';x.fillStyle=mute;x.fillText(xlab,W-R,H-2);
+  x.save();x.beginPath();x.rect(L,T,W-L-R,H-T-B);x.clip();
+  return {x,X,Y,W,H,L,R,T,B,done:()=>x.restore()}}
+function line(f,xs,ys,c,w,dash){const x=f.x;x.strokeStyle=c;x.lineWidth=w;x.setLineDash(dash||[]);x.beginPath();let st=false;
+  xs.forEach((v,i)=>{const yv=ys[i];if(!Number.isFinite(yv)){st=false;return}const px=f.X(v),py=f.Y(yv);st?x.lineTo(px,py):x.moveTo(px,py);st=true});x.stroke();x.setLineDash([])}
+function pt(f,a,b,c,r=5,fill=true){const x=f.x;x.beginPath();x.arc(f.X(a),f.Y(b),r,0,7);if(fill){x.fillStyle=c;x.fill()}else{x.fillStyle=col('--card');x.fill();x.strokeStyle=c;x.lineWidth=2;x.stroke()}}
+let LAST=null,IDX=null,PLAY=false;
+function draw(){const D=S.sys==='dep'?calcDep():calcPen();LAST=D;if(!PLAY&&!PAUSED)IDX=null;const cB=col('--cB'),acc=col('--acc'),gry=col('--cG'),ink=col('--ink');
+  $('tst').textContent=D.ts;$('tu').textContent=D.tu;
+  // respuesta temporal
+  let lo=Math.min(...D.NL,D.y0),hi=Math.max(...D.NL,D.y0);for(const v of D.LI){if(v<lo)lo=v;if(v>hi)hi=v}
+  if(S.sys==='pen'){lo=Math.max(lo,D.y0-420);hi=Math.min(hi,D.y0+420)}else{lo=Math.max(lo,-1);hi=Math.min(hi,DEP.H+1.5)}
+  const sp=Math.max(hi-lo,S.sys==='dep'?0.2:2);lo-=0.08*sp;hi+=0.08*sp;
+  let f=frame($('c1'),0,D.T[D.T.length-1],lo,hi,'t ('+D.tu+')',D.ylab);
+  line(f,[0,D.T[D.T.length-1]],[D.y0,D.y0],gry,1.2,[2,4]);
+  if(S.sys==='dep'){line(f,[0,D.T[D.T.length-1]],[DEP.H,DEP.H],ink,1,[6,4]);line(f,[0,D.T[D.T.length-1]],[0,0],ink,1,[6,4])}
+  line(f,D.T,D.NL,cB,2.2);line(f,D.T,D.LI.map(v=>Math.max(lo-1e3,Math.min(hi+1e3,v))),acc,2,[7,4]);
+  if(IDX!==null){const tt=D.T[IDX];line(f,[tt,tt],[lo-10,hi+10],ink,1.2,[3,3]);pt(f,tt,D.NL[IDX],cB,4.5);if(D.LI[IDX]>lo&&D.LI[IDX]<hi)pt(f,tt,D.LI[IDX],acc,4.5)}
+  f.done();
+  if(S.sys==='dep'){const x=f.x;x.fillStyle=col('--mute');x.textAlign='left';x.font='11.5px Geist,system-ui,sans-serif';if(DEP.H<hi)x.fillText('borde del depósito',f.L+6,f.Y(DEP.H)-4);if(0>lo)x.fillText('fondo',f.L+6,f.Y(0)-4)}
+  // característica estática
+  if(S.sys==='dep'){const {k,H}=DEP,HX=6,hs=[],qs=[];for(let i=0;i<=240;i++){const h=HX*i/240;hs.push(h);qs.push(k*Math.sqrt(h))}
+    const ymax=k*Math.sqrt(HX)*1.05,ymin=-0.03;
+    f=frame($('c2'),0,HX,ymin,ymax,'h (m)','q (m³/min)');
+    line(f,[H,H],[ymin-1,ymax+1],ink,1.2,[6,4]);{const x=f.x;x.fillStyle=col('--mute');x.textAlign='right';x.font='11.5px Geist,system-ui,sans-serif';x.fillText('borde del depósito',f.X(H)-5,f.Y(0.03))}
+    const sl=k/(2*Math.sqrt(S.h0));line(f,[0,HX],[D.q0-sl*S.h0,D.q0+sl*(HX-S.h0)],acc,2,[7,4]);
+    line(f,hs,qs,cB,2.2);line(f,[0,HX],[D.q1,D.q1],gry,1.2,[2,4]);
+    pt(f,S.h0,D.q0,ink,5);if(!D.empty&&D.h1<=HX)pt(f,D.h1,D.q1,cB,5.5,false);pt(f,D.yfL,D.q1,acc,5.5,false);f.done();
+    $('h2c').textContent='Característica estática: caudal de salida q = k·√h';
+    $('leg2').innerHTML=`<span><span class="sw" style="border-color:var(--cB)"></span>q = k·√h</span><span><span class="sw" style="border-color:var(--acc);border-top-style:dashed"></span><em style="font-style:normal">Recta tangente en h<sub>0</sub></em></span><span><span class="sw" style="border-color:var(--cG);border-top-style:dotted"></span>Caudal de entrada tras el escalón</span><span><span class="dot" style="background:var(--ink)"></span>Equilibrio inicial</span><span><span class="dot" style="border:2px solid var(--cB)"></span><span class="dot" style="border:2px solid var(--acc)"></span>Equilibrio final no lineal / lineal</span>`}
+  else{const {m,g,l}=PEN,mgl=m*g*l,ths=[],Ts=[];for(let i=0;i<=260;i++){const t=-10+130*i/260;ths.push(t);Ts.push(mgl*Math.sin(t*Math.PI/180))}
+    const ymin=Math.min(-1,D.T1)-0.5,ymax=Math.max(mgl,D.T1)+1;f=frame($('c2'),-10,120,ymin,ymax,'θ (°)','T (N·m)');
+    const D2=Math.PI/180,sl=D.c*D2;line(f,[-10,120],[D.T0+sl*(-10-S.th0),D.T0+sl*(120-S.th0)],acc,2,[7,4]);
+    line(f,ths,Ts,cB,2.2);line(f,[-10,120],[D.T1,D.T1],gry,1.2,[2,4]);
+    pt(f,S.th0,D.T0,ink,5);if(Number.isFinite(D.yf))pt(f,D.yf,D.T1,cB,5.5,false);if(D.stable&&D.yfL>-10&&D.yfL<120)pt(f,D.yfL,D.T1,acc,5.5,false);f.done();
+    $('h2c').textContent='Característica estática: par de equilibrio T = m·g·l·sen θ';
+    $('leg2').innerHTML=`<span><span class="sw" style="border-color:var(--cB)"></span>T = m·g·l·sen θ</span><span><span class="sw" style="border-color:var(--acc);border-top-style:dashed"></span><em style="font-style:normal">Recta tangente en θ<sub>0</sub></em></span><span><span class="sw" style="border-color:var(--cG);border-top-style:dotted"></span>Par aplicado tras el escalón</span><span><span class="dot" style="background:var(--ink)"></span>Equilibrio inicial</span><span><span class="dot" style="border:2px solid var(--cB)"></span><span class="dot" style="border:2px solid var(--acc)"></span>Equilibrio final no lineal / lineal</span>`}
+  results(D);sketch()}
+function results(D){let h='';
+  if(S.sys==='dep'){h=`G(s) = Δh(s)/Δq<sub>e</sub>(s) = K/(τs + 1)<br>K = 2√h<sub>0</sub>/k = <b>${f3(D.K)}</b> min/m²<br>τ = 2A√h<sub>0</sub>/k = <b>${f3(D.tau)}</b> min`;
+    const dn=D.yf-D.y0,dl=D.yfL-D.y0;
+    h+=`<br><br>Variación final de h<br>no lineal: <b>${fx(dn)}</b> m · lineal: <b>${fx(dl)}</b> m`;
+    if(D.empty)h+=`<div class="warn">El caudal de entrada es nulo o negativo: el depósito se vacía.</div>`;
+    else if(D.over)h+=`<div class="warn">El depósito desborda: el equilibrio no lineal estaría en h = ${fx(D.h1)} m.</div>`;
+    else if(Math.abs(dn)>1e-9)h+=`<br>error del modelo lineal: <b>${fx(100*(dl-dn)/Math.abs(dn),1)} %</b>`}
+  else{h=`G(s) = Δθ(s)/ΔT(s) = 1/(m·l²·s² + b·s + m·g·l·cos θ<sub>0</sub>)`;
+    if(D.stable){h+=` = K·ω<sub>n</sub>²/(s² + 2ξω<sub>n</sub>s + ω<sub>n</sub>²)<br>K = 1/(m·g·l·cos θ<sub>0</sub>) = <b>${f3(D.K)}</b> rad/(N·m) = <b>${f3(D.K*180/Math.PI)}</b> °/(N·m)<br>ω<sub>n</sub> = √(g·cos θ<sub>0</sub>/l) = <b>${f3(D.wn)}</b> rad/s · ξ = b/(2·m·l²·ω<sub>n</sub>) = <b>${f3(D.xi)}</b>`;
+      const dn=D.yf-D.y0,dl=D.yfL-D.y0;
+      if(D.noeq)h+=`<div class="warn">El par aplicado supera m·g·l = ${f3(PEN.m*PEN.g*PEN.l)} N·m: no hay equilibrio y el péndulo da vueltas.</div>`;
+      else h+=`<br><br>Variación final de θ<br>no lineal: <b>${fx(dn,1)}°</b> · lineal: <b>${fx(dl,1)}°</b>`+(Math.abs(dn)>1e-6?`<br>error del modelo lineal: <b>${fx(100*(dl-dn)/Math.abs(dn),1)} %</b>`:'')}
+    else h+=`<br>m·g·l·cos θ<sub>0</sub> = <b>${f3(D.c)}</b> N·m/rad ≤ 0<div class="warn">${Math.abs(D.c)<1e-6?'En θ<sub>0</sub> = 90° el término lineal se anula: el modelo lineal no tiene término de posición.':'Por encima de 90° el equilibrio es inestable: el modelo linealizado tiene un polo en el semiplano derecho y su respuesta diverge.'}</div>`}
+  $('res').innerHTML=h}
+// ---------- croquis
+function arrow(x,x0,y0,x1,y1,c,w){x.strokeStyle=c;x.fillStyle=c;x.lineWidth=w;x.beginPath();x.moveTo(x0,y0);x.lineTo(x1,y1);x.stroke();
+  const a=Math.atan2(y1-y0,x1-x0),h=6+w;x.beginPath();x.moveTo(x1,y1);x.lineTo(x1-h*Math.cos(a-0.45),y1-h*Math.sin(a-0.45));x.lineTo(x1-h*Math.cos(a+0.45),y1-h*Math.sin(a+0.45));x.closePath();x.fill()}
+function sketch(){const D=LAST;if(!D)return;const cv=$('c3'),dpr=devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;
+  if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+  const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);
+  const i=IDX===null?D.T.length-1:IDX,t=D.T[i],yn=D.NL[i],yl=D.LI[i],ink=col('--ink'),mute=col('--mute'),cB=col('--cB'),acc=col('--acc');
+  x.font='12px Geist,system-ui,sans-serif';
+  if(S.sys==='dep'){const Hm=DEP.H,tw=Math.min(W*0.36,130),th=H-58,tx=34,ty=36,Y=h=>ty+th*(1-h/Hm);
+    const q=t<D.ts?D.q0:D.q1;
+    // agua
+    const hv=Math.max(0,Math.min(Hm,yn));x.fillStyle=cB;x.globalAlpha=0.35;x.fillRect(tx,Y(hv),tw,ty+th-Y(hv));x.globalAlpha=1;
+    x.strokeStyle=cB;x.lineWidth=2;x.beginPath();x.moveTo(tx,Y(hv));x.lineTo(tx+tw,Y(hv));x.stroke();
+    // fantasma lineal
+    const hl=Math.max(-0.3,Math.min(Hm+0.3,yl));x.strokeStyle=acc;x.lineWidth=2;x.setLineDash([6,4]);x.beginPath();x.moveTo(tx-8,Y(hl));x.lineTo(tx+tw+8,Y(hl));x.stroke();x.setLineDash([]);
+    // h0
+    x.strokeStyle=mute;x.lineWidth=1;x.setLineDash([2,3]);x.beginPath();x.moveTo(tx-14,Y(S.h0));x.lineTo(tx+tw,Y(S.h0));x.stroke();x.setLineDash([]);
+    x.fillStyle=mute;x.textAlign='right';x.fillText('h₀',tx-16,Y(S.h0)+4);
+    // depósito
+    x.strokeStyle=ink;x.lineWidth=2.5;x.beginPath();x.moveTo(tx,ty);x.lineTo(tx,ty+th);x.lineTo(tx+tw,ty+th);x.lineTo(tx+tw,ty);x.stroke();
+    // entrada y salida
+    const wq=Math.max(1,Math.min(10,2+8*Math.max(0,q)/1.2));
+    if(q>0)arrow(x,tx-30,ty-10,tx+tw*0.35,ty-10,cB,wq*0.6);x.fillStyle=mute;x.textAlign='left';x.fillText(`qₑ = ${fx(Math.max(0,q),3)} m³/min`,4,14);
+    const qo=DEP.k*Math.sqrt(Math.max(0,yn));if(qo>1e-3)arrow(x,tx+tw,ty+th-6,tx+tw+40,ty+th-6,cB,Math.max(1,Math.min(10,2+8*qo/1.2))*0.6);
+    x.fillStyle=mute;x.textAlign='left';x.fillText(`q = ${fx(qo,3)}`,tx+tw+8,ty+th+16);
+    x.fillStyle=ink;x.textAlign='left';x.fillText(`h = ${fx(yn,2)} m`,tx+tw+12,Math.max(30,Y(hv)-6));
+    x.fillStyle=acc;x.fillText(`lineal: ${fx(yl,2)} m`,tx+tw+12,Math.min(H-22,Y(hl)+16));
+    x.fillStyle=mute;x.textAlign='left';x.fillText(`t = ${fx(t,1)} min`,4,H-2)}
+  else{const r=Math.min(W*0.4,(H-50)*0.46),cx=W/2,cy=H/2+4;
+    const tip=th=>{const a=th*Math.PI/180;return [cx+r*Math.sin(a),cy+r*Math.cos(a)]};
+    x.strokeStyle=mute;x.lineWidth=1;x.setLineDash([2,3]);x.beginPath();x.moveTo(cx,cy);x.lineTo(cx,cy+r+12);x.stroke();
+    const p0=tip(S.th0);x.beginPath();x.moveTo(cx,cy);x.lineTo(p0[0],p0[1]);x.stroke();x.setLineDash([]);
+    // fantasma lineal
+    const pl=tip(yl);x.globalAlpha=0.8;x.strokeStyle=acc;x.lineWidth=2.5;x.setLineDash([6,4]);x.beginPath();x.moveTo(cx,cy);x.lineTo(pl[0],pl[1]);x.stroke();x.setLineDash([]);
+    x.beginPath();x.arc(pl[0],pl[1],9,0,7);x.stroke();x.globalAlpha=1;
+    // péndulo no lineal
+    const pn=tip(yn);x.strokeStyle=ink;x.lineWidth=3;x.beginPath();x.moveTo(cx,cy);x.lineTo(pn[0],pn[1]);x.stroke();
+    x.fillStyle=cB;x.beginPath();x.arc(pn[0],pn[1],10,0,7);x.fill();
+    x.fillStyle=ink;x.beginPath();x.arc(cx,cy,4,0,7);x.fill();
+    // ángulo
+    const yw=((yn+180)%360+360)%360-180,a1=Math.PI/2,a2=Math.PI/2-yw*Math.PI/180;x.strokeStyle=cB;x.lineWidth=1.5;x.beginPath();x.arc(cx,cy,r*0.3,Math.min(a1,a2),Math.max(a1,a2));x.stroke();
+    // par aplicado
+    const T=t<D.ts?D.T0:D.T1;if(Math.abs(T)>0.05){const rr=Math.max(14,r*0.22),sg=Math.sign(T);x.strokeStyle=ink;x.lineWidth=2;x.beginPath();
+      const s0=-Math.PI*0.9,s1=-Math.PI*0.1;x.arc(cx,cy,rr,s0,s1);x.stroke();const ea=sg>0?s0:s1,ex=cx+rr*Math.cos(ea),ey=cy+rr*Math.sin(ea),d=sg>0?1:-1;
+      x.fillStyle=ink;x.beginPath();x.moveTo(ex-d*5,ey+6);x.lineTo(ex+d*5,ey+2);x.lineTo(ex-d*3,ey-5);x.closePath();x.fill()}
+    x.font='12px Geist,system-ui,sans-serif';x.textAlign='left';x.fillStyle=ink;x.fillText(`θ = ${fx(yn,1)}°`,4,16);
+    x.fillStyle=acc;x.fillText(`lineal: ${Math.abs(yl)<1e4?fx(yl,1)+'°':'diverge'}`,4,32);
+    x.fillStyle=mute;x.textAlign='right';x.fillText(`T = ${fx(T,2)} N·m`,W-4,16);x.textAlign='left';x.fillText(`t = ${fx(t,1)} s`,4,H-4)}}
+let lastT=0,PAUSED=false;
+function step(now){if(!PLAY)return;const n=LAST.T.length-1,dt=Math.min(0.1,(now-lastT)/1000);lastT=now;
+  IDX=Math.min(n,IDX+Math.max(1,Math.round(dt*n/7)));draw();
+  if(IDX>=n){PLAY=false;PAUSED=false;$('play').textContent='Reproducir';return}requestAnimationFrame(step)}
+$('play').addEventListener('click',()=>{if(PLAY){PLAY=false;PAUSED=true;$('play').textContent='Continuar';return}
+  if(!PAUSED||IDX===null)IDX=0;PLAY=true;PAUSED=false;$('play').textContent='Pausa';lastT=performance.now();requestAnimationFrame(step)});
+function stopAnim(){PLAY=false;PAUSED=false;$('play').textContent='Reproducir'}
+// ---------- controles
+function setupSys(){const d=S.sys==='dep';
+  $('eq').innerHTML=d?`<span class="lab">Modelo no lineal (A = ${DEP.A} m², k = ${DEP.k} m^2.5/min, altura ${DEP.H} m)</span>A·dh/dt = q<sub>e</sub> − k·√h
+    <span class="lab">Linealizado en h<sub>0</sub> (Taylor de primer orden)</span>A·dΔh/dt = Δq<sub>e</sub> − (k/(2√h<sub>0</sub>))·Δh`
+   :`<span class="lab">Modelo no lineal (m = ${PEN.m} kg, l = ${PEN.l} m, b = ${PEN.b} N·m·s/rad, g = ${PEN.g} m/s²)</span>m·l²·d²θ/dt² + b·dθ/dt + m·g·l·sen θ = T
+    <span class="lab">Linealizado en θ<sub>0</sub> (Taylor de primer orden)</span>m·l²·d²Δθ/dt² + b·dΔθ/dt + m·g·l·cos θ<sub>0</sub>·Δθ = ΔT`;
+  const cfg=d?[['h<sub>0</sub> (m)',0.2,4,0.05,'h0'],['Escalón Δq<sub>e</sub> (% de q<sub>0</sub>)',-90,150,1,'dq']]:[['θ<sub>0</sub> (°)',0,120,1,'th0'],['Escalón ΔT (N·m)',-5,5,0.05,'dT']];
+  cfg.forEach(([lab,a,b,st,key],i)=>{$('l'+i).innerHTML=lab;for(const el of [$('r'+i),$('n'+i)]){el.min=a;el.max=b;el.step=st;el.value=S[key]}$('r'+i).dataset.k=key;$('n'+i).dataset.k=key});
+  for(const b of $('sys').children)b.setAttribute('aria-pressed',b.dataset.s===S.sys);limDq();draw();info()}
+function dqMax(){return Math.floor((Math.sqrt(DEP.H/S.h0)-1)*100)}
+function limDq(){return;const m=dqMax();for(const el of [$('r1'),$('n1')])el.max=m;if(S.dq>m){S.dq=m;$('r1').value=m;$('n1').value=m}}
+function info(){if(S.sys==='dep'){const q0=DEP.k*Math.sqrt(S.h0);$('inf').innerHTML=`Caudal de equilibrio q<sub>0</sub> = k·√h<sub>0</sub> = ${f3(q0)} m³/min; escalón de ${fx(q0*S.dq/100,3)} m³/min.`}
+  else{const T0=PEN.m*PEN.g*PEN.l*Math.sin(S.th0*Math.PI/180);$('inf').innerHTML=`Par de equilibrio T<sub>0</sub> = m·g·l·sen θ<sub>0</sub> = ${f3(T0)} N·m.`}}
+for(const i of [0,1]){$('r'+i).addEventListener('input',e=>{stopAnim();S[e.target.dataset.k]=+e.target.value;$('n'+i).value=e.target.value;limDq();info();draw()});
+  $('n'+i).addEventListener('change',e=>{stopAnim();let v=parseFloat(e.target.value);const el=e.target;if(!Number.isFinite(v)){el.value=S[el.dataset.k];return}v=Math.min(+el.max,Math.max(+el.min,v));el.value=v;S[el.dataset.k]=v;$('r'+i).value=v;limDq();info();draw()})}
+$('sys').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;stopAnim();S.sys=b.dataset.s;setupSys()});
+setupSys();
+new ResizeObserver(()=>draw()).observe($('c1'));
+}
+</script>
+</body>
+</html>

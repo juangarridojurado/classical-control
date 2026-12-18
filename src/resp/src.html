@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Respuesta de un lazo PID</title>
+<meta name="claude:search" content="Herramienta interactiva que simula de golpe un ensayo completo de un lazo PID (escalón de consigna, perturbación de carga y ruido de medida) y lo recalcula al instante al cambiar KP, TI, TD, el filtro de la derivada o la estructura PID, PI-D o I-PD. Permite fijar una respuesta de referencia para comparar y ver el efecto windup por saturación. Para clases de control automático.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--card:light-dark(#f6f6f7,#1d1f22);--ink:light-dark(#111214,#e8e9eb);--mute:light-dark(#5b6069,#9aa0a8);--line:light-dark(#c9ccd1,#33363b);--line2:light-dark(#dfe1e4,#26282c);--acc:#ff4f00;--cB:light-dark(#1f5fbf,#6aa4ff);--cG:light-dark(#4b5058,#b8bdc5);--cS:light-dark(#111214,#e8e9eb);--cR:light-dark(#a9adb4,#5d6168)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Geist,system-ui,sans-serif;overflow-x:clip}
+h1{font-weight:600;font-size:20px;line-height:1.2;margin:0}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{padding:10px 16px 4px;max-width:1300px;margin:auto;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 20px}
+header p{margin:0;color:var(--mute);font-size:14px;flex:1 1 400px}
+main{max-width:1300px;margin:auto;padding:6px 16px 20px;display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:12px}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.plots{display:grid;gap:4px;align-self:start}
+canvas{width:100%;display:block}
+#c1{height:clamp(200px,calc((100vh - 210px)*0.56),440px)}#c2{height:clamp(150px,calc((100vh - 210px)*0.44),360px)}
+.leg{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:13px;color:var(--mute);align-items:center}
+.leg label,.leg span.it{display:flex;gap:5px;align-items:center;min-height:26px}
+.leg label{cursor:pointer}
+.sw{width:20px;border-top:3px solid}
+.met{display:flex;flex-wrap:wrap;gap:2px 16px;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.met b{color:var(--ink);font-weight:600}
+.top{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:space-between}
+aside{display:grid;gap:8px;align-content:start}
+aside h2{font-size:14px;font-weight:600;margin:0 0 4px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.row{display:grid;grid-template-columns:62px minmax(0,1fr) 72px;gap:6px;align-items:center;margin-top:4px}
+.row b{font-weight:600;font-size:14px;text-align:right}
+.row.off{opacity:.4}
+input[type=range]{width:100%;accent-color:var(--acc);min-height:26px}
+input[type=number]{width:100%;font-size:15px;padding:4px 6px;border:1px solid var(--line);border-radius:7px;background:var(--bg)}
+select{font-size:13px;padding:3px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px}
+.seg button,.btn{border:1px solid var(--line);background:var(--bg);border-radius:7px;padding:4px 8px;min-height:32px;cursor:pointer;font-size:13px}
+.seg button[aria-pressed=true],.ej button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:default}
+.chk{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--mute);cursor:pointer}
+.chk input{width:18px;height:18px;flex:none}
+small{color:var(--mute);font-size:12px}
+.btns{display:flex;flex-wrap:wrap;gap:6px}
+.ej{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:6px}.ej button{border:1px solid var(--line);background:var(--bg);border-radius:7px;padding:3px 4px;min-height:32px;cursor:pointer;font-size:12.5px;line-height:1.2}
+</style>
+<header>
+<h1 data-i18n="h1">Respuesta de un lazo PID</h1>
+<p data-i18n="sub">Ensayo completo calculado al instante: escalón de consigna, perturbación de carga y ruido. Cambia el controlador y compara con una respuesta de referencia.</p>
+</header>
+<main>
+<section class="panel plots">
+  <div class="top"><div class="met" id="met"></div><div class="btns"><button type="button" class="btn" id="fix" data-i18n="fix">Fijar como referencia</button><button type="button" class="btn" id="clr" data-i18n="clr" disabled>Borrar referencia</button></div></div>
+  <div class="leg" id="leg"></div>
+  <canvas id="c1" aria-label="" data-i18n-aria="c1a"></canvas>
+  <canvas id="c2" aria-label="" data-i18n-aria="c2a"></canvas>
+</section>
+<aside>
+  <div class="panel">
+    <h2 data-i18n="proc">Proceso</h2>
+    <div style="display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:6px;align-items:end">
+      <label style="display:grid;gap:2px;font-size:13px;color:var(--mute)"><span>G(s)</span><input id="gin" spellcheck="false" style="font-size:15px;padding:4px 6px;border:1px solid var(--line);border-radius:7px;background:var(--bg);width:100%"></label>
+      <label style="display:grid;gap:2px;font-size:13px;color:var(--mute)"><span data-i18n="delay">Retardo L</span><input type="number" id="nLd" min="0" step="0.1"></label>
+    </div>
+    <div id="err" style="color:var(--acc);font-size:12.5px"></div>
+    <div class="ej" id="ej"></div>
+    <small id="pinfo" style="display:block;margin-top:4px"></small>
+  </div>
+  <div class="panel">
+    <h2 data-i18n="ctrl">Controlador</h2>
+    <div class="seg" id="str"><button type="button" data-s="pid" data-i18n-title="tPID">PID</button><button type="button" data-s="pi_d" data-i18n-title="tPI_D">PI-D</button><button type="button" data-s="i_pd" data-i18n-title="tI_PD">I-PD</button></div>
+    <small id="sdesc" style="display:block;margin-top:4px"></small>
+    <div class="row"><b id="lK">K<sub>P</sub></b><input type="range" id="rK" min="-2" max="2" step="0.01"><input type="number" id="nK" step="0.1" min="0"></div>
+    <label class="chk" style="margin:2px 0 0 68px"><input type="checkbox" id="bp"><span data-i18n="useBP">Usar banda proporcional (BP = 100/K<sub>P</sub>)</span></label>
+    <div class="row" id="rowI"><b>T<sub>I</sub> (min)</b><input type="range" id="rI" min="-1" max="2" step="0.01"><input type="number" id="nI" step="0.1" min="0"></div>
+    <label class="chk" style="margin:2px 0 0 68px"><input type="checkbox" id="noI"><span data-i18n="noI">Sin acción integral</span></label>
+    <div class="row"><b id="lTD">T<sub>D</sub> (min)</b><input type="range" id="rD" min="0" max="2" step="0.01"><input type="number" id="nD" step="0.01" min="0"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:4px;align-items:center">
+      <label class="chk"><input type="checkbox" id="filt"><span data-i18n="filt">Filtro de la derivada</span></label>
+      <div class="row" id="rowN" style="grid-template-columns:24px minmax(0,1fr);margin:0"><b>N</b><input type="number" id="nN" min="1" step="1" value="10"></div>
+    </div>
+  </div>
+  <div class="panel">
+    <h2 data-i18n="test">Ensayo</h2>
+    <div class="row"><b data-i18n="spS">ΔSP</b><input type="range" id="rS" min="-40" max="40" step="0.5"><input type="number" id="nS" min="-50" max="50" step="1"></div>
+    <div class="row"><b data-i18n="load">Carga</b><input type="range" id="rL" min="-30" max="30" step="0.5"><input type="number" id="nL" min="-50" max="50" step="1"></div>
+    <div class="row"><b id="lTl">t<sub>carga</sub></b><input type="range" id="rT" min="0.1" max="0.9" step="0.01"><input type="number" id="nT" min="0" step="any"></div>
+    <div class="row"><b data-i18n="noise">Ruido</b><input type="range" id="rR" min="0" max="1" step="0.01"><input type="number" id="nR" min="0" max="5" step="0.01"></div>
+    <div class="row" style="grid-template-columns:62px minmax(0,1fr)"><b data-i18n="win">Ventana</b><div class="seg" id="wsc"><button type="button" data-w="0.5">×0,5</button><button type="button" data-w="1">×1</button><button type="button" data-w="2">×2</button></div></div>
+    <label class="chk" style="margin-top:4px"><input type="checkbox" id="raw" checked><span data-i18n="raw">Mostrar la OP que pide el controlador (sin saturar)</span></label>
+    <small style="display:block;margin-top:4px" id="tnote"></small>
+  </div>
+</aside>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+// ---------- polinomios y analizador de expresiones (coeficientes en orden ascendente)
+const padd=(a,b)=>{const n=Math.max(a.length,b.length),r=[];for(let i=0;i<n;i++)r.push((a[i]||0)+(b[i]||0));return r};
+const pmul=(a,b)=>{const r=new Array(a.length+b.length-1).fill(0);a.forEach((x,i)=>b.forEach((y,j)=>r[i+j]+=x*y));return r};
+const psc=(a,k)=>a.map(x=>x*k);
+const trim=a=>{a=a.slice();while(a.length>1&&Math.abs(a[a.length-1])<1e-14)a.pop();return a};
+const R=(n,d=[1])=>({n,d});
+const radd=(x,y)=>R(padd(pmul(x.n,y.d),pmul(y.n,x.d)),pmul(x.d,y.d));
+const rneg=x=>R(psc(x.n,-1),x.d);
+const rmul=(x,y)=>R(pmul(x.n,y.n),pmul(x.d,y.d));
+const rdiv=(x,y)=>R(pmul(x.n,y.d),pmul(x.d,y.n));
+function rpow(x,k){let r=R([1]);for(let i=0;i<k;i++)r=rmul(r,x);return r}
+function parse(str){
+  const clean=str.replace(/\s+/g,'').replace(/·/g,'*').replace(/,/g,'.');
+  const t=clean.match(/\d*\.?\d+(?:e[-+]?\d+)?|[s()+\-*/^]/gi);
+  if(!t||t.join('')!==clean)throw Error(tr('eInv'));
+  let i=0;const pk=()=>t[i],nx=()=>t[i++];
+  const isStart=v=>v!==undefined&&(/^[\d.]/.test(v)||v==='s'||v==='S'||v==='(');
+  function expr(){let v=term();while(pk()==='+'||pk()==='-'){const o=nx(),w=term();v=o==='+'?radd(v,w):radd(v,rneg(w))}return v}
+  function term(){let v=unary();for(;;){if(pk()==='*'){nx();v=rmul(v,unary())}else if(pk()==='/'){nx();v=rdiv(v,unary())}else if(isStart(pk()))v=rmul(v,power());else return v}}
+  function unary(){if(pk()==='-'){nx();return rneg(unary())}if(pk()==='+'){nx();return unary()}return power()}
+  function power(){let v=prim();if(pk()==='^'){nx();const e=nx();if(!/^\d+$/.test(e||''))throw Error(tr('eExp'));v=rpow(v,+e)}return v}
+  function prim(){const v=nx();if(v===undefined)throw Error(tr('eInc'));if(v==='('){const r=expr();if(nx()!==')')throw Error(tr('ePar'));return r}if(v==='s'||v==='S')return R([0,1]);if(/^[\d.]/.test(v))return R([parseFloat(v)]);throw Error(tr('eSym')+v)}
+  const r=expr();if(i<t.length)throw Error(tr('eEnd'));
+  const n=trim(r.n),d=trim(r.d);if(d.every(x=>x===0))throw Error(tr('eDen'));return {n,d};
+}
+function roots(a){
+  a=trim(a);let z=0;while(a.length>1&&Math.abs(a[0])<1e-14){a.shift();z++}
+  const n=a.length-1,out=[];for(let k=0;k<z;k++)out.push([0,0]);if(n<1)return out;
+  const c=a.map(x=>x/a[n]);
+  const ev=(re,im)=>{let pr=1,pi=0,sr=0,si=0;for(let k=0;k<=n;k++){sr+=c[k]*pr;si+=c[k]*pi;const t=pr*re-pi*im;pi=pr*im+pi*re;pr=t}return [sr,si]};
+  let r=[];const rad=1+Math.max(...c.slice(0,n).map(Math.abs));for(let k=0;k<n;k++){const th=2*Math.PI*k/n+0.4;r.push([rad*0.9*Math.cos(th),rad*0.9*Math.sin(th)])}
+  for(let it=0;it<800;it++){let mx=0;r=r.map((ri,k)=>{const [fr,fi]=ev(ri[0],ri[1]);let dr=1,di=0;r.forEach((rj,j)=>{if(j!==k){const xr=ri[0]-rj[0],xi=ri[1]-rj[1];const t=dr*xr-di*xi;di=dr*xi+di*xr;dr=t}});const den=dr*dr+di*di||1e-30;const qr=(fr*dr+fi*di)/den,qi=(fi*dr-fr*di)/den;mx=Math.max(mx,Math.hypot(qr,qi));return [ri[0]-qr,ri[1]-qi]});if(mx<1e-13)break}
+  return out.concat(r);
+}
+// ---------- planta en espacio de estados (forma canónica controlable) y simulación
+function makePlant(n,d){d=trim(d);n=trim(n);const N=d.length-1,a=d.map(v=>v/d[N]),b=n.map(v=>v/d[N]);
+  if(b.length>N+1)throw Error(tr('eProp'));const bb=new Array(N+1).fill(0);b.forEach((v,i)=>bb[i]=v);
+  const D=bb[N],c=[];for(let i=0;i<N;i++)c.push(bb[i]-D*a[i]);
+  return {N,a,c,D,x:new Array(N).fill(0),
+    f(x,u){const dx=new Array(N);for(let i=0;i<N-1;i++)dx[i]=x[i+1];let s=u;for(let i=0;i<N;i++)s-=a[i]*x[i];if(N)dx[N-1]=s;return dx},
+    out(x,u){let y=D*u;for(let i=0;i<N;i++)y+=c[i]*x[i];return y},
+    step(u,dt){const x=this.x,f=this.f.bind(this);if(!N)return;const k1=f(x,u),k2=f(x.map((v,i)=>v+dt/2*k1[i]),u),k3=f(x.map((v,i)=>v+dt/2*k2[i]),u),k4=f(x.map((v,i)=>v+dt*k3[i]),u);
+      for(let i=0;i<N;i++)x[i]+=dt/6*(k1[i]+2*k2[i]+2*k3[i]+k4[i])}}}
+// signo de la ganancia a bajas frecuencias (primer coeficiente no nulo de num y den)
+function ctlSign(n,d){if(timeInfo(d).unstable){const nn=trim(n),dd=trim(d);return Math.sign(nn[nn.length-1]/dd[dd.length-1])||1}return lfSign(n,d)}
+function lfSign(n,d){const fn=n.find(v=>Math.abs(v)>1e-14)||1,fd=d.find(v=>Math.abs(v)>1e-14)||1;return Math.sign(fn/fd)||1}
+// escala de tiempo: suma de constantes de tiempo de los polos no nulos y número de integradores
+function timeInfo(d){const rs=roots(d);let st=0,mn=1e9,ni=0;for(const [re,im] of rs){const m=Math.hypot(re,im);if(m<1e-9){ni++;continue}const tau=1/Math.max(Math.abs(re),0.05*m);st+=tau;mn=Math.min(mn,1/m)}
+  return {sumTau:st,minTau:mn<1e9?mn:1,nint:ni,unstable:rs.some(([re,im])=>re>1e-9)}}
+function niceUp(v){const p=10**Math.floor(Math.log10(v)),f=v/p;for(const k of [1,1.2,1.5,2,2.5,3,4,5,6,8,10])if(f<=k+1e-9)return k*p;return 10*p}
+
+const EJ=[['h','0.8/((6s+1)(2s+1))',1,'min',1.5,6],['f','-0.8/((6s+1)(2s+1))',1,'min',1.5,6],['q','1/((s+1)(0.5s+1))',0,'s',2,1.2],
+          ['i','0.2/(s(2s+1))',0,'s',1.5,20],['r','1/(2s+1)',5,'s',0.3,2.5],['o','1/(s^2+0.4s+1)',0,'s',0.3,1]];
+const Ts0=0.02,OP0=50,SP0=50;
+const S={G:null,gtxt:'',Ld:1,unit:'min',ej:'h',str:'pid',K:1.5,Ti:6,noI:false,Td:0,filt:false,N:10,dsp:10,load:-10,tl:1/3,noise:0,raw:true,bp:false,wsc:1,ref:null,W:120};
+let TEND=120,T_SP=2,T_LD=40;
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function setTimes(){const ti=timeInfo(S.G.d);let w=12*(ti.sumTau+S.Ld);if(ti.nint)w*=6;if(!(w>0))w=10;S.W=niceUp(w);TEND=S.W*S.wsc;T_SP=TEND/60;T_LD=S.tl*TEND;
+  S.dt=Math.min(TEND/3000,0.05*ti.minTau);S.ti=ti}
+function simulate(){
+  const sg=ctlSign(S.G.n,S.G.d),Ks=sg*S.K,b=S.str==='i_pd'?0:1,c=S.str==='pid'?1:0,pl=makePlant(S.G.n,S.G.d);
+  const r=rng(12345),g=()=>{let u=0,v=0;while(!u)u=r();v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+  const dt=S.dt,nd=Math.round(S.Ld/dt),buf=new Array(nd).fill(0);
+  let y=0,Df=0,I=OP0-Ks*(b*SP0-SP0),xp=c*SP0-SP0;const out=[];const n=Math.round(TEND/dt),every=Math.max(1,Math.round(n/1500));
+  for(let k=0;k<=n;k++){const t=k*dt,sp=t<T_SP?SP0:SP0+S.dsp;const pv=SP0+y,ym=pv+S.noise*g();
+    const e=sp-ym,Pt=Ks*(b*sp-ym),x=c*sp-ym;let D=0;
+    if(S.Td>0){const dx=x-xp;if(S.filt){const a=S.Td/(S.Td+S.N*dt);Df=a*Df+Ks*S.Td*S.N/(S.Td+S.N*dt)*dx;D=Df}else D=Ks*S.Td*dx/dt}
+    xp=x;const P0=Pt-Ks*(b*SP0-SP0);
+    const uRaw=(S.noI?OP0+P0:Pt+I)+D,u=Math.min(100,Math.max(0,uRaw));
+    if(!S.noI)I+=Ks*dt/S.Ti*e;
+    if(k%every===0)out.push([t,sp,ym,pv,u,uRaw]);
+    let ui=u-OP0;if(nd){buf.push(ui);ui=buf.shift()}ui+=(t>=T_LD?S.load:0);
+    pl.step(ui,dt);y=pl.out(pl.x,ui);if(!Number.isFinite(y)||Math.abs(y)>1e6){out.push([t,sp,NaN,NaN,u,uRaw]);break}}
+  out.label=lab();return out}
+function lab(){const fx=v=>+v.toPrecision(3);return `${S.str==='pid'?'PID':S.str==='pi_d'?'PI-D':'I-PD'}: K<sub>P</sub> = ${fx(S.K)}, T<sub>I</sub> = ${S.noI?'∞':fx(S.Ti)}, T<sub>D</sub> = ${fx(S.Td)}${S.Td>0&&S.filt?`, N = ${S.N}`:''}`}
+// métricas sobre la PV real: sobrepico y tiempo de establecimiento (±2 % del salto) tras el escalón de consigna
+function metrics(d){const y0=SP0,dy=S.dsp;if(Math.abs(dy)<1e-9)return null;
+  const seg=d.filter(q=>q[0]>=T_SP&&q[0]<T_LD&&Number.isFinite(q[3]));if(seg.length<3)return null;let mx=0;for(const q of seg){const v=(q[3]-y0)/dy;if(v>mx)mx=v}
+  const tol=0.02;let j=-1;for(let i=seg.length-1;i>=0;i--){if(Math.abs((seg[i][3]-y0)/dy-1)>tol){j=i;break}}
+  const ok=j<seg.length-1,ts=j<0?0:(ok?seg[j+1][0]-T_SP:null);
+  return {Mp:Math.max(0,(mx-1)*100),ts}}
+// ---------- dibujo
+const probe=document.createElement('i');probe.style.display='none';document.body.appendChild(probe);
+function col(n){probe.style.color=`var(${n})`;return getComputedStyle(probe).color}
+function nice(r){const p=10**Math.floor(Math.log10(r)),f=r/p;return (f<1.5?1:f<3.5?2:f<7.5?5:10)*p}
+function frame(cv,y0,y1,ylab,xlab){
+  const dpr=devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+  const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);
+  const L=46,R=10,T=8,B=xlab?26:10;const X=t=>L+t/TEND*(W-L-R),Y=v=>T+(y1-v)/(y1-y0)*(H-T-B);
+  x.font='12px Geist,system-ui,sans-serif';const line=col('--line'),mute=col('--mute');
+  const stp=nice(TEND/10);for(let t=0;t<=TEND+1e-9;t+=stp){x.strokeStyle=line;x.lineWidth=1;x.beginPath();x.moveTo(X(t),T);x.lineTo(X(t),H-B);x.stroke();if(xlab){x.fillStyle=mute;x.textAlign='center';x.fillText(+t.toFixed(6),X(t),H-B+15)}}
+  const sy=nice((y1-y0)/6);for(let v=Math.ceil(y0/sy)*sy;v<=y1+1e-9;v+=sy){x.strokeStyle=line;x.beginPath();x.moveTo(L,Y(v));x.lineTo(W-R,Y(v));x.stroke();x.fillStyle=mute;x.textAlign='right';x.fillText(+v.toFixed(6),L-5,Y(v)+4)}
+  x.save();x.translate(12,(T+H-B)/2);x.rotate(-Math.PI/2);x.textAlign='center';x.fillStyle=mute;x.fillText(ylab,0,0);x.restore();
+  if(xlab){x.textAlign='right';x.fillText('t ('+S.unit+')',W-R,H-2)}
+  x.save();x.beginPath();x.rect(L,T,W-L-R,H-T-B);x.clip();
+  return {x,X,Y,L,R,T,B,W,H,done:()=>x.restore()}}
+function line(f,d,i,c,w,dash){const x=f.x;x.strokeStyle=c;x.lineWidth=w;x.setLineDash(dash||[]);x.beginPath();d.forEach((q,k)=>{const px=f.X(q[0]),py=f.Y(q[i]);k?x.lineTo(px,py):x.moveTo(px,py)});x.stroke();x.setLineDash([])}
+function hl(f,v,c,dash){const x=f.x;x.strokeStyle=c;x.lineWidth=1;x.setLineDash(dash);x.beginPath();x.moveTo(f.L,f.Y(v));x.lineTo(f.W-f.R,f.Y(v));x.stroke();x.setLineDash([])}
+const VIS={sp:true,pvm:true,pv:true};
+let DATA=null;
+function draw(){if(!S.G)return;
+  const d=DATA=simulate(),R=S.ref,sets=R?[d,R]:[d];
+  // rangos automáticos
+  let lo=1e9,hi=-1e9;for(const z of sets)for(const q of z){if(!Number.isFinite(q[3]))continue;for(const i of [1,3])if(VIS[i===1?'sp':'pv']||i===3){lo=Math.min(lo,q[i]);hi=Math.max(hi,q[i])}if(VIS.pvm&&S.noise>0){lo=Math.min(lo,q[2]);hi=Math.max(hi,q[2])}}
+  lo=Math.max(-10,lo);hi=Math.min(110,hi);let sp=Math.max(hi-lo,10);const pad=0.08*sp;lo-=pad;hi+=pad;const st=nice(sp/6);lo=Math.floor(lo/st)*st;hi=Math.ceil(hi/st)*st;
+  const cB=col('--cB'),acc=col('--acc'),cS=col('--cS'),cG=col('--cG'),cR=col('--cR'),ink=col('--ink');
+  let f=frame($('c1'),lo,hi,tr('yPV'),false);
+  if(R)line(f,R,3,cR,2.2);
+  if(VIS.sp)line(f,d,1,cS,1.5,[6,4]);if(VIS.pvm&&S.noise>0)line(f,d,2,cB,1.1);if(VIS.pv)line(f,d,3,acc,2);f.done();
+  let olo=1e9,ohi=-1e9;for(const z of sets)for(const q of z){const vs=[q[4]];if(S.raw)vs.push(q[5]);for(const v of vs){olo=Math.min(olo,v);ohi=Math.max(ohi,v)}}
+  olo=Math.max(-150,olo);ohi=Math.min(250,ohi);const osp=Math.max(ohi-olo,10);olo-=0.1*osp;ohi+=0.1*osp;const ost=nice(osp/5);olo=Math.floor(olo/ost)*ost;ohi=Math.ceil(ohi/ost)*ost;
+  f=frame($('c2'),olo,ohi,'OP (%)',true);
+  for(const v of [0,100])if(v>olo&&v<ohi)hl(f,v,ink,[4,4]);
+  if(R){line(f,R,4,cR,2.2)}
+  if(S.raw)line(f,d,5,cG,1.3,[5,3]);line(f,d,4,cG,2);f.done();
+  // métricas
+  const m=metrics(d),mr=R?R.met:null,fm=v=>v==null?'—':(+v.toPrecision(3)).toString();const fmtT=fm;
+  let h='';if(m)h+=`<span>${tr('mp')} <b>${fm(m.Mp)} %</b></span><span>${tr('ts')} <b>${m.ts==null?'> '+fmtT(T_LD-T_SP)+' '+S.unit:fm(m.ts)+' '+S.unit}</b></span>`;
+  if(mr)h+=`<span style="color:var(--cR)">${tr('refS')}: ${fm(mr.Mp)} % · ${mr.ts==null?'> '+fmtT(T_LD-T_SP)+' '+S.unit:fm(mr.ts)+' '+S.unit}</span>`;
+  $('met').innerHTML=h;
+  legend();
+}
+function legend(){const items=[['sp','lsp','--cS','dashed'],['pvm','lpvm','--cB'],['pv','lpv','--acc']];
+  let h=items.map(([k,tk,c,ds])=>`<label><input type="checkbox" data-k="${k}" ${VIS[k]?'checked':''}><span class="sw" style="border-color:var(${c});${ds?'border-top-style:dashed':''}"></span>${tr(tk)}</label>`).join('');
+  h+=`<span class="it"><span class="sw" style="border-color:var(--cG)"></span>${tr('lop')}</span>`;
+  if(S.ref)h+=`<span class="it"><span class="sw" style="border-color:var(--cR)"></span><span>${tr('lref')} (${S.ref.label})</span></span>`;
+  $('leg').innerHTML=h}
+$('leg').addEventListener('change',e=>{const k=e.target.dataset.k;if(k){VIS[k]=e.target.checked;draw()}});
+// ---------- controles
+function link(r,n,key,{log=false,fmt=v=>+v.toPrecision(3)}={}){
+  const set=v=>{S[key]=v;n.value=fmt(v);r.value=log?Math.log10(v):v};
+  r.addEventListener('input',()=>{const v=log?10**(+r.value):+r.value;S[key]=v;n.value=fmt(v);draw()});
+  n.addEventListener('change',()=>{let v=parseFloat(n.value);if(!Number.isFinite(v)||(log&&v<=0)){n.value=fmt(S[key]);return}set(v);draw()});
+  return set}
+const setI=link($('rI'),$('nI'),'Ti',{log:true}),setD=link($('rD'),$('nD'),'Td',{fmt:v=>+v.toFixed(2)}),
+      setS=link($('rS'),$('nS'),'dsp',{fmt:v=>+v.toFixed(1)}),setL=link($('rL'),$('nL'),'load',{fmt:v=>+v.toFixed(1)}),setR=link($('rR'),$('nR'),'noise',{fmt:v=>+v.toFixed(2)});
+function showK(){const v=S.bp?100/S.K:S.K;$('lK').innerHTML=S.bp?tr('BP'):'K<sub>P</sub>';$('rK').min=S.bp?0:-2;$('rK').max=S.bp?4:2;$('rK').value=Math.log10(v);$('nK').value=+v.toPrecision(3)}
+$('rK').addEventListener('input',()=>{const v=10**(+$('rK').value);S.K=S.bp?100/v:v;$('nK').value=+v.toPrecision(3);draw()});
+$('nK').addEventListener('change',()=>{const v=parseFloat($('nK').value);if(!(v>0)){showK();return}S.K=S.bp?100/v:v;showK();draw()});
+$('bp').addEventListener('change',e=>{S.bp=e.target.checked;showK()});
+const setT=v=>{S.tl=Math.min(0.9,Math.max(0.1,v/TEND));$('rT').value=S.tl;$('nT').value=+(S.tl*TEND).toPrecision(3)};
+$('rT').addEventListener('input',()=>{S.tl=+$('rT').value;T_LD=S.tl*TEND;$('nT').value=+(T_LD).toPrecision(3);draw()});
+$('nT').addEventListener('change',()=>{const v=parseFloat($('nT').value);if(!(v>0)){setT(T_LD);return}setT(v);T_LD=S.tl*TEND;draw()});
+function sync(){for(const b of $('str').children)b.setAttribute('aria-pressed',b.dataset.s===S.str);
+  for(const b of $('wsc').children)b.setAttribute('aria-pressed',+b.dataset.w===S.wsc);
+  for(const b of $('ej').children)b.setAttribute('aria-pressed',b.dataset.k===S.ej);
+  $('sdesc').innerHTML=tr('s_'+S.str);
+  $('rI').disabled=$('nI').disabled=S.noI;$('rowI').classList.toggle('off',S.noI);
+  $('rowN').classList.toggle('off',!S.filt);$('nN').disabled=!S.filt;$('clr').disabled=!S.ref;
+  $('lTl').innerHTML=`t<sub>${tr('ld')}</sub>`;
+  if(S.G){const sg=ctlSign(S.G.n,S.G.d);$('pinfo').innerHTML=(S.ej&&tr('d'+S.ej)!=='d'+S.ej?tr('d'+S.ej)+' ':'')+tr(sg>0?'actInv':'actDir')+(S.ti&&S.ti.unstable?' '+tr('unst'):'');
+    $('tnote').innerHTML=tr('note').split('{u}').join(S.unit).replace('{t1}',+T_SP.toPrecision(3)).replace('{w}',+TEND.toPrecision(3));
+    $('rowI').firstElementChild.innerHTML=`T<sub>I</sub> (${S.unit})`;$('lTD').innerHTML=`T<sub>D</sub> (${S.unit})`}}
+function setG(keepRef){try{const g=parse($('gin').value);if(g.n.length>g.d.length)throw Error(tr('eProp'));if(g.d.length-1>8)throw Error(tr('eOrd'));if(g.d.length<2)throw Error(tr('ePole'));
+    S.G=g;$('err').textContent='';const old=TEND;setTimes();if(!keepRef)S.ref=null;
+    const nt=S.tl*TEND;$('rT').value=S.tl;$('nT').value=+nt.toPrecision(3);sync();draw()}catch(e){$('err').textContent=e.message}}
+function loadEj(k){const e=EJ.find(q=>q[0]===k);S.ej=k;$('gin').value=e[1];S.Ld=e[2];$('nLd').value=e[2];S.unit=e[3];S.K=e[4];showK();setI(e[5]);setD(0);S.noI=false;$('noI').checked=false;
+  const neg=lfSign(parse(e[1]).n,parse(e[1]).d)<0;setS(neg?-10:10);setL(neg?10:-10);setG()}
+$('ej').innerHTML=EJ.map(e=>`<button type="button" data-k="${e[0]}" data-i18n="e${e[0]}"></button>`).join('');
+$('ej').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b)loadEj(b.dataset.k)});
+$('gin').addEventListener('change',()=>{S.ej=null;setG()});
+$('nLd').addEventListener('change',()=>{const v=parseFloat($('nLd').value);if(!(v>=0)){$('nLd').value=S.Ld;return}S.Ld=v;S.ej=null;setG()});
+$('wsc').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;S.wsc=+b.dataset.w;S.ref=null;setG(true);S.ref=null;sync();draw()});
+$('str').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.str=b.dataset.s;sync();draw()});
+$('noI').addEventListener('change',e=>{S.noI=e.target.checked;sync();draw()});
+$('filt').addEventListener('change',e=>{S.filt=e.target.checked;sync();draw()});
+$('nN').addEventListener('change',e=>{const v=parseFloat(e.target.value);if(v>=1){S.N=v;draw()}else e.target.value=S.N});
+$('raw').addEventListener('change',e=>{S.raw=e.target.checked;draw()});
+$('fix').addEventListener('click',()=>{const d=simulate();d.met=metrics(d);S.ref=d;sync();draw()});
+$('clr').addEventListener('click',()=>{S.ref=null;sync();draw()});
+window.onLang=()=>{showK();sync();if(S.G)draw();else setG()};
+applyI18n();
+setR(0);loadEj('h');
+new ResizeObserver(draw).observe($('c1'));
+}
+</script>
+</body>
+</html>
