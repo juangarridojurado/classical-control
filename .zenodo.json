@@ -1,0 +1,16 @@
+{
+  "title": "Interactive tools for classical control",
+  "description": "Interactive web tools for teaching and learning classical control engineering: PID control, system modelling, time response, frequency response and root locus. Each tool is a self-contained HTML file available in Spanish, English and Chinese. Online version: https://juangarridojurado.github.io/classical-control/",
+  "upload_type": "software",
+  "access_right": "open",
+  "license": "MIT",
+  "creators": [
+    {
+      "name": "Garrido Jurado, Juan",
+      "affiliation": "Universidad de Córdoba",
+      "orcid": "0000-0001-5122-4803"
+    }
+  ],
+  "keywords": ["control engineering", "classical control", "PID control", "engineering education", "interactive simulation", "Bode", "Nyquist", "root locus"],
+  "communities": [{"identifier": "gid54-uco"}]
+}
