@@ -1,6 +1,6 @@
-# Interactive tools for classical control
+# UCOntrol: interactive tools for classical control
 
-A collection of 15 interactive web tools for teaching and learning classical control engineering: PID control, system modelling, time response, frequency response and root locus. Change a parameter and see at once what happens.
+**UCOntrol** is a collection of 15 interactive web tools for teaching and learning classical control engineering: PID control, system modelling, time response, frequency response and root locus. Change a parameter and see at once what happens.
 
 **Open the tools:** https://juangarridojurado.github.io/classical-control/
 
@@ -15,7 +15,7 @@ A collection of 15 interactive web tools for teaching and learning classical con
 |---|---|
 | PID controllers | [Real-time PID loop](pid-loop-simulator.html) · [PID loop response](pid-response-explorer.html) · [Windup and anti-windup](pid-antiwindup.html) · [Identification and tuning rules](pid-tuning-rules.html) |
 | System modelling | [3D surface of \|G(s)\|](laplace-3d-surface.html) · [Nonlinear versus linearized model](nonlinear-vs-linearized.html) |
-| Time response of linear systems | [s-plane and time response](s-plane-time-response.html) · [Routh stability](routh-stability.html) · [Steady-state error](steady-state-error.html) |
+| Time response of linear systems | [s-plane and time response](s-plane-time-response.html) · [Routh–Hurwitz stability](routh-stability.html) · [Steady-state error](steady-state-error.html) |
 | Frequency response | [Frequency response](frequency-response.html) · [Nyquist stability](nyquist-stability.html) · [Phase margin and time response](phase-margin-response.html) · [Controller design on the Bode plot](bode-controller-design.html) |
 | Root locus | [Magnitude and angle conditions](angle-magnitude-conditions.html) · [Root locus](root-locus.html) |
 

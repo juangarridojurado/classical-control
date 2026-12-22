@@ -3,7 +3,7 @@ POLY = open('polylib.js').read()
 
 # --- HTML
 rep('<option value="h" data-i18n="ph">Horno</option><option value="f" data-i18n="pf">Cámara frigorífica</option>',
-    '<option value="h" data-i18n="ph">Horno</option><option value="f" data-i18n="pf">Cámara frigorífica</option><option value="t" data-i18n="pt">Depósito (no lineal)</option><option value="c" data-i18n="pc">Personalizado</option>')
+    '<option value="h" data-i18n="ph">Horno</option><option value="f" data-i18n="pf">Cámara frigorífica</option><option value="t" data-i18n="pt">Depósito cónico (no lineal)</option><option value="c" data-i18n="pc">Personalizado</option>')
 rep('<small id="pdesc" style="display:block;margin-bottom:6px"></small>',
     '<small id="pdesc" style="display:block;margin-bottom:6px"></small>'
     '<div id="cust" class="cust" hidden>'
@@ -23,8 +23,9 @@ rep('</style>\n</head>', '.cust{display:grid;grid-template-columns:1fr 1fr;gap:6
 rep("const $=id=>document.getElementById(id);\nconst PROC=", "const $=id=>document.getElementById(id);\n" + POLY + "\nconst PROC=")
 rep("const Ts=0.02; // periodo de muestreo del controlador (min)",
     "let Ts=0.02,SC=1,UNIT='min'; // periodo de muestreo del controlador y escala de tiempo\n"
-    "// depósito: A·dh/dt = c·(OP+carga) − k·√h  (h = nivel en %); ganancia y constante de tiempo crecen con √h\n"
-    "const TK={A:0.70711,c:0.141421,k:1};const hSS=u=>Math.min(100,Math.pow(TK.c*Math.max(0,u)/TK.k,2));\n"
+    "// depósito cónico (vértice abajo, truncado): A(h)·dh/dt = c·(OP+carga) − k·√h  (h = nivel en %); A(h)=Am·(r0+(1−r0)·h/100)², r0=0,25\n"
+    "// a mitad de altura K=2 y τ=10 min; abajo K/τ es unas 4 veces mayor que arriba\n"
+    "const TK={Am:1.81019,r0:0.25,c:0.141421,k:1};const TKA=h=>{const r=TK.r0+(1-TK.r0)*h/100;return TK.Am*r*r};const hSS=u=>Math.min(100,Math.pow(TK.c*Math.max(0,u)/TK.k,2));\n"
     "PROC.t={K:1,L:1,pv0:0,sc:1,unit:'min'};PROC.c={K:1,L:18,pv0:50,sc:10,unit:'s'};PROC.h.sc=PROC.f.sc=1;PROC.h.unit=PROC.f.unit='min';\n"
     "const CP={pl:null,op0:50,pv0:50,minTau:1};\n"
     "function procInit(u){const P=PROC[S.proc];\n"
@@ -32,7 +33,7 @@ rep("const Ts=0.02; // periodo de muestreo del controlador (min)",
     "  if(S.proc==='c'){const pl=CP.pl,du=u-CP.op0;pl.x=new Array(pl.N).fill(0);if(pl.N&&Math.abs(pl.a[0])>1e-12)pl.x[0]=du/pl.a[0];return CP.pv0+pl.out(pl.x,du)}\n"
     "  S.x1=P.K*u;S.x2=P.K*u;return P.pv0+P.K*u}\n"
     "function procStep(v){const P=PROC[S.proc];\n"
-    "  if(S.proc==='t'){const q=TK.c*Math.max(0,v),n=4,h=Ts/n;for(let i=0;i<n;i++)S.h=Math.min(100,Math.max(0,S.h+h*(q-TK.k*Math.sqrt(Math.max(S.h,0)))/TK.A));return S.h}\n"
+    "  if(S.proc==='t'){const q=TK.c*Math.max(0,v),n=4,h=Ts/n;for(let i=0;i<n;i++)S.h=Math.min(100,Math.max(0,S.h+h*(q-TK.k*Math.sqrt(Math.max(S.h,0)))/TKA(S.h)));return S.h}\n"
     "  if(S.proc==='c'){const pl=CP.pl,du=v-CP.op0,n=Math.max(1,Math.ceil(5*Ts/CP.minTau)),h=Ts/n;for(let i=0;i<n;i++)pl.step(du,h);return CP.pv0+pl.out(pl.x,du)}\n"
     "  S.x1+=Ts*(P.K*v-S.x1)/P.T1;S.x2+=Ts*(S.x1-S.x2)/P.T2;return P.pv0+S.x2}\n"
     "function setScale(){const P=PROC[S.proc];SC=P.sc||1;UNIT=P.unit||'min';Ts=0.02*SC;\n"
@@ -49,7 +50,7 @@ rep("const Ts=0.02; // periodo de muestreo del controlador (min)",
     "  catch(e){$('cErr').textContent=e.message;return false}}\n"
     "function startProc(){const P=PROC[S.proc];setScale();S.act=P.K>0?'inv':'dir';\n"
     "  if(S.proc==='c'){S.SP=CP.pv0;S.OP=Math.min(100,Math.max(0,CP.op0));S.K=Math.min(10,0.5/Math.max(Math.abs(P.K),1e-3));setI(Math.max(0.1*SC,Math.min(100*SC,timeInfo(PARSED_D()).sumTau||SC)));setD(0)}\n"
-    "  else if(S.proc==='t'){S.SP=50;S.OP=50;S.K=1;setI(10);setD(0)}\n"
+    "  else if(S.proc==='t'){S.SP=50;S.OP=50;S.K=2.5;setI(8);setD(0)}\n"
     "  else{S.SP=50;S.OP=Math.min(100,Math.max(0,(S.SP-P.pv0)/P.K))}\n"
     "  showK();setOP(S.OP);setSP(S.SP);reset();sync();draw()}\n"
     "function PARSED_D(){try{return parse($('cg').value).d}catch(e){return [1,1]}}")
@@ -67,14 +68,14 @@ rep("$('win').addEventListener('change',e=>{S.win=+e.target.value;draw()});", "$
 
 # --- textos
 D += r"""
-Object.assign(I18N.es,{pt:'Depósito (no lineal)',pc:'Personalizado',cL:'Retardo L',cU:'Tiempo en',us:'segundos',umin:'minutos',umin1:'minuto',cAp:'Aplicar',
- dt:'Nivel de un depósito (PV, %) frente a apertura de la válvula de entrada (OP, %). Desagüe por gravedad: el caudal de salida crece con √h, así que la ganancia y la constante de tiempo aumentan con el nivel. Modelo no lineal: A·dh/dt = c·(OP + carga) − k·√h, con 1 min de retardo. Prueba el mismo PID con la consigna en el 20 % y en el 80 %.',
+Object.assign(I18N.es,{pt:'Depósito cónico (no lineal)',pc:'Personalizado',cL:'Retardo L',cU:'Tiempo en',us:'segundos',umin:'minutos',umin1:'minuto',cAp:'Aplicar',
+ dt:'Nivel de un depósito cónico, más estrecho abajo (PV, %), frente a apertura de la válvula de entrada (OP, %). Desagüe por gravedad: el caudal de salida crece con √h. Como la sección también crece con el nivel, abajo el proceso es rápido y nervioso y arriba es lento. Modelo no lineal: A(h)·dh/dt = c·(OP + carga) − k·√h, con 1 min de retardo. El PID inicial está sintonizado para el 50 %: pruébalo con la consigna en el 20 % y en el 80 %.',
  dc:'Escribe tu G(s), su retardo, las unidades de tiempo y el punto de operación: PV = PV₀ + G(s)·(OP − OP₀). La carga se suma a la entrada del proceso.',
  spdT:'×1: {x} de proceso por segundo',eNum:'Revisa L, OP₀ y PV₀',eUns:'G(s) es inestable en lazo abierto',
  eInv:'Expresión no válida',eExp:'Exponente no válido',eInc:'Expresión incompleta',ePar:'Falta un paréntesis',eSym:'Símbolo inesperado: ',eEnd:'Sobra algo al final',eDen:'Denominador nulo',
  eProp:'G(s) debe ser propia (grado del numerador ≤ grado del denominador)',eOrd:'Como mucho, orden 8',ePole:'G(s) necesita al menos un polo'});
-Object.assign(I18N.en,{pt:'Tank (nonlinear)',pc:'Custom',cL:'Delay L',cU:'Time in',us:'seconds',umin:'minutes',umin1:'minute',cAp:'Apply',
- dt:'Level of a tank (PV, %) vs. inlet valve opening (OP, %). Gravity drain: the outflow grows with √h, so the gain and the time constant increase with the level. Nonlinear model: A·dh/dt = c·(OP + load) − k·√h, with a 1 min delay. Try the same PID with the set point at 20 % and at 80 %.',
+Object.assign(I18N.en,{pt:'Conical tank (nonlinear)',pc:'Custom',cL:'Delay L',cU:'Time in',us:'seconds',umin:'minutes',umin1:'minute',cAp:'Apply',
+ dt:'Level of a conical tank, narrower at the bottom (PV, %), vs. inlet valve opening (OP, %). Gravity drain: the outflow grows with √h. Since the cross-section also grows with the level, the process is fast and lively at the bottom and slow at the top. Nonlinear model: A(h)·dh/dt = c·(OP + load) − k·√h, with a 1 min delay. The initial PID is tuned for 50 %: try it with the set point at 20 % and at 80 %.',
  dc:'Type your G(s), its delay, the time units and the operating point: PV = PV₀ + G(s)·(OP − OP₀). The load is added to the process input.',
  spdT:'×1: {x} of process time per second',eNum:'Check L, OP₀ and PV₀',eUns:'G(s) is open-loop unstable',
  eInv:'Invalid expression',eExp:'Invalid exponent',eInc:'Incomplete expression',ePar:'Missing parenthesis',eSym:'Unexpected symbol: ',eEnd:'Unexpected text at the end',eDen:'Zero denominator',

@@ -2,8 +2,8 @@ import sys;sys.path.insert(0,__import__('os').path.join(__import__('os').path.di
 from common import colors, chrome
 s=open('src.html').read()
 s=colors(s)
-D=r"""I18N.es.title='Estabilidad de Routh';I18N.en.title='Routh stability';
-Object.assign(I18N.es,{h1:'Estabilidad de Routh',
+D=r"""I18N.es.title='Estabilidad de Routh-Hurwitz';I18N.en.title='Routh–Hurwitz stability';
+Object.assign(I18N.es,{h1:'Estabilidad de Routh-Hurwitz',
  help:'<div><h3>Objetivo</h3><p>Ver cómo el criterio de Routh decide la estabilidad del lazo cerrado en función de la ganancia K y relacionarlo con dónde están los polos y con la respuesta al escalón.</p></div>'+
  '<div><h3>Cómo se usa</h3><ol><li>Elige un ejemplo o escribe G(s). Debajo aparece la ecuación característica 1 + K·G(s) = 0.</li><li>Mueve K: la tabla numérica se recalcula, con la primera columna resaltada y los cambios de signo marcados.</li><li>La tabla en función de K da la condición de cada elemento de la primera columna; a la derecha, el rango de K estable.</li><li>Pulsa un K crítico para ir exactamente a él.</li><li>Compara con los polos del plano s y con la respuesta al escalón.</li></ol></div>'+
  '<div><h3>Prueba esto</h3><ul><li>En «Tres polos, uno en el origen», sube K de 2 a 8: ¿en qué K cambia de signo la primera columna? ¿Cuántos polos pasan al semiplano derecho?</li><li>Pulsa K = 6: aparece una fila de ceros. Comprueba que las raíces del polinomio auxiliar son los polos sobre el eje imaginario y que la respuesta oscila sin crecer ni decrecer.</li><li>En «Inestable en lazo abierto», ¿qué K mínimo hace falta para que el lazo cerrado sea estable?</li><li>En «Cero en la primera columna», sigue cómo se resuelve con ε.</li></ul></div>',
@@ -24,7 +24,7 @@ Object.assign(I18N.es,{h1:'Estabilidad de Routh',
  pole0:'polo en s = 0',noCrit:'No hay valores críticos.',
  eInv:'Expresión no válida',eExp:'Exponente no válido',eInc:'Expresión incompleta',ePar:'Falta un paréntesis',eSym:'Símbolo inesperado: ',eEnd:'Sobra algo al final',eDen:'Denominador nulo',eNum:'Numerador nulo',
  eProp:'G(s) debe ser propia (grado del numerador ≤ grado del denominador)',eOrd:'Como mucho, orden 8',ePole:'G(s) necesita al menos un polo'});
-Object.assign(I18N.en,{h1:'Routh stability',
+Object.assign(I18N.en,{h1:'Routh–Hurwitz stability',
  help:'<div><h3>Purpose</h3><p>See how the Routh criterion decides closed-loop stability as a function of the gain K, and relate it to where the poles are and to the step response.</p></div>'+
  '<div><h3>How to use it</h3><ol><li>Choose an example or type G(s). The characteristic equation 1 + K·G(s) = 0 appears below.</li><li>Move K: the numerical array is recomputed, with the first column highlighted and the sign changes marked.</li><li>The array as a function of K gives the condition for each first-column element; on the right, the stable range of K.</li><li>Click a critical K to go exactly to it.</li><li>Compare with the poles on the s-plane and with the step response.</li></ol></div>'+
  '<div><h3>Try this</h3><ul><li>In «Three poles, one at the origin», raise K from 2 to 8: at which K does the first column change sign? How many poles move to the right half-plane?</li><li>Click K = 6: a row of zeros appears. Check that the roots of the auxiliary polynomial are the poles on the imaginary axis and that the response oscillates without growing or decaying.</li><li>In «Open-loop unstable», what minimum K makes the closed loop stable?</li><li>In «Zero in the first column», follow how it is solved with ε.</li></ul></div>',

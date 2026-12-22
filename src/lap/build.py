@@ -15,7 +15,7 @@ Object.assign(I18N.es,{h1:'Superficie |G(s)| sobre el plano s',
  e1:'Primer orden',e2:'Dos polos reales',e3:'Polos complejos',e4:'Con un cero',e5:'Con integrador',e6:'Cero en s = +1',e7:'Cero en s = −1',
  eInv:'Expresión no válida',eExp:'Exponente no válido',eInc:'Expresión incompleta',ePar:'Falta un paréntesis',eSym:'Símbolo inesperado: ',eEnd:'Sobra algo al final',eDen:'Denominador nulo',
  eProp:'G(s) debe ser propia (grado del numerador ≤ grado del denominador)',eOrd:'Como mucho, orden 6',ePole:'G(s) necesita al menos un polo',
- phaseL:'fase',heightL:'altura'});
+ phaseL:'fase',heightL:'altura',logw:'Eje jω en escala logarítmica',lognote:'Solo ω > 0. Los polos y ceros reales están en ω = 0, fuera de la gráfica; se ven por su efecto en el Bode.'});
 Object.assign(I18N.en,{h1:'|G(s)| surface over the s-plane',
  sub:'Poles are peaks and zeros are pits. The cut of the surface along the imaginary axis, s = jω, is the Bode magnitude plot.',
  v3d:'3D view',vtop:'Top view',vfront:'Facing the jω axis',half:'Cut along the jω axis (σ ≤ 0 only)',phase:'Colour by phase',
@@ -25,7 +25,7 @@ Object.assign(I18N.en,{h1:'|G(s)| surface over the s-plane',
  e1:'First order',e2:'Two real poles',e3:'Complex poles',e4:'With a zero',e5:'With an integrator',e6:'Zero at s = +1',e7:'Zero at s = −1',
  eInv:'Invalid expression',eExp:'Invalid exponent',eInc:'Incomplete expression',ePar:'Missing parenthesis',eSym:'Unexpected symbol: ',eEnd:'Unexpected text at the end',eDen:'Zero denominator',
  eProp:'G(s) must be proper (numerator degree ≤ denominator degree)',eOrd:'Order 6 at most',ePole:'G(s) needs at least one pole',
- phaseL:'phase',heightL:'height'});"""
+ phaseL:'phase',heightL:'height',logw:'Logarithmic jω axis',lognote:'Only ω > 0. Real poles and zeros lie at ω = 0, outside the plot; you see them through their effect on the Bode plot.'});"""
 rep('<h1>Superficie |G(s)| sobre el plano s</h1>','<h1 data-i18n="h1">Superficie |G(s)| sobre el plano s</h1>')
 rep('<p>Los polos son picos','<p data-i18n="sub">Los polos son picos')
 rep('aria-pressed="true">Vista 3D</button>','aria-pressed="true" data-i18n="v3d">Vista 3D</button>')
@@ -47,7 +47,9 @@ rep("""const EJ=[['1/(s+1)','Primer orden'],['10/((s+1)(s+10))','Dos polos reale
     """const EJ=[['1/(s+1)','e1'],['10/((s+1)(s+10))','e2'],['1/(s^2+0.4s+1)','e3'],['(s+2)/((s+1)(s^2+2s+5))','e4'],""")
 rep("  ['1/(s(s+2))','Con integrador'],['(s-1)/((s+2)(s+3))','Cero en s = +1'],['(s+1)/((s+2)(s+3))','Cero en s = −1']];","  ['1/(s(s+2))','e5'],['(s-1)/((s+2)(s+3))','e6'],['(s+1)/((s+2)(s+3))','e7']];")
 rep("data-i=\"${i}\" title=\"${g}\">${t}</button>","data-i=\"${i}\" title=\"${g}\" data-i18n=\"${t}\"></button>")
-rep("x.fillText(S.phase?'fase':'altura',lx-2,ly-6);","x.fillText(S.phase?tr('phaseL'):tr('heightL'),lx-2,ly-6);")
+rep("x.fillText(S.phase?'fase':'altura',lx-2,ly-6)}","x.fillText(S.phase?tr('phaseL'):tr('heightL'),lx-2,ly-6)}")
+rep('<input type="checkbox" id="logw">Eje jω en escala logarítmica','<input type="checkbox" id="logw"><span data-i18n="logw">Eje jω en escala logarítmica</span>')
+rep('<small id="lognote">Solo ω','<small id="lognote" data-i18n="lognote">Solo ω')
 s=s.replace("$('gin').value=EJ[2][0];setFromText();","applyI18n();window.onLang=()=>{setFromText()};\n$('gin').value=EJ[2][0];setFromText();")
 assert "window.onLang" in s
 s=chrome(s,D+__import__('helps').js('lap'),help=True,mob='lap')

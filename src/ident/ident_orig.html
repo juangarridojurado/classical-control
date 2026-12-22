@@ -29,6 +29,8 @@ main{max-width:1300px;margin:auto;padding:6px 16px 20px;display:grid;grid-templa
 .plots{display:grid;gap:2px}
 canvas{width:100%;display:block}
 #c1{height:clamp(220px,calc((100vh - 200px)*0.36),420px);touch-action:none}
+.leg label{display:flex;gap:5px;align-items:center;cursor:pointer}.leg label.off{opacity:.45}.leg input{width:15px;height:15px;margin:0}
+td input.myv{width:100%;max-width:64px;padding:1px 4px;font-size:13px;height:auto;text-align:right}td input.myv:disabled{opacity:.45}
 #c1b{height:64px}
 #c2{height:clamp(170px,calc((100vh - 200px)*0.30),360px)}
 #c2b{height:clamp(150px,calc((100vh - 200px)*0.26),260px)}
@@ -76,14 +78,14 @@ details p{margin:4px 0}
 <div class="left">
 <section class="panel plots">
   <h2>1. Ensayo escalón en lazo abierto <span class="hov" id="hov"></span></h2>
-  <p class="hint">Arrastra las rectas negras a los valores inicial y final, y los círculos para trazar la tangente de máxima pendiente.</p>
+  <p class="hint">Arrastra las rectas negras a los valores inicial y final, y los círculos para trazar la tangente de máxima pendiente; arrastra la propia tangente para desplazarla sin cambiar su pendiente.</p>
   <canvas id="c1" aria-label="Ensayo escalón: variable de proceso y construcción gráfica"></canvas>
   <canvas id="c1b" aria-label="Ensayo escalón: salida del controlador"></canvas>
 </section>
 <section class="panel plots">
   <h2>2. Comparación en lazo cerrado (sobre el proceso real)
     <span class="ctl"><label>Escalón SP (%) <input type="number" id="dsp" step="1"></label><label>Carga (%) <input type="number" id="ld" step="1"></label></span></h2>
-  <p class="hint">Consigna en t = 1 min; carga (a la entrada del proceso) a mitad del ensayo. PID estándar con filtro en la derivada, N = 10.</p>
+  <p class="hint">Consigna en t = 1 min; carga (a la entrada del proceso) en la línea discontinua. Arrastra el punto del escalón (ΔSP), la línea (instante de la carga) o su etiqueta (valor de la carga). PID estándar con filtro en la derivada, N = 10.</p>
   <div class="leg" id="leg2"></div>
   <canvas id="c2" aria-label="Lazo cerrado: variable de proceso"></canvas>
   <canvas id="c2b" aria-label="Lazo cerrado: salida del controlador"></canvas>
@@ -120,12 +122,12 @@ details p{margin:4px 0}
       <thead><tr><th>Regla</th><th>K<sub>P</sub></th><th>T<sub>I</sub></th><th>T<sub>D</sub></th></tr></thead>
       <tbody id="tb"></tbody>
     </table>
-    <small>Parámetros del PID estándar. Marca los que quieres comparar: PI en trazo continuo, PID discontinuo.<br>SIMC PID (variante): Grimholt y Skogestad añaden al SIMC PI una derivada τ<sub>D</sub> = L/3 (PID serie) usando el mismo modelo de primer orden con retardo. El SIMC PID original parte de un modelo de segundo orden.</small>
+    <small>Parámetros del PID estándar. Marca los que quieres comparar: PI en trazo continuo, PID discontinuo.<br>SIMC PID («mejorada»): Grimholt y Skogestad añaden al SIMC PI una derivada τ<sub>D</sub> = L/3 (PID serie) usando el mismo modelo de primer orden con retardo. El SIMC PID original parte de un modelo de segundo orden.</small>
     <details><summary>Fórmulas</summary>
       <p><b>Ziegler-Nichols.</b> PI: K<sub>P</sub> = 0.9τ/(KL), T<sub>I</sub> = 3.3L. PID: K<sub>P</sub> = 1.2τ/(KL), T<sub>I</sub> = 2L, T<sub>D</sub> = 0.5L.</p>
       <p><b>AMIGO.</b> PI: K<sub>P</sub> = 0.15/K + (0.35 − Lτ/(L + τ)²)·τ/(KL), T<sub>I</sub> = 0.35L + 13Lτ²/(τ² + 12Lτ + 7L²). PID: K<sub>P</sub> = (0.2 + 0.45τ/L)/K, T<sub>I</sub> = L(0.4L + 0.8τ)/(L + 0.1τ), T<sub>D</sub> = 0.5Lτ/(0.3L + τ).</p>
       <p><b>Lambda (IMC)</b>, con λ = τ. PI: K<sub>P</sub> = τ/(K(L + λ)), T<sub>I</sub> = τ. PID: K<sub>P</sub> = (L/2 + τ)/(K(L/2 + λ)), T<sub>I</sub> = τ + L/2, T<sub>D</sub> = Lτ/(L + 2τ).</p>
-      <p><b>SIMC (Skogestad)</b>, con τ<sub>c</sub> = L. PI: K<sub>P</sub> = τ/(K(τ<sub>c</sub> + L)), T<sub>I</sub> = min(τ, 4(τ<sub>c</sub> + L)). PID (variante de Grimholt y Skogestad), en serie: los mismos K<sub>c</sub> y τ<sub>I</sub> y τ<sub>D</sub> = L/3; en la tabla, pasado a estándar: K<sub>P</sub> = K<sub>c</sub>(1 + τ<sub>D</sub>/τ<sub>I</sub>), T<sub>I</sub> = τ<sub>I</sub> + τ<sub>D</sub>, T<sub>D</sub> = τ<sub>I</sub>τ<sub>D</sub>/(τ<sub>I</sub> + τ<sub>D</sub>).</p>
+      <p><b>SIMC (Skogestad)</b>, con τ<sub>c</sub> = L. PI: K<sub>P</sub> = τ/(K(τ<sub>c</sub> + L)), T<sub>I</sub> = min(τ, 4(τ<sub>c</sub> + L)). PID («mejorado» por Grimholt y Skogestad), en serie: los mismos K<sub>c</sub> y τ<sub>I</sub> y τ<sub>D</sub> = L/3; en la tabla, pasado a estándar: K<sub>P</sub> = K<sub>c</sub>(1 + τ<sub>D</sub>/τ<sub>I</sub>), T<sub>I</sub> = τ<sub>I</sub> + τ<sub>D</sub>, T<sub>D</sub> = τ<sub>I</sub>τ<sub>D</sub>/(τ<sub>I</sub> + τ<sub>D</sub>).</p>
     </details>
   </div>
 </aside>
@@ -140,7 +142,7 @@ const PROC={
   f:{K:-0.75,T:[3,2],L:6,pv0:92.5,u0:30,u1:45,dur:50,cl:120,dsp:-5,ld:10,desc:'Temperatura (PV, %) frente a apertura de la válvula de refrigerante (OP, %). Al abrir la válvula baja la temperatura.'}};
 const TS=5; // instante del escalón en el ensayo (min)
 const S={proc:'h',u0:30,u1:45,nz:0,seed:1,data:[],G:null,yr:[0,100],M:{K:NaN,L:NaN,T:NaN},showM:true,showS:false,sol:null,dsp:10,ld:-10,str:'std',
-  sel:new Set(['zn_pi','am_pi','la_pi'])};
+  sel:new Set(['zn_pi','am_pi','la_pi']),tl:0.5,ghost:new Set(),my:{on:false,K:NaN,Ti:NaN,Td:NaN}};
 function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 // ---------- simulación del proceso
 function procSim(P,uOf,dt,n,ctl){
@@ -185,7 +187,7 @@ function modelOK(){const {K,L,T}=S.M;return Number.isFinite(K)&&K!==0&&L>0&&T>0}
 function params(){return modelOK()?Object.fromEntries(RULES.map(r=>[r[0],r[4](S.M.K,S.M.L,S.M.T)])):null}
 // ---------- lazo cerrado
 function closedLoop(p){
-  const P=PROC[S.proc],dt=0.01,n=Math.round(P.cl/dt),[Kp,Ti,Td]=p,N=10,u0=S.u0,yop=P.pv0+P.K*u0,tl=P.cl/2;
+  const P=PROC[S.proc],dt=0.01,n=Math.round(P.cl/dt),[Kp,Ti,Td]=p,N=10,u0=S.u0,yop=P.pv0+P.K*u0,tl=S.tl*P.cl;
   let I=0,Df=0,xp=null;const sp=t=>t<1?yop:yop+S.dsp;
   const ctl=(t,y)=>{const e=sp(t)-y,x=e;if(xp===null)xp=x;
     if(Td){const a=Td/(Td+N*dt);Df=a*Df+Kp*Td*N/(Td+N*dt)*(x-xp)}xp=x;
@@ -257,52 +259,96 @@ function drawTest(){
 function drawCL(){
   const P=PROC[S.proc],p=params();let runs=[];
   if(p)for(const r of RULES)if(S.sel.has(r[0])){const q=p[r[0]];if(q.every(Number.isFinite)&&!(q[1]<=0)&&!(q[2]<0))runs.push([r,closedLoop(q)])}
+  {const q=myQ();if(S.my.on&&q)runs.push([myRule(),closedLoop(q)])}
   const yop=P.pv0+P.K*S.u0;let lo=Math.min(yop,yop+S.dsp),hi=Math.max(yop,yop+S.dsp);
   for(const [,d] of runs)for(const q of d){if(q[1]<lo)lo=q[1];if(q[1]>hi)hi=q[1]}
   lo=Math.max(-20,lo);hi=Math.min(120,hi);const span=hi-lo,ys=span>40?10:5;
-  const f=frame($('c2'),0,P.cl,Math.floor((lo-1)/ys)*ys,Math.ceil((hi+1)/ys)*ys,'PV (%)',{yst:ys});
+  const f=F2=frame($('c2'),0,P.cl,Math.floor((lo-1)/ys)*ys,Math.ceil((hi+1)/ys)*ys,'PV (%)',{yst:ys});
   const spts=[];for(let t=0;t<=P.cl;t+=0.05)spts.push([t,t<1?yop:yop+S.dsp]);path(f,spts,1,col('--cS'),1.4,[6,4]);
   let olo=S.u0,ohi=S.u0;for(const [,d] of runs)for(const q of d){if(q[2]<olo)olo=q[2];if(q[2]>ohi)ohi=q[2]}
   const osp=Math.max(ohi-olo,4),ost=osp>60?20:osp>30?10:osp>12?5:2;
   const o0=Math.max(0,Math.floor((olo-0.1*osp)/ost)*ost),o1=Math.min(100,Math.ceil((ohi+0.1*osp)/ost)*ost);
-  const fb=frame($('c2b'),0,P.cl,o0,o1,'OP (%)',{xlab:true,yst:ost});
+  const fb=F2b=frame($('c2b'),0,P.cl,o0,o1,'OP (%)',{xlab:true,yst:ost});
   for(const [r,d] of runs){path(f,d,1,col(r[3]),1.8,DASH[r[2]]);path(fb,d,2,col(r[3]),1.6,DASH[r[2]])}
-  const msg=!p?'Escribe K, L y τ del modelo para calcular los controladores.':!runs.length?'Marca algún controlador en la tabla de sintonía.':'';
+  drawLoad(f,true);drawLoad(fb,false);
+  {const x=f.x,hx=f.X(1),hy=f.Y(yop+S.dsp);x.fillStyle=col('--ink');x.strokeStyle=col('--card');x.lineWidth=2;x.beginPath();x.arc(hx,hy,DRAG.k==='sp'?8:6.5,0,7);x.fill();x.stroke();HND.sp=[hx,hy]}
+  const msg=runs.length?'':!p?'Escribe K, L y τ del modelo para calcular los controladores.':'Marca algún controlador en la tabla de sintonía.';
   if(msg){const x=f.x;x.font='13px Geist,system-ui,sans-serif';x.textAlign='center';const w=x.measureText(msg).width+20,cx=(f.L+f.W-f.R)/2,cy=(f.T+f.H-f.B)/2;
     x.fillStyle=col('--card');x.fillRect(cx-w/2,cy-14,w,26);x.fillStyle=col('--mute');x.fillText(msg,cx,cy+4)}
   // índices de desempeño: IAE y TV ante consigna y ante carga
-  {const tl=P.cl/2;const rows=runs.map(([r,d])=>{let ia=0,ib=0,va=0,vb=0;for(let k=1;k<d.length;k++){const [t,y,u]=d[k],h=t-d[k-1][0],e=Math.abs(d.sp(t)-y)*h,dv=Math.abs(u-d[k-1][2]);if(t<tl){ia+=e;va+=dv}else{ib+=e;vb+=dv}}return [r,ia,ib,va,vb,msens(r[4](S.M.K,S.M.L,S.M.T))]});
+  {const tl=S.tl*P.cl;const rows=runs.map(([r,d])=>{let ia=0,ib=0,va=0,vb=0;for(let k=1;k<d.length;k++){const [t,y,u]=d[k],h=t-d[k-1][0],e=Math.abs(d.sp(t)-y)*h,dv=Math.abs(u-d[k-1][2]);if(t<tl){ia+=e;va+=dv}else{ib+=e;vb+=dv}}return [r,ia,ib,va,vb,msens(r[0]==='my'?myQ():r[4](S.M.K,S.M.L,S.M.T))]});
    const td='style="padding:3px 6px;text-align:right;border-top:1px solid var(--line2)"',th='style="padding:3px 6px;text-align:right;color:var(--mute);font-weight:600;font-size:12px"';
-   $('idx').innerHTML=rows.length?`<tr><th style="text-align:left;padding:3px 6px;color:var(--mute);font-size:12px">${t('ixT')}</th><th ${th}>IAE ${t('ixSp')}</th><th ${th}>IAE ${t('ixLd')}</th><th ${th}>TV ${t('ixSp')}</th><th ${th}>TV ${t('ixLd')}</th><th ${th}>M<sub>s</sub></th></tr>`+rows.map(([r,a,b,c,d,ms])=>`<tr><td style="padding:3px 6px;border-top:1px solid var(--line2)"><span class="sw" style="border-color:var(${r[3]});border-top-style:${r[2]==='PID'?'dashed':'solid'}"></span>${r[1]==='Ziegler-Nichols'?'Z-N':r[1]} ${r[2]}</td><td ${td}>${fmt(a)}</td><td ${td}>${fmt(b)}</td><td ${td}>${fmt(c)}</td><td ${td}>${fmt(d)}</td><td ${td}>${ms<50?fmt(ms):'∞'}</td></tr>`).join(''):'';
+   $('idx').innerHTML=rows.length?`<tr><th style="text-align:left;padding:3px 6px;color:var(--mute);font-size:12px">${t('ixT')}</th><th ${th}>IAE ${t('ixSp')}</th><th ${th}>IAE ${t('ixLd')}</th><th ${th}>TV ${t('ixSp')}</th><th ${th}>TV ${t('ixLd')}</th><th ${th}>M<sub>s</sub></th></tr>`+rows.map(([r,a,b,c,d,ms])=>`<tr><td style="padding:3px 6px;border-top:1px solid var(--line2)"><span class="sw" style="border-color:var(${r[3]});border-top-style:${r[2]==='PID'?'dashed':'solid'}"></span>${rn(r)}</td><td ${td}>${fmt(a)}</td><td ${td}>${fmt(b)}</td><td ${td}>${fmt(c)}</td><td ${td}>${fmt(d)}</td><td ${td}>${ms<50?fmt(ms):'∞'}</td></tr>`).join(''):'';
    $('idxN').innerHTML=rows.length?t('ixN'):''}
-  $('leg2').innerHTML=`<span><span class="sw" style="border-color:var(--cS);border-top-style:dashed"></span>Consigna</span>`+runs.map(([r])=>`<span><span class="sw" style="border-color:var(${r[3]});border-top-style:${r[2]==='PID'?'dashed':'solid'}"></span>${r[1]} ${r[2]}</span>`).join('');
+  // leyenda con casillas: las reglas visibles y las desmarcadas desde la propia leyenda (en gris, para poder volver a marcarlas)
+  {const items=runs.map(([r])=>[r,true]);for(const k of S.ghost){const r=k==='my'?myRule():RULES.find(q=>q[0]===k);if(r&&!runs.some(([q])=>q[0]===k))items.push([r,false])}
+   const ord=[...RULES.map(r=>r[0]),'my'];items.sort((a,b)=>ord.indexOf(a[0][0])-ord.indexOf(b[0][0]));
+   $('leg2').innerHTML=`<span><span class="sw" style="border-color:var(--cS);border-top-style:dashed"></span>Consigna</span>`+items.map(([r,on])=>`<label class="${on?'':'off'}"><input type="checkbox" data-lr="${r[0]}" ${on?'checked':''}><span class="sw" style="border-color:var(${r[3]});border-top-style:${r[2]==='PID'?'dashed':'solid'}"></span>${rn(r)}</label>`).join('')}
 }
 const fmt=v=>{if(!Number.isFinite(v))return'—';const a=Math.abs(v),s=a>=100?a.toFixed(0):a>=10?a.toFixed(1):a.toFixed(2);return(v<0?'−':'')+s};
+// ---------- «Mi PID»: parámetros escritos por el usuario (forma estándar; T_I vacío = sin integral, T_D vacío = PI)
+function myQ(){const {K,Ti,Td}=S.my;if(!Number.isFinite(K)||K===0)return null;const ti=Number.isFinite(Ti)&&Ti>0?Ti:0,td=Number.isFinite(Td)&&Td>0?Td:0;return [K,ti,td]}
+function myRule(){const q=myQ();return ['my',t('my'),q&&q[2]>0?'PID':'PI','--ink',()=>myQ()]}
+function rn(r){return r[0]==='my'?t('my'):`${r[1]==='Ziegler-Nichols'?'Z-N':r[1]} ${r[2]}`}
+const myIn=(k,v)=>`<input type="number" class="myv" data-my="${k}" step="any" ${S.my.on?'':'disabled'} value="${Number.isFinite(v)?v:''}">`;
 function table(){const p=params();
-  $('tb').innerHTML=RULES.map(r=>{const q=p?p[r[0]]:[];return`<tr><td><label><input type="checkbox" data-r="${r[0]}" ${S.sel.has(r[0])?'checked':''}><span class="sw" style="border-color:var(${r[3]});border-top-style:${r[2]==='PID'?'dashed':'solid'}"></span>${r[1]==='Ziegler-Nichols'?'Z-N':r[1]} ${r[2]}${r[0]==='sk_pid'?' (variante)':''}</label></td><td>${p?fmt(q[0]):'—'}</td><td>${p&&q[1]!==undefined?fmt(q[1]):'—'}</td><td>${p&&q[2]!==undefined?fmt(q[2]):'—'}</td></tr>`}).join('')}
+  $('tb').innerHTML=RULES.map(r=>{const q=p?p[r[0]]:[];return`<tr><td><label><input type="checkbox" data-r="${r[0]}" ${S.sel.has(r[0])?'checked':''}><span class="sw" style="border-color:var(${r[3]});border-top-style:${r[2]==='PID'?'dashed':'solid'}"></span>${r[1]==='Ziegler-Nichols'?'Z-N':r[1]} ${r[2]}${r[0]==='sk_pid'?' («mejorada»)':''}</label></td><td>${p?fmt(q[0]):'—'}</td><td>${p&&q[1]!==undefined?fmt(q[1]):'—'}</td><td>${p&&q[2]!==undefined?fmt(q[2]):'—'}</td></tr>`}).join('')
+   +`<tr><td><label><input type="checkbox" data-r="my" ${S.my.on?'checked':''}><span class="sw" style="border-color:var(--ink)"></span>${t('my')}</label></td><td>${myIn('K',S.my.K)}</td><td>${myIn('Ti',S.my.Ti)}</td><td>${myIn('Td',S.my.Td)}</td></tr>`}
 function solText(){const s=S.sol;$('sol').innerHTML=`K = <b>${fmt(s.K)}</b> · L = <b>${fmt(s.L)}</b> min · τ = <b>${fmt(s.T)}</b> min (tangente) · τ = <b>${fmt(s.T63)}</b> min (63 %)<br><small>En verde, la construcción correcta.</small> <button type="button" class="btn" id="useS" style="margin-top:4px;min-height:26px">Usar K, L y τ (tangente)</button>`}
 function all(){drawTest();drawCL()}
+// ---------- arrastre en el lazo cerrado (escalón de consigna, instante y valor de la carga)
+let F2=null,F2b=null;const HND={sp:null,lab:null};const DRAG={k:null};
+function drawLoad(f,lab){const P=PROC[S.proc],x=f.x,lx=f.X(S.tl*P.cl),c=col('--ink');x.save();x.strokeStyle=c;x.globalAlpha=DRAG.k==='tl'?0.9:0.55;x.lineWidth=DRAG.k==='tl'?2:1.2;x.setLineDash([5,4]);x.beginPath();x.moveTo(lx,f.T);x.lineTo(lx,f.H-f.B);x.stroke();x.restore();
+  if(!lab)return;const v=+S.ld.toFixed(1),txt=`${t('ld').replace(/\s*\(%\)/,'')} ${v>0?'+':''}${v} % ↕`;x.font='600 12px Geist,system-ui,sans-serif';const w=x.measureText(txt).width+12,h=20;
+  let bx=lx+6;if(bx+w>f.W-f.R)bx=lx-6-w;const by=f.T+6;x.fillStyle=col('--card');x.globalAlpha=0.92;x.fillRect(bx,by,w,h);x.globalAlpha=1;x.strokeStyle=DRAG.k==='ld'?col('--acc'):c;x.lineWidth=1;x.strokeRect(bx+0.5,by+0.5,w-1,h-1);
+  x.fillStyle=c;x.textAlign='left';x.fillText(txt,bx+6,by+14.5);HND.lab=[bx,by,w,h]}
+function cpos(cv,cx,cy){const r=cv.getBoundingClientRect();return [cx-r.left,cy-r.top]}
+function hit2(cv,px,py){const f=cv.id==='c2'?F2:F2b;if(!f)return null;const P=PROC[S.proc];
+  if(cv.id==='c2'){const h=HND.sp;if(h&&Math.hypot(px-h[0],py-h[1])<14)return 'sp';const b=HND.lab;if(b&&px>=b[0]-4&&px<=b[0]+b[2]+4&&py>=b[1]-4&&py<=b[1]+b[3]+4)return 'ld'}
+  if(Math.abs(px-f.X(S.tl*P.cl))<9&&py>f.T&&py<f.H-f.B)return 'tl';return null}
+for(const cv of [$('c2'),$('c2b')]){
+  // la página solo deja de desplazarse si el dedo empieza sobre algo arrastrable
+  cv.addEventListener('touchstart',e=>{const q=e.touches[0];if(q&&hit2(cv,...cpos(cv,q.clientX,q.clientY)))e.preventDefault()},{passive:false});
+  cv.addEventListener('pointerdown',e=>{const [px,py]=cpos(cv,e.clientX,e.clientY),k=hit2(cv,px,py);if(!k)return;e.preventDefault();cv.setPointerCapture(e.pointerId);
+    const f=cv.id==='c2'?F2:F2b;DRAG.k=k;DRAG.cv=cv;DRAG.py=py;DRAG.v0=k==='sp'?S.dsp:S.ld;DRAG.ppu=(f.H-f.T-f.B)/(f.yhi-f.ylo);drawCL()});
+  cv.addEventListener('pointermove',e=>{const [px,py]=cpos(cv,e.clientX,e.clientY);
+    if(DRAG.k&&DRAG.cv===cv){const f=cv.id==='c2'?F2:F2b;
+      if(DRAG.k==='sp'){let v=DRAG.v0+(DRAG.py-py)/DRAG.ppu;v=Math.round(Math.min(50,Math.max(-50,v))*2)/2;if(v!==S.dsp){S.dsp=v;$('dsp').value=v;drawCL()}}
+      else if(DRAG.k==='ld'){let v=DRAG.v0+(DRAG.py-py)/4*0.5;v=Math.round(Math.min(50,Math.max(-50,v))*2)/2;if(v!==S.ld){S.ld=v;$('ld').value=v;drawCL()}}
+      else{const P=PROC[S.proc],tl=Math.min(0.85,Math.max(0.3,f.iX(px)/P.cl));if(tl!==S.tl){S.tl=tl;drawCL()}}
+      return}
+    const k=hit2(cv,px,py);cv.style.cursor=k==='sp'||k==='ld'?'ns-resize':k==='tl'?'ew-resize':''});
+  const end=()=>{if(DRAG.k){DRAG.k=null;drawCL()}};cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end)}
 // ---------- arrastre sobre el ensayo
 let drag=null;
 function hit(px,py){const f=F1,G=S.G;if(!f)return null;
   for(const k of ['A','B'])if(Math.hypot(f.X(G[k].t)-px,f.Y(G[k].y)-py)<14)return k;
-  for(const k of ['y0','y1'])if(Math.abs(f.Y(G[k])-py)<8)return k;return null}
+  for(const k of ['y0','y1'])if(Math.abs(f.Y(G[k])-py)<8)return k;
+  // la propia tangente: se desplaza entera sin cambiar la pendiente
+  {const ax=f.X(G.A.t),ay=f.Y(G.A.y),bx=f.X(G.B.t),by=f.Y(G.B.y),d=Math.abs((by-ay)*px-(bx-ax)*py+bx*ay-by*ax)/Math.hypot(bx-ax,by-ay);if(d<8&&py>f.T&&py<f.H-f.B)return 'T'}
+  return null}
 function pos(e){const r=$('c1').getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]}
-$('c1').addEventListener('pointerdown',e=>{const [px,py]=pos(e);drag=hit(px,py);if(drag){$('c1').setPointerCapture(e.pointerId);e.preventDefault()}});
+$('c1').addEventListener('pointerdown',e=>{const [px,py]=pos(e);drag=hit(px,py);if(drag){$('c1').setPointerCapture(e.pointerId);e.preventDefault();if(drag==='T'&&F1)drag={t0:F1.iX(px),A:S.G.A.t,B:S.G.B.t}}});
 $('c1').addEventListener('pointermove',e=>{const [px,py]=pos(e),f=F1;if(!f)return;
   const t=Math.min(f.t1,Math.max(f.t0,f.iX(px))),y=Math.min(f.yhi,Math.max(f.ylo,f.iY(py)));
   $('hov').textContent=`t = ${t.toFixed(1)} min · PV = ${y.toFixed(1)} %`;
-  if(drag){if(drag==='A'||drag==='B'){const o=S.G[drag==='A'?'B':'A'];if(Math.abs(t-o.t)>0.2){S.G[drag].t=t}S.G[drag].y=y}else S.G[drag]=y;drawTest()}
-  else $('c1').style.cursor=(h=>h==='A'||h==='B'?'grab':h?'ns-resize':'crosshair')(hit(px,py))});
+  if(drag&&drag.t0!==undefined){let d=f.iX(px)-drag.t0;const lo=f.t0-Math.min(drag.A,drag.B),hi=f.t1-Math.max(drag.A,drag.B);d=Math.min(hi,Math.max(lo,d));S.G.A.t=drag.A+d;S.G.B.t=drag.B+d;drawTest()}
+  else if(drag){if(drag==='A'||drag==='B'){const o=S.G[drag==='A'?'B':'A'];if(Math.abs(t-o.t)>0.2){S.G[drag].t=t}S.G[drag].y=y}else S.G[drag]=y;drawTest()}
+  else $('c1').style.cursor=(h=>h==='A'||h==='B'?'grab':h==='T'?'ew-resize':h?'ns-resize':'crosshair')(hit(px,py))});
 $('c1').addEventListener('pointerup',()=>drag=null);
 $('c1').addEventListener('pointerleave',()=>{if(!drag)$('hov').textContent=''});
 // ---------- controles
-function readM(){S.M={K:parseFloat($('mK').value),L:parseFloat($('mL').value),T:parseFloat($('mT').value)};table();all()}
+function readM(){S.M={K:parseFloat($('mK').value),L:parseFloat($('mL').value),T:parseFloat($('mT').value)};S.ghost.clear();table();all()}
 ['mK','mL','mT'].forEach(id=>$(id).addEventListener('input',readM));
 $('showM').addEventListener('change',e=>{S.showM=e.target.checked;drawTest()});
 $('showS').addEventListener('change',e=>{S.showS=e.target.checked;$('sol').classList.toggle('on',S.showS);drawTest()});
 $('sol').addEventListener('click',e=>{if(e.target.id!=='useS')return;const s=S.sol;$('mK').value=+s.K.toFixed(3);$('mL').value=+s.L.toFixed(2);$('mT').value=+s.T63.toFixed(2);readM()});
-$('tb').addEventListener('change',e=>{const k=e.target.dataset.r;if(!k)return;e.target.checked?S.sel.add(k):S.sel.delete(k);drawCL()});
+$('tb').addEventListener('change',e=>{const k=e.target.dataset.r;if(!k)return;S.ghost.clear();
+  if(k==='my'){S.my.on=e.target.checked;document.querySelectorAll('#tb input.myv').forEach(i=>i.disabled=!S.my.on)}else e.target.checked?S.sel.add(k):S.sel.delete(k);drawCL()});
+$('tb').addEventListener('input',e=>{const k=e.target.dataset.my;if(!k)return;S.my[k]=parseFloat(e.target.value);drawCL()});
+$('leg2').addEventListener('change',e=>{const k=e.target.dataset.lr;if(!k)return;const on=e.target.checked;
+  if(k==='my')S.my.on=on;else on?S.sel.add(k):S.sel.delete(k);on?S.ghost.delete(k):S.ghost.add(k);
+  const cb=document.querySelector(`#tb input[data-r="${k}"]`);if(cb)cb.checked=on;if(k==='my')document.querySelectorAll('#tb input.myv').forEach(i=>i.disabled=!on);drawCL()});
 function num(id,key,after){$(id).addEventListener('change',()=>{const v=parseFloat($(id).value);if(Number.isFinite(v)){S[key]=v;after()}else $(id).value=S[key]})}
 function newTest(keepG){runTest();if(!keepG)resetG();solText();all()}
 num('u0','u0',()=>{S.u0=Math.min(100,Math.max(0,S.u0));$('u0').value=S.u0;newTest()});
@@ -311,13 +357,14 @@ num('nz','nz',()=>{S.nz=Math.min(2,Math.max(0,S.nz));$('nz').value=S.nz;newTest(
 num('dsp','dsp',drawCL);num('ld','ld',drawCL);
 $('rerun').addEventListener('click',()=>{S.seed++;newTest(true)});
 $('resetG').addEventListener('click',()=>{resetG();drawTest()});
-function setProc(k){S.proc=k;const P=PROC[k];S.u0=P.u0;S.u1=P.u1;S.dsp=P.dsp;S.ld=P.ld;
+function setProc(k){S.proc=k;const P=PROC[k];S.u0=P.u0;S.u1=P.u1;S.dsp=P.dsp;S.ld=P.ld;S.tl=0.5;S.ghost.clear();
   $('u0').value=S.u0;$('u1').value=S.u1;$('dsp').value=S.dsp;$('ld').value=S.ld;$('pdesc').textContent=P.desc;
   $('mK').value=$('mL').value=$('mT').value='';S.M={K:NaN,L:NaN,T:NaN};
   newTest();table()}
 $('proc').addEventListener('change',e=>setProc(e.target.value));
 $('nz').value=S.nz;setProc('h');
-new ResizeObserver(all).observe($('c1'));
+// redibujar en el siguiente fotograma evita el aviso «ResizeObserver loop completed with undelivered notifications»
+{let rz=0;new ResizeObserver(()=>{cancelAnimationFrame(rz);rz=requestAnimationFrame(()=>all())}).observe($('c1'))}
 }
 </script>
 </body>

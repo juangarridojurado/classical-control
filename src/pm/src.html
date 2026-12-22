@@ -153,7 +153,7 @@ function makePlant(n,d){d=trim(d);n=trim(n);const N=d.length-1,a=d.map(v=>v/d[N]
 const cmul=(a,b)=>[a[0]*b[0]-a[1]*b[1],a[0]*b[1]+a[1]*b[0]],cdiv=(a,b)=>{const d=b[0]*b[0]+b[1]*b[1]||1e-300;return [(a[0]*b[0]+a[1]*b[1])/d,(a[1]*b[0]-a[0]*b[1])/d]};
 const cpoly=(p,s)=>{let r=[0,0];for(let k=p.length-1;k>=0;k--)r=[r[0]*s[0]-r[1]*s[1]+p[k],r[0]*s[1]+r[1]*s[0]];return r};
 // ---------- estado
-const EJ=[['a','1/(s(s+1))',0,1],['b','1/(s(s+1)(0.5s+1))',0,0.5],['c','1/(s(s+1))',0.5,0.5]];
+const EJ=[['a','1/(s(s+1))',0,1],['b','1/(s(s+1)(0.5s+1))',0,0.5],['c','1/(s(s+1))',0.5,0.5],['d','(s+0.2)/(s^2(s+3))',0,2],['e','1/(s(s^2+0.2s+1))',0,0.15]];
 const S={G:null,L0:0,Ld:0,K:1,ej:'a',ref:null,T:null,YA:null};
 const Ltot=()=>S.L0+S.Ld;
 function Lj(w){let g=cdiv(cpoly(S.G.n,[0,w]),cpoly(S.G.d,[0,w]));const a=-w*Ltot();g=cmul(g,[Math.cos(a),Math.sin(a)]);return [S.K*g[0],S.K*g[1]]}
@@ -188,14 +188,16 @@ function col(n){probe.style.color=`var(${n})`;return getComputedStyle(probe).col
 function nice(r){const p=10**Math.floor(Math.log10(r)),f=r/p;return (f<1.5?1:f<3.5?2:f<7.5?5:10)*p}
 function prep(cv){const dpr=devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
   const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);return [x,W,H]}
+const MAP={},HND={};
+const hdot=(x,X,Y,c)=>{x.fillStyle=c;x.strokeStyle=col('--card');x.lineWidth=2;x.beginPath();x.arc(X,Y,6,0,7);x.fill();x.stroke()};
 function drawB(A){const {w0,w1}=S.G.gr,lw0=Math.log10(w0),lw1=Math.log10(w1),cc=$('cc').checked;
   const line=col('--line'),line2=col('--line2'),mute=col('--mute'),ink=col('--ink'),acc=col('--acc'),cB=col('--cB'),cA=col('--cA');
   const db=A.mag.map(m=>20*Math.log10(Math.max(m,1e-300))),dbT=A.T.map(m=>20*Math.log10(Math.max(m,1e-300)));
-  let dmax=Math.max(...db,10),dmin=Math.max(Math.min(...db),dmax-120,-80);if(cc){dmax=Math.max(dmax,...dbT)}
+  let dmax=Math.max(...db,10),dmin=Math.min(Math.max(Math.min(...db),dmax-120,-80),-20);if(cc){dmax=Math.max(dmax,...dbT)}
   const s=nice((dmax-dmin)/4),D0=Math.floor(dmin/s)*s,D1=Math.ceil(dmax/s)*s;
   const phd=A.ph.map(p=>p*180/Math.PI);let p0=Math.max(Math.min(...phd),-360),p1=Math.max(...phd,-90);p0=Math.min(p0,-180);const ps=[45,90,180,360].find(v=>(p1-p0)/v<=5)||720;const F0=Math.floor(p0/ps)*ps,F1=Math.ceil(p1/ps)*ps;
   const L=46,R=10;
-  const one=(cv,series,lo,hi,stp,lab,ref,mark)=>{const [x,W,H]=prep(cv),Tp=6,B=cv.id==='cf'?22:8;const X=w=>L+(Math.log10(w)-lw0)/(lw1-lw0)*(W-L-R),Y=v=>Tp+(hi-v)/(hi-lo)*(H-Tp-B);
+  const one=(cv,series,lo,hi,stp,lab,ref,mark)=>{const [x,W,H]=prep(cv),Tp=6,B=cv.id==='cf'?22:8;const X=w=>L+(Math.log10(w)-lw0)/(lw1-lw0)*(W-L-R),Y=v=>Tp+(hi-v)/(hi-lo)*(H-Tp-B);MAP[cv.id]={X,Y,iX:px=>10**(lw0+(px-L)/(W-L-R)*(lw1-lw0))};
     x.font='11.5px Geist,system-ui,sans-serif';
     for(let e=Math.floor(lw0);e<=lw1;e++){for(let k=1;k<10;k++){const w=k*10**e;if(w<w0||w>w1)continue;x.strokeStyle=k===1?line:line2;x.lineWidth=1;x.beginPath();x.moveTo(X(w),Tp);x.lineTo(X(w),H-B);x.stroke()}
       if(cv.id==='cf'&&10**e>=w0*0.999){x.fillStyle=mute;x.textAlign='center';x.fillText(mfmt(10**e),X(10**e),H-B+14)}}
@@ -205,13 +207,15 @@ function drawB(A){const {w0,w1}=S.G.gr,lw0=Math.log10(w0),lw1=Math.log10(w1),cc=
     x.save();x.beginPath();x.rect(L,Tp,W-L-R,H-Tp-B);x.clip();
     x.strokeStyle=ink;x.lineWidth=1.2;x.beginPath();x.moveTo(L,Y(ref));x.lineTo(W-R,Y(ref));x.stroke();
     for(const [v,c,w,dash] of series){x.strokeStyle=c;x.lineWidth=w;x.setLineDash(dash||[]);x.beginPath();A.W.forEach((ww,i)=>{const y=Y(v[i]);i?x.lineTo(X(ww),y):x.moveTo(X(ww),y)});x.stroke();x.setLineDash([])}
-    if(mark)mark(x,X,Y,Tp,H-B);x.restore()};
+    if(mark)mark(x,X,Y,Tp,H-B);x.restore();const hh=HND[cv.id];if(hh)hdot(x,hh[0],hh[1],cv.id==='cm'?ink:cB)};
   const pm=A.pm;const vline=(x,X,t,b)=>{if(!pm)return;x.strokeStyle=mute;x.setLineDash([2,3]);x.lineWidth=1;x.beginPath();x.moveTo(X(pm.wc),t);x.lineTo(X(pm.wc),b);x.stroke();x.setLineDash([])};
   const ref180=pm?-180+360*Math.round(((pm.pm-180)+180)/360):-180;
-  one($('cm'),[[db,acc,2.2]].concat(cc?[[dbT,cA,2,[6,3]]]:[]),D0,D1,s,'dB',0,(x,X,Y,t,b)=>{vline(x,X,t,b);if(cc&&A.Mr>1.001){x.fillStyle=cA;x.beginPath();x.arc(X(A.wr),Y(20*Math.log10(A.Mr*A.T[0])),4,0,7);x.fill()}
-    if(cc&&A.wbw){x.fillStyle=cA;x.beginPath();x.arc(X(A.wbw),Y(20*Math.log10(A.T[0]/Math.SQRT2)),4,0,7);x.fill();x.font='11.5px Geist,system-ui,sans-serif';x.textAlign='left';x.fillText('ωBW',X(A.wbw)+6,Y(20*Math.log10(A.T[0]/Math.SQRT2))-6)}});
+  HND.cm=HND.cf=null;
+  one($('cm'),[[db,acc,2.2]].concat(cc?[[dbT,cA,2,[6,3]]]:[]),D0,D1,s,'dB',0,(x,X,Y,t,b)=>{vline(x,X,t,b);if(pm){HND.cm=[X(pm.wc),Y(0)]}if(cc&&A.Mr>1.001){x.fillStyle=cA;x.beginPath();x.arc(X(A.wr),Y(20*Math.log10(A.Mr*A.T[0])),4,0,7);x.fill()}
+    if(cc&&A.wbw){x.fillStyle=cA;x.beginPath();x.arc(X(A.wbw),Y(20*Math.log10(A.T[0]/Math.SQRT2)),4,0,7);x.fill();x.font='11.5px Geist,system-ui,sans-serif';x.textAlign='left';x.fillText('ωBW',X(A.wbw)+6,Y(20*Math.log10(A.T[0]/Math.SQRT2))-6)}
+    if(cc&&pm){const w2=2*pm.wc,l=Lj(w2),t=Math.hypot(l[0],l[1])/Math.hypot(1+l[0],l[1]);if(w2<=w1&&t>0){const yy=Y(20*Math.log10(t));x.strokeStyle=ink;x.fillStyle=col('--card');x.lineWidth=1.5;x.beginPath();x.arc(X(w2),yy,3,0,7);x.fill();x.stroke();x.fillStyle=ink;x.font='10.5px Geist,system-ui,sans-serif';x.textAlign='left';x.fillText('2ωc',X(w2)+5,yy+12)}}});
   one($('cf'),[[phd,acc,2.2]],F0,F1,ps,'∠ (°)',ref180,(x,X,Y,t,b)=>{vline(x,X,t,b);if(pm){const p=pm.pm-180;x.strokeStyle=cB;x.fillStyle=cB;x.lineWidth=2;x.beginPath();x.moveTo(X(pm.wc),Y(ref180));x.lineTo(X(pm.wc),Y(p));x.stroke();
-    const d=Y(p)>Y(ref180)?1:-1;x.beginPath();x.moveTo(X(pm.wc),Y(p));x.lineTo(X(pm.wc)-4,Y(p)-7*d);x.lineTo(X(pm.wc)+4,Y(p)-7*d);x.closePath();x.fill();x.font='12px Geist,system-ui,sans-serif';x.textAlign='left';x.fillText(tr('pmS'),X(pm.wc)+6,(Y(p)+Y(ref180))/2+4)}});
+    const d=Y(p)>Y(ref180)?1:-1;x.beginPath();x.moveTo(X(pm.wc),Y(p));x.lineTo(X(pm.wc)-4,Y(p)-7*d);x.lineTo(X(pm.wc)+4,Y(p)-7*d);x.closePath();x.fill();x.font='12px Geist,system-ui,sans-serif';x.textAlign='left';x.fillText(tr('pmS'),X(pm.wc)+6,(Y(p)+Y(ref180))/2+4);HND.cf=[X(pm.wc),Y(p)]}});
   $('lb').innerHTML=`<span><span class="sw" style="border-color:var(--acc)"></span>${tr('lol')}</span>`+(cc?`<span><span class="sw" style="border-color:var(--cA);border-top-style:dashed"></span>${tr('lcl')}</span>`:'')}
 function drawY(d,st){const [x,W,H]=prep($('cy'));const L=44,R=10,Tp=8,B=24,T=S.T;let lo=0,hi=1;for(const z of [d,S.ref&&S.ref.d])if(z)for(const [,y] of z)if(Number.isFinite(y)){lo=Math.min(lo,y);hi=Math.max(hi,y)}
   hi=Math.min(hi,3);lo=Math.max(lo,-2);let A=S.YA;if(st&&(!A||lo<A[0]||hi>A[1]||(hi-lo)<0.4*(A[1]-A[0]))){const sp=hi-lo;A=S.YA=[lo-0.04*sp,hi+0.12*sp]}if(!A)A=S.YA=[-0.1,1.6];const [a,b]=A;
@@ -231,7 +235,7 @@ function table(A,m,st){const pm=A.pm,xi=pm?pm.pm/100:null,Mpf=xi!=null&&xi>0&&xi
   h+=`<tr><td>t<sub>r</sub> (0–100 %)</td><td>${st&&m.tr100!=null?num(m.tr100)+' s':'—'}</td><td rowspan="2" style="vertical-align:middle">π/(2ω<sub>c</sub>) = ${num(trf)} s<small>${tr('ord')}</small></td></tr>`;
   h+=`<tr><td>t<sub>r</sub> (10–90 %)</td><td>${st&&m.tr1090!=null?num(m.tr1090)+' s':'—'}</td></tr>`;
   h+=`<tr><td>t<sub>s</sub> (2 %)</td><td>${st&&m.ts!=null?num(m.ts)+' s':'—'}</td><td>—</td></tr>`;
-  if(cc)h+=`<tr><td>M<sub>r</sub></td><td>${num(A.Mr)} (${num(20*Math.log10(A.Mr))} dB)</td><td>—</td></tr><tr><td>ω<sub>BW</sub></td><td>${num(A.wbw)} rad/s</td><td>—</td></tr>`;
+  if(cc)h+=`<tr><td>M<sub>r</sub></td><td>${num(A.Mr)} (${num(20*Math.log10(A.Mr))} dB)</td><td>—</td></tr><tr><td>ω<sub>BW</sub></td><td>${num(A.wbw)} rad/s</td><td>${A.pm?`ω<sub>c</sub> … 2ω<sub>c</sub> = ${num(A.pm.wc)} … ${num(2*A.pm.wc)} rad/s`:'—'}</td></tr>`;
   $('tb').innerHTML=h}
 function draw(){if(!S.G)return;const A=analyse(),pm=A.pm;
   $('mf').innerHTML=pm?`${tr('pmS')} = ${num(pm.pm)}° &nbsp; ω<sub>c</sub> = ${num(pm.wc)} rad/s`:tr('noWc');
@@ -249,7 +253,7 @@ function setLd(v,from){S.Ld=v;if(from!=='r')$('rL').value=v;if(from!=='n')$('nL'
 function setG(txt,L0,K,ej){try{const g=parse(txt);const n0=lz(g.d),m0=lz(g.n);g.gr=null;S.G=g;S.L0=L0;g.gr=grid();
     g.fin=n0>m0?1:(K*g.n[m0]/g.d[n0])/(1+K*g.n[m0]/g.d[n0]);S.ej=ej||null;$('gin').value=txt;$('err').textContent='';
     for(const b of $('ej').children)b.setAttribute('aria-pressed',b.dataset.k===S.ej);S.T=null;S.YA=null;S.ref=null;$('cl').disabled=true;
-    $('rK').min=Math.log10(K/30);$('rK').max=Math.log10(K*30);S.K=K;const A=analyse();const wc=A.pm?A.pm.wc:1;const lm=niceUp(1.6/wc);$('rL').max=lm;$('rL').step=lm/400;
+    S.K=1;const l0=Lj(S.G.gr.w0*1.3);const kf=1/Math.hypot(l0[0],l0[1]);$('rK').min=Math.log10(Math.min(K,Math.max(K/100,isFinite(kf)?kf:0)));$('rK').max=Math.log10(K*100);S.K=K;const A=analyse();const wc=A.pm?A.pm.wc:1;const lm=niceUp(1.6/wc);$('rL').max=lm;$('rL').step=lm/400;$('nL').step=Math.min(0.1,nice(lm/20));
     S.Ld=0;$('rL').value=0;$('nL').value=0;setK(K)}catch(e){$('err').textContent=e.message}}
 const lz=p=>{let k=0;while(k<p.length-1&&Math.abs(p[k])<1e-12)k++;return k};
 $('ej').innerHTML=EJ.map(e=>`<button type="button" data-k="${e[0]}" data-i18n="e${e[0]}"></button>`).join('');
@@ -261,12 +265,23 @@ function finFor(K){const g=S.G,n0=lz(g.d),m0=lz(g.n);return n0>m0?1:(K*g.n[m0]/g
 $('rL').addEventListener('input',()=>setLd(+$('rL').value,'r'));
 $('nL').addEventListener('change',()=>{const v=parseFloat($('nL').value);if(Number.isFinite(v)&&v>=0)setLd(v,'n');else $('nL').value=S.Ld});
 $('cc').addEventListener('change',draw);
+// arrastre de ω_c (módulo) y del punto del margen de fase (fase): K = 1/|G(jω)e^{-jωL}|
+let DRG=null;
+const hHit=(cv,e)=>{const h=HND[cv.id];if(!h)return false;const r=cv.getBoundingClientRect();return Math.hypot(e.clientX-r.left-h[0],e.clientY-r.top-h[1])<=(e.pointerType==='mouse'?10:20)};
+function dragTo(cv,e){const r=cv.getBoundingClientRect(),m=MAP[cv.id];if(!m)return;const {w0,w1}=S.G.gr;const w=Math.min(w1,Math.max(w0,m.iX(e.clientX-r.left)));
+  const K0=S.K;S.K=1;const l=Lj(w);S.K=K0;const g=Math.hypot(l[0],l[1]);if(!(g>0))return;
+  const kmin=10**+$('rK').min,kmax=10**+$('rK').max;const v=+Math.min(kmax,Math.max(kmin,1/g)).toPrecision(4);S.G.fin=finFor(v);setK(v)}
+for(const cv of [$('cm'),$('cf')]){
+  cv.addEventListener('touchstart',e=>{const t=e.touches[0];if(e.touches.length===1&&hHit(cv,{clientX:t.clientX,clientY:t.clientY,pointerType:'touch'}))e.preventDefault()},{passive:false});
+  cv.addEventListener('pointerdown',e=>{if(!hHit(cv,e))return;DRG=cv;cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing';e.preventDefault()});
+  cv.addEventListener('pointermove',e=>{if(DRG===cv){dragTo(cv,e);return}if(e.pointerType==='mouse')cv.style.cursor=hHit(cv,e)?'grab':''});
+  const end=()=>{if(DRG===cv){DRG=null;cv.style.cursor=''}};cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end)}
 $('fx').addEventListener('click',()=>{if(S.cur){S.ref=S.cur;$('cl').disabled=false;draw()}});
 $('cl').addEventListener('click',()=>{S.ref=null;$('cl').disabled=true;draw()});
 window.onLang=()=>draw();
 applyI18n();
 setG(EJ[0][1],EJ[0][2],EJ[0][3],'a');
-const ro=new ResizeObserver(()=>draw());ro.observe($('cy'));ro.observe($('cm'));
+const ro=new ResizeObserver(((f,r=0)=>()=>{cancelAnimationFrame(r);r=requestAnimationFrame(()=>f())})(()=>draw()));ro.observe($('cy'));ro.observe($('cm'));
 }
 </script>
 </body>

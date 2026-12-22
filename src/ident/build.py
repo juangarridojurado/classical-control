@@ -9,18 +9,18 @@ s=colors(s)
 m=re.search(r'<details><summary>Fórmulas</summary>(.*?)</details>',s,re.S);fml_es=m.group(1).strip()
 fml_en=(fml_es.replace('<b>Lambda (IMC)</b>, con λ = τ.','<b>Lambda (IMC)</b>, with λ = τ.')
   .replace('<b>SIMC (Skogestad)</b>, con τ<sub>c</sub> = L.','<b>SIMC (Skogestad)</b>, with τ<sub>c</sub> = L.')
-  .replace('PID (variante de Grimholt y Skogestad), en serie: los mismos K<sub>c</sub> y τ<sub>I</sub> y τ<sub>D</sub> = L/3; en la tabla, pasado a estándar:',
-           'PID (Grimholt and Skogestad variant), series form: the same K<sub>c</sub> and τ<sub>I</sub> plus τ<sub>D</sub> = L/3; in the table, converted to standard form:'))
-assert 'con ' not in fml_en and 'variante' not in fml_en, fml_en
+  .replace('PID («mejorado» por Grimholt y Skogestad), en serie: los mismos K<sub>c</sub> y τ<sub>I</sub> y τ<sub>D</sub> = L/3; en la tabla, pasado a estándar:',
+           'PID (“improved” by Grimholt and Skogestad), series form: the same K<sub>c</sub> and τ<sub>I</sub> plus τ<sub>D</sub> = L/3; in the table, converted to standard form:'))
+assert 'con ' not in fml_en and 'mejorado' not in fml_en, fml_en
 rep(m.group(0),'<details><summary data-i18n="fmlT">Fórmulas</summary><div data-i18n="fml"></div></details>')
 import json
 D="""I18N.es.title='Identificación y sintonía de un PID';I18N.en.title='PID identification and tuning';
 Object.assign(I18N.es,{h1:'Identificación y sintonía de un PID',
  sub:'Haz el ensayo escalón, obtén el modelo de primer orden con retardo sobre la gráfica y compara en lazo cerrado los PI y PID de varias reglas de sintonía.',
- s1:'1. Ensayo escalón en lazo abierto',hint1:'Arrastra las rectas negras a los valores inicial y final, y los círculos para trazar la tangente de máxima pendiente.',
+ s1:'1. Ensayo escalón en lazo abierto',hint1:'Arrastra las rectas negras a los valores inicial y final, y los círculos para trazar la tangente de máxima pendiente; arrastra la propia tangente para desplazarla sin cambiar su pendiente.',
  c1a:'Ensayo escalón: variable de proceso y construcción gráfica',c1ba:'Ensayo escalón: salida del controlador',
  s2:'2. Comparación en lazo cerrado (sobre el proceso real)',dsp:'Escalón SP (%)',ld:'Carga (%)',
- hint2:'Consigna en t = 1 min; carga (a la entrada del proceso) a mitad del ensayo. PID estándar con filtro en la derivada, N = 10.',
+ hint2:'Consigna en t = 1 min; carga (a la entrada del proceso) en la línea discontinua. Arrastra el punto del escalón (ΔSP), la línea (instante de la carga) o su etiqueta (valor de la carga). PID estándar con filtro en la derivada, N = 10.',
  c2a:'Lazo cerrado: variable de proceso',c2ba:'Lazo cerrado: salida del controlador',
  proc:'Proceso',ph:'Horno',pi:'Intercambiador',pf:'Cámara frigorífica',
  dh:'Temperatura (PV, % del rango del transmisor) frente a potencia de las resistencias (OP, %).',
@@ -29,17 +29,17 @@ Object.assign(I18N.es,{h1:'Identificación y sintonía de un PID',
  u0:'OP inicial (%)',u1:'OP final (%)',nz:'Ruido (%)',rerun:'Repetir el ensayo',resetG:'Recolocar las rectas',
  model:'Modelo K·e<sup>−Ls</sup>/(τs + 1)',write:'Escribe los valores que leas en la gráfica.',
  showM:'Superponer la respuesta del modelo al ensayo',showS:'Mostrar los valores correctos',
- tun:'Sintonía',rule:'Regla',variant:' (variante)',
- tnote:'Parámetros del PID estándar. Marca los que quieres comparar: PI en trazo continuo, PID discontinuo.<br>SIMC PID (variante): Grimholt y Skogestad añaden al SIMC PI una derivada τ<sub>D</sub> = L/3 (PID serie) usando el mismo modelo de primer orden con retardo. El SIMC PID original parte de un modelo de segundo orden.',
+ tun:'Sintonía',rule:'Regla',variant:' («mejorada»)',my:'Mi PID',
+ tnote:'Parámetros del PID estándar. Marca los que quieres comparar: PI en trazo continuo, PID discontinuo.<br>SIMC PID («mejorada»): Grimholt y Skogestad añaden al SIMC PI una derivada τ<sub>D</sub> = L/3 (PID serie) usando el mismo modelo de primer orden con retardo. El SIMC PID original parte de un modelo de segundo orden.',
  fmlT:'Fórmulas',fml:FML_ES,
  msgM:'Escribe K, L y τ del modelo para calcular los controladores.',msgR:'Marca algún controlador en la tabla de sintonía.',
  sp:'Consigna',tan:'tangente',green:'En verde, la construcción correcta.',useS:'Usar K, L y τ (tangente + 63 %)'});
 Object.assign(I18N.en,{h1:'PID identification and tuning',
  sub:'Run the step test, obtain the first-order-plus-dead-time model on the plot and compare, in closed loop, the PI and PID controllers given by several tuning rules.',
- s1:'1. Open-loop step test',hint1:'Drag the black lines to the initial and final values, and the circles to draw the tangent of maximum slope.',
+ s1:'1. Open-loop step test',hint1:'Drag the black lines to the initial and final values, and the circles to draw the tangent of maximum slope; drag the tangent itself to shift it without changing its slope.',
  c1a:'Step test: process variable and graphical construction',c1ba:'Step test: controller output',
  s2:'2. Closed-loop comparison (on the true process)',dsp:'SP step (%)',ld:'Load (%)',
- hint2:'Setpoint change at t = 1 min; load (at the process input) halfway through the test. Standard PID with a filtered derivative, N = 10.',
+ hint2:'Setpoint change at t = 1 min; load (at the process input) at the dashed line. Drag the step dot (ΔSP), the line (load time) or its label (load value). Standard PID with a filtered derivative, N = 10.',
  c2a:'Closed loop: process variable',c2ba:'Closed loop: controller output',
  proc:'Process',ph:'Furnace',pi:'Heat exchanger',pf:'Cold room',
  dh:'Temperature (PV, % of transmitter range) vs. heater power (OP, %).',
@@ -48,8 +48,8 @@ Object.assign(I18N.en,{h1:'PID identification and tuning',
  u0:'Initial OP (%)',u1:'Final OP (%)',nz:'Noise (%)',rerun:'Repeat the test',resetG:'Reset the lines',
  model:'Model K·e<sup>−Ls</sup>/(τs + 1)',write:'Enter the values you read on the plot.',
  showM:'Overlay the model response on the test',showS:'Show the correct values',
- tun:'Tuning',rule:'Rule',variant:' (variant)',
- tnote:'Standard PID parameters. Tick the ones to compare: PI as solid lines, PID as dashed lines.<br>SIMC PID (variant): Grimholt and Skogestad add a derivative τ<sub>D</sub> = L/3 (series PID) to the SIMC PI, using the same first-order-plus-dead-time model. The original SIMC PID starts from a second-order model.',
+ tun:'Tuning',rule:'Rule',variant:' (“improved”)',my:'My PID',
+ tnote:'Standard PID parameters. Tick the ones to compare: PI as solid lines, PID as dashed lines.<br>SIMC PID (“improved”): Grimholt and Skogestad add a derivative τ<sub>D</sub> = L/3 (series PID) to the SIMC PI, using the same first-order-plus-dead-time model. The original SIMC PID starts from a second-order model.',
  fmlT:'Formulas',fml:FML_EN,
  msgM:'Enter K, L and τ of the model to compute the controllers.',msgR:'Tick a controller in the tuning table.',
  sp:'Setpoint',tan:'tangent',green:'In green, the correct construction.',useS:'Use K, L and τ (tangent + 63 %)'});""".replace('FML_ES',json.dumps(fml_es,ensure_ascii=False)).replace('FML_EN',json.dumps(fml_en,ensure_ascii=False))
@@ -79,13 +79,13 @@ rep('<h2>Sintonía</h2>','<h2 data-i18n="tun">Sintonía</h2>')
 rep('<th>Regla</th>','<th data-i18n="rule">Regla</th>')
 rep('<small>Parámetros del PID estándar.','<small data-i18n="tnote">Parámetros del PID estándar.')
 # JS
-rep("const msg=!p?'Escribe K, L y τ del modelo para calcular los controladores.':!runs.length?'Marca algún controlador en la tabla de sintonía.':'';","const msg=!p?t('msgM'):!runs.length?t('msgR'):'';")
+rep("const msg=runs.length?'':!p?'Escribe K, L y τ del modelo para calcular los controladores.':'Marca algún controlador en la tabla de sintonía.';","const msg=runs.length?'':!p?t('msgM'):t('msgR');")
 rep('border-top-style:dashed"></span>Consigna</span>`','border-top-style:dashed"></span>${t(\'sp\')}</span>`')
-rep("${r[0]==='sk_pid'?' (variante)':''}","${r[0]==='sk_pid'?t('variant'):''}")
+rep("${r[0]==='sk_pid'?' («mejorada»)':''}","${r[0]==='sk_pid'?t('variant'):''}")
 rep("min (tangente) · τ","min (${t('tan')}) · τ")
 rep("<small>En verde, la construcción correcta.</small>","<small>${t('green')}</small>")
 rep('min-height:26px">Usar K, L y τ (tangente)</button>','min-height:26px">${t(\'useS\')}</button>')
 rep("$('pdesc').textContent=P.desc;","$('pdesc').textContent=t('d'+k);")
 rep("$('nz').value=S.nz;setProc('h');","window.onLang=()=>{$('pdesc').textContent=t('d'+S.proc);table();solText();all()};\napplyI18n();\n$('nz').value=S.nz;setProc('h');")
-s=chrome(s,D+"\nObject.assign(I18N.es,{ixT:'Índices de desempeño',ixSp:'consigna',ixLd:'carga',ixN:'IAE: integral del error absoluto (% · min); cuanto menor, mejor se corrige el error. TV: variación total de la OP, Σ|ΔOP| (%); cuanto menor, más suave el control y menos desgaste del actuador. M<sub>s</sub>: margen de sensibilidad, máx |1/(1 + C·G)|; cuanto menor, más robusto el lazo (entre 1,4 y 2 se considera razonable).'});\nObject.assign(I18N.en,{ixT:'Performance indices',ixSp:'set point',ixLd:'load',ixN:'IAE: integral of the absolute error (% · min); the lower, the better the error is corrected. TV: total variation of the OP, Σ|ΔOP| (%); the lower, the smoother the control and the less actuator wear. M<sub>s</sub>: sensitivity margin, max |1/(1 + C·G)|; the lower, the more robust the loop (1.4 to 2 is considered reasonable).'});"+__import__('helps').js('ident'),help=True,diag='ident',mob='ident')
+s=chrome(s,D+"\nObject.assign(I18N.es,{ixT:'Índices de desempeño',ixSp:'consigna',ixLd:'carga',ixN:'IAE: integral del error absoluto (% · min); cuanto menor, mejor se corrige el error. TV: variación total de la OP, Σ|ΔOP| (%); cuanto menor, más suave el control y menos desgaste del actuador. M<sub>s</sub>: margen de sensibilidad, máx |1/(1 + C·G)|; cuanto menor, más robusto el lazo (entre 1,4 y 2 se considera razonable). Los índices «consigna» y «carga» se separan en el instante de la carga.'});\nObject.assign(I18N.en,{ixT:'Performance indices',ixSp:'set point',ixLd:'load',ixN:'IAE: integral of the absolute error (% · min); the lower, the better the error is corrected. TV: total variation of the OP, Σ|ΔOP| (%); the lower, the smoother the control and the less actuator wear. M<sub>s</sub>: sensitivity margin, max |1/(1 + C·G)|; the lower, the more robust the loop (1.4 to 2 is considered reasonable). The «setpoint» and «load» indices are split at the load time.'});"+__import__('helps').js('ident'),help=True,diag='ident',mob='ident')
 open('pid-tuning-rules.html','w').write(s);print('ok',len(s))

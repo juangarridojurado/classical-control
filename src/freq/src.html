@@ -30,9 +30,9 @@ main{max-width:1300px;margin:auto;padding:6px 16px 20px;display:grid;grid-templa
 @media(max-width:760px){.duo{grid-template-columns:1fr}}
 canvas{width:100%;display:block}
 #ct{height:clamp(200px,calc(40vh - 80px),300px)}
-#cm{height:clamp(130px,calc(25vh - 40px),200px);touch-action:none;cursor:pointer}
-#cf{height:clamp(130px,calc(25vh - 40px),200px);touch-action:none;cursor:pointer}
-#cn{height:clamp(270px,calc(50vh - 60px),410px);touch-action:none;cursor:pointer}
+#cm{height:clamp(130px,calc(25vh - 40px),200px);cursor:pointer}
+#cf{height:clamp(130px,calc(25vh - 40px),200px);cursor:pointer}
+#cn{height:clamp(270px,calc(50vh - 60px),410px);cursor:pointer}
 h2{font-size:14px;font-weight:600;margin:0 0 4px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 h2 small{font-weight:400}
 aside{display:grid;gap:8px;align-content:start}
@@ -278,16 +278,25 @@ $('sw').addEventListener('click',()=>{if(S.sweep){stopSweep();return}const l0=Ma
   const sp=(l1-l0)/14;let last=performance.now();S.sweep={};$('sw').setAttribute('aria-pressed',true);$('sw').textContent=tr('stop');
   const f=now=>{lw+=sp*(now-last)/1000;last=now;if(lw>=l1){setW(10**l1);stopSweep();return}setW(10**lw);S.sweep.id=requestAnimationFrame(f)};S.sweep.id=requestAnimationFrame(f)});
 // pulsar o arrastrar en el Bode
-for(const id of ['cm','cf']){const cv=$(id);let dn=false;const pick=e=>{if(!BX)return;const r=cv.getBoundingClientRect(),px=e.clientX-r.left;const u=(px-BX.L)/(BX.W-BX.L-BX.R);stopSweep();setW(10**(BX.lw0+u*(BX.lw1-BX.lw0)))};
-  cv.addEventListener('pointerdown',e=>{dn=true;cv.setPointerCapture(e.pointerId);pick(e)});cv.addEventListener('pointermove',e=>{if(dn)pick(e)});cv.addEventListener('pointerup',()=>dn=false)}
+// con el dedo: arrastrar solo si se empieza cerca del punto actual de ω; un toque corto en otro sitio salta a esa ω; si no, la página se desplaza
+function touchPick(cv,near,pick){let dn=false,tap=null;
+  cv.addEventListener('touchstart',e=>{const q=e.touches[0];if(q&&e.touches.length===1&&near(q))e.preventDefault()},{passive:false});
+  cv.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&!near(e)){tap={x:e.clientX,y:e.clientY,t:performance.now()};return}dn=true;cv.setPointerCapture(e.pointerId);pick(e)});
+  cv.addEventListener('pointermove',e=>{if(dn)pick(e)});
+  cv.addEventListener('pointerup',e=>{if(tap&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<10&&performance.now()-tap.t<500)pick(e);tap=null;dn=false});
+  cv.addEventListener('pointercancel',()=>{tap=null;dn=false})}
+for(const id of ['cm','cf']){const cv=$(id);const pick=e=>{if(!BX)return;const r=cv.getBoundingClientRect(),px=e.clientX-r.left;const u=(px-BX.L)/(BX.W-BX.L-BX.R);stopSweep();setW(10**(BX.lw0+u*(BX.lw1-BX.lw0)))};
+  const near=e=>{if(!BX)return false;const r=cv.getBoundingClientRect(),px=e.clientX-r.left,mx=BX.L+(Math.log10(S.w)-BX.lw0)/(BX.lw1-BX.lw0)*(BX.W-BX.L-BX.R);return Math.abs(px-mx)<18};
+  touchPick(cv,near,pick)}
 // pulsar sobre la curva de Nyquist
-{const cv=$('cn');let dn=false;const pick=e=>{if(!NX)return;const r=cv.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;let best=null,bd=1e9;
+{const cv=$('cn');const pick=e=>{if(!NX)return;const r=cv.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;let best=null,bd=1e9;
   for(const p of S.grid.pts){const d=Math.hypot(NX.X(p.re)-px,NX.Y(p.im)-py);if(d<bd){bd=d;best=p}}if(best&&bd<30){stopSweep();setW(best.w)}};
-  cv.addEventListener('pointerdown',e=>{dn=true;cv.setPointerCapture(e.pointerId);pick(e)});cv.addEventListener('pointermove',e=>{if(dn)pick(e)});cv.addEventListener('pointerup',()=>dn=false)}
+  const near=e=>{if(!NX)return false;const r=cv.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;let cur=null,bw=1e9;for(const p of S.grid.pts){const d=Math.abs(Math.log(p.w/S.w));if(d<bw){bw=d;cur=p}}return cur&&Math.hypot(NX.X(cur.re)-px,NX.Y(cur.im)-py)<20};
+  touchPick(cv,near,pick)}
 window.onLang=()=>{if(!S.sweep)$('sw').textContent=tr('swp');draw()};
 applyI18n();
 setG(EJ[0][1],0,'p1');
-const ro=new ResizeObserver(()=>draw());ro.observe($('ct'));ro.observe($('cn'));
+const ro=new ResizeObserver(((f,r=0)=>()=>{cancelAnimationFrame(r);r=requestAnimationFrame(()=>f())})(()=>draw()));ro.observe($('ct'));ro.observe($('cn'));
 }
 </script>
 </body>

@@ -55,7 +55,7 @@ button,input,select{font:inherit;color:inherit}
 .shr .shq svg{width:100%;height:100%;display:block}
 @media(max-width:600px){.shr>div{grid-template-columns:1fr}.shr .shq{justify-self:center}}
 
-@media(max-width:760px){main{display:flex!important;flex-direction:column;gap:12px}main>:nth-child(3){display:contents!important}main>:nth-child(1){order:30}main>:nth-child(2){order:31}main>:nth-child(3)>:nth-child(1){order:10}main>:nth-child(3)>:nth-child(2){order:20}main>:nth-child(3)>:nth-child(3){order:21}}
+@media(max-width:760px){main{display:flex!important;flex-direction:column;gap:12px}main>:nth-child(3){display:contents!important}main>:nth-child(1){order:25}main>:nth-child(2){order:31}main>:nth-child(3)>:nth-child(1){order:10}main>:nth-child(3)>:nth-child(2){order:20}main>:nth-child(3)>:nth-child(3){order:30}}
 .ft{max-width:1240px}
 </style>
 <script>
@@ -81,7 +81,7 @@ main{max-width:1240px;margin:auto;padding:6px 16px 20px;display:grid;grid-templa
 @media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
 .plots{display:grid;gap:6px;padding:10px;align-self:start;align-content:start}
-canvas{width:100%;display:block;touch-action:none}
+canvas{width:100%;display:block;touch-action:pan-y}
 #cm,#cf{height:clamp(200px,calc((100vh - 170px)/2),360px)}
 .leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--mute);align-items:center}
 .leg label{display:flex;gap:6px;align-items:center;cursor:pointer;min-height:28px}
@@ -156,8 +156,8 @@ Object.assign(I18N.en,{h1:'Controller design on the Bode plot',
  std:'Equivalent standard (industrial) PID: ',lG:'Process G',lC:'Controller C',lL:'Open loop L = C·G',lA:'Asymptotic',lR:'Exact',tipRe:'exact'});
 Object.assign(I18N.es,{mixd:'proceso asintótico + controlador exacto'});
 Object.assign(I18N.en,{mixd:'asymptotic process + exact controller'});
-I18N.es.help="<div><h3>Objetivo</h3><p>Diseñar controladores P, PI, PD y PID serie sobre el diagrama de Bode y ver cómo modifican la curva del lazo y los márgenes, tanto en el Bode asintótico como en el real.</p></div><div><h3>Cómo se usa</h3><ol><li>Escribe la función de transferencia del proceso G(s).</li><li>Elige el tipo de controlador y ajusta su ganancia y sus constantes de tiempo.</li><li>Mira el Bode del proceso, del controlador y del lazo (asintótico y real).</li><li>Lee abajo la frecuencia de cruce y los márgenes de fase y de ganancia, y los parámetros equivalentes del PID estándar.</li></ol></div><div><h3>Prueba esto</h3><ul><li>Con un P, sube la ganancia hasta que el margen de fase baje a unos 45°.</li><li>Añade un PI con su cero una década por debajo de ω<sub>c</sub>: ¿cuánto margen de fase pierdes?</li><li>Con un PD, coloca el cero cerca de ω<sub>c</sub> y mira cuánta fase recuperas.</li><li>Compara los márgenes del Bode asintótico con los del real: ¿cuándo se parecen menos?</li></ul></div>";I18N.en.help="<div><h3>Purpose</h3><p>Design series P, PI, PD and PID controllers on the Bode plot and see how they change the loop curve and the margins, on both the asymptotic and the exact Bode plots.</p></div><div><h3>How to use it</h3><ol><li>Type the process transfer function G(s).</li><li>Choose the controller type and adjust its gain and time constants.</li><li>Look at the Bode plots of the process, the controller and the loop (asymptotic and exact).</li><li>Read below the crossover frequency, the phase and gain margins and the equivalent standard PID parameters.</li></ol></div><div><h3>Try this</h3><ul><li>With a P, raise the gain until the phase margin drops to about 45°.</li><li>Add a PI with its zero one decade below ω<sub>c</sub>: how much phase margin do you lose?</li><li>With a PD, place the zero near ω<sub>c</sub> and see how much phase you recover.</li><li>Compare the margins of the asymptotic Bode plot with the exact ones: when do they differ most?</li></ul></div>";
-Object.assign(I18N.zh,{"eInv": "表达式无效", "eExp": "指数无效", "eInc": "表达式不完整", "ePar": "缺少括号", "eSym": "意外的符号：", "eEnd": "末尾有多余内容", "eDen": "分母为零", "eProp": "G(s) 必须是真有理函数（分子阶次 ≤ 分母阶次）", "eOrd": "最多 8 阶", "ePole": "G(s) 至少需要一个极点", "title": "基于伯德图的控制器设计", "h1": "基于伯德图的控制器设计", "sub": "输入 G(s)，选择控制器并移动滑块。渐近线用实线，精确曲线用虚线，分别对应过程 <i>G</i>、控制器 <i>C</i> 和开环 <i>L</i> = <i>C·G</i>。", "cma": "幅频图", "cfa": "相频图", "proc": "过程", "eg": "例如 10/(s(0.5s+1))", "xi": "按 ξ 处理复数因子的相位：从 ω<sub>n</sub>·10<sup>−ξ</sup> 到 ω<sub>n</sub>·10<sup>ξ</sup>", "ctrl": "控制器", "mag": "幅值 (dB)", "ph": "相位 (°)", "ser": "串联", "asy": "渐近", "re": "精确", "PM": "相位裕度", "GM": "增益裕度", "at": "位于", "L": "开环", "noCross": "不穿越 0 dB", "std": "等效标准（工业）PID：", "lG": "过程 G", "lC": "控制器 C", "lL": "开环 L = C·G", "lA": "渐近", "lR": "精确", "tipRe": "精确", "mixd": "过程渐近 + 控制器精确", "help": "<div><h3>目的</h3><p>在伯德图上设计串联 P、PI、PD 和 PID 控制器，观察它们如何改变开环曲线和裕度，同时看渐近伯德图和精确伯德图。</p></div><div><h3>用法</h3><ol><li>输入过程传递函数 G(s)。</li><li>选择控制器类型，调整其增益和时间常数。</li><li>查看过程、控制器和开环的伯德图（渐近和精确）。</li><li>在下方读出穿越频率、相位裕度和增益裕度，以及等效标准 PID 参数。</li></ol></div><div><h3>试一试</h3><ul><li>用 P 控制器增大增益，直到相位裕度降到约 45°。</li><li>加一个 PI，其零点比 ω<sub>c</sub> 低一个十倍频程：损失了多少相位裕度？</li><li>用 PD，把零点放在 ω<sub>c</sub> 附近，看看能补回多少相位。</li><li>比较渐近伯德图和精确伯德图上的裕度：什么时候差别最大？</li></ul></div>"});
+I18N.es.help="<div><h3>Objetivo</h3><p>Diseñar controladores P, PI, PD y PID serie sobre el diagrama de Bode y ver cómo modifican la curva del lazo y los márgenes, tanto en el Bode asintótico como en el real.</p></div><div><h3>Cómo se usa</h3><ol><li>Escribe la función de transferencia del proceso G(s).</li><li>Elige el tipo de controlador y ajusta su ganancia y sus constantes de tiempo con las barras o directamente sobre el Bode: arrastra arriba y abajo la etiqueta de la ganancia (K<sub>p</sub> o K<sub>c</sub> ↕) y a izquierda y derecha los puntos de las esquinas (1/T<sub>i</sub>, 1/T<sub>d</sub> ↔), en el módulo o en la fase.</li><li>Mira el Bode del proceso, del controlador y del lazo (asintótico y real).</li><li>Lee abajo la frecuencia de cruce y los márgenes de fase y de ganancia, y los parámetros equivalentes del PID estándar.</li></ol></div><div><h3>Prueba esto</h3><ul><li>Con G = 40/((s+1)(s+5)(s+20)) y un P: ajusta K<sub>p</sub> para un margen de fase real de 45°. ¿Qué margen da el asintótico con ese K<sub>p</sub>?</li><li>Con G = 40/((s+1)(s+5)(s+20)) y un PI: consigue ω<sub>c</sub> = 4 rad/s y un margen de fase real ≥ 45°. Pista: pon el cero una década por debajo de ω<sub>c</sub>.</li><li>Con G = 4/(s(s+2)) y un P, en ω<sub>c</sub> = 5 rad/s solo hay 22° de margen. Con un PD, consigue ≥ 45° sin mover ω<sub>c</sub>.</li><li>Con G = 2/((5s+1)(s+1)(0.2s+1)) y un PID: consigue ω<sub>c</sub> = 2 rad/s y un margen de fase real ≥ 45°.</li></ul></div>";I18N.en.help="<div><h3>Purpose</h3><p>Design series P, PI, PD and PID controllers on the Bode plot and see how they change the loop curve and the margins, on both the asymptotic and the exact Bode plots.</p></div><div><h3>How to use it</h3><ol><li>Type the process transfer function G(s).</li><li>Choose the controller type and adjust its gain and time constants with the sliders or directly on the Bode plot: drag the gain label (K<sub>p</sub> or K<sub>c</sub> ↕) up and down and the corner points (1/T<sub>i</sub>, 1/T<sub>d</sub> ↔) left and right, on the magnitude or the phase plot.</li><li>Look at the Bode plots of the process, the controller and the loop (asymptotic and exact).</li><li>Read below the crossover frequency, the phase and gain margins and the equivalent standard PID parameters.</li></ol></div><div><h3>Try this</h3><ul><li>With G = 40/((s+1)(s+5)(s+20)) and a P: adjust K<sub>p</sub> for an exact phase margin of 45°. What margin does the asymptotic plot give with that K<sub>p</sub>?</li><li>With G = 40/((s+1)(s+5)(s+20)) and a PI: achieve ω<sub>c</sub> = 4 rad/s and an exact phase margin ≥ 45°. Hint: place the zero one decade below ω<sub>c</sub>.</li><li>With G = 4/(s(s+2)) and a P, at ω<sub>c</sub> = 5 rad/s the margin is only 22°. With a PD, achieve ≥ 45° without moving ω<sub>c</sub>.</li><li>With G = 2/((5s+1)(s+1)(0.2s+1)) and a PID: achieve ω<sub>c</sub> = 2 rad/s and an exact phase margin ≥ 45°.</li></ul></div>";
+Object.assign(I18N.zh,{"eInv": "表达式无效", "eExp": "指数无效", "eInc": "表达式不完整", "ePar": "缺少括号", "eSym": "意外的符号：", "eEnd": "末尾有多余内容", "eDen": "分母为零", "eProp": "G(s) 必须是真有理函数（分子阶次 ≤ 分母阶次）", "eOrd": "最多 8 阶", "ePole": "G(s) 至少需要一个极点", "title": "基于伯德图的控制器设计", "h1": "基于伯德图的控制器设计", "sub": "输入 G(s)，选择控制器并移动滑块。渐近线用实线，精确曲线用虚线，分别对应过程 <i>G</i>、控制器 <i>C</i> 和开环 <i>L</i> = <i>C·G</i>。", "cma": "幅频图", "cfa": "相频图", "proc": "过程", "eg": "例如 10/(s(0.5s+1))", "xi": "按 ξ 处理复数因子的相位：从 ω<sub>n</sub>·10<sup>−ξ</sup> 到 ω<sub>n</sub>·10<sup>ξ</sup>", "ctrl": "控制器", "mag": "幅值 (dB)", "ph": "相位 (°)", "ser": "串联", "asy": "渐近", "re": "精确", "PM": "相位裕度", "GM": "增益裕度", "at": "位于", "L": "开环", "noCross": "不穿越 0 dB", "std": "等效标准（工业）PID：", "lG": "过程 G", "lC": "控制器 C", "lL": "开环 L = C·G", "lA": "渐近", "lR": "精确", "tipRe": "精确", "mixd": "过程渐近 + 控制器精确", "help": "<div><h3>目的</h3><p>在伯德图上设计串联 P、PI、PD 和 PID 控制器，观察它们如何改变开环曲线和裕度，同时看渐近伯德图和精确伯德图。</p></div><div><h3>用法</h3><ol><li>输入过程传递函数 G(s)。</li><li>选择控制器类型，用滑块或直接在伯德图上调整其增益和时间常数：上下拖动增益标签（K<sub>p</sub> 或 K<sub>c</sub> ↕），左右拖动转折点（1/T<sub>i</sub>、1/T<sub>d</sub> ↔），在幅频图或相频图上均可。</li><li>查看过程、控制器和开环的伯德图（渐近和精确）。</li><li>在下方读出穿越频率、相位裕度和增益裕度，以及等效标准 PID 参数。</li></ol></div><div><h3>试一试</h3><ul><li>取 G = 40/((s+1)(s+5)(s+20))，用 P 控制器：调整 K<sub>p</sub>，使精确相位裕度为 45°。用这个 K<sub>p</sub>，渐近图给出的裕度是多少？</li><li>取 G = 40/((s+1)(s+5)(s+20))，用 PI 控制器：使 ω<sub>c</sub> = 4 rad/s，且精确相位裕度 ≥ 45°。提示：把零点放在 ω<sub>c</sub> 以下一个十倍频程处。</li><li>取 G = 4/(s(s+2))，用 P 控制器时，在 ω<sub>c</sub> = 5 rad/s 处裕度只有 22°。用 PD 控制器，在不改变 ω<sub>c</sub> 的情况下使裕度 ≥ 45°。</li><li>取 G = 2/((5s+1)(s+1)(0.2s+1))，用 PID 控制器：使 ω<sub>c</sub> = 2 rad/s，且精确相位裕度 ≥ 45°。</li></ul></div>"});
 </script>
 <script>
 I18N.es.shT='Compartir este caso: enlace y QR';I18N.en.shT='Share this case: link and QR code';
@@ -287,7 +287,10 @@ function draw(reajustar){
   const g=curvasG(),c=curvasC(),l={mA:g.mA.map((x,i)=>x+c.mA[i]),fA:g.fA.map((x,i)=>x+c.fA[i]),mR:g.mR.map((x,i)=>x+c.mR[i]),fR:g.fR.map((x,i)=>x+c.fR[i])};
   D={g,c,l,Ma:margenes(l.mA,l.fA),Mr:margenes(l.mR,l.fR),Mm:margenes(g.mA.map((x,i)=>x+c.mR[i]),g.fA.map((x,i)=>x+c.fR[i]))};
   if(reajustar||!S.yl){const vis=['g','c','l'].filter((k,i)=>S.vis[['G','C','L'][i]]);const set=(a,b)=>{let ys=[];for(const k of vis){if(S.vis.a)ys=ys.concat(D[k][a]);if(S.vis.r)ys=ys.concat(D[k][b])}ys=ys.filter(Number.isFinite);if(!ys.length)ys=[0,1];return [Math.min(...ys),Math.max(...ys)]};
-    const [m0,m1]=set('mA','mR'),[f0,f1]=set('fA','fR');S.yl={m:pasoY(Math.max(m0,m1-200),m1,true),f:pasoY(f0,f1,false)}}
+    const [m0,m1]=set('mA','mR'),[f0,f1]=set('fA','fR');S.yl={m:pasoY(Math.max(m0,m1-200)-5,m1+5,true),f:pasoY(f0-5,f1+5,false)}}
+  else{const vis=['g','c','l'].filter((k,i)=>S.vis[['G','C','L'][i]]);const ext=(a,b)=>{let ys=[];for(const k of vis){if(S.vis.a)ys=ys.concat(D[k][a]);if(S.vis.r)ys=ys.concat(D[k][b])}ys=ys.filter(Number.isFinite);return ys.length?[Math.min(...ys),Math.max(...ys)]:null};
+    const em=ext('mA','mR'),ef=ext('fA','fR');if(em&&em[1]+5>S.yl.m[1]){const lo=Math.min(S.yl.m[0],Math.max(em[0],em[1]-200)-5);S.yl.m=pasoY(lo,em[1]+5,true)}
+    if(ef&&(ef[1]+5>S.yl.f[1]||ef[0]-5<S.yl.f[0]))S.yl.f=pasoY(Math.min(S.yl.f[0],ef[0]-5),Math.max(S.yl.f[1],ef[1]+5),false)}
   plot(cm,'m');plot(cf,'f');out();
 }
 function plot(cv,which){
@@ -310,8 +313,35 @@ function plot(cv,which){
   x.setLineDash([]);
   if(S.vis.L)for(const [M,fill] of [[D.Ma,true],[D.Mr,false]]){if(!S.vis[fill?'a':'r']||!M.MF)continue;const m=M.MF;const py=which==='m'?Y(0):Y(m.f);x.beginPath();x.arc(X(m.w),py,5,0,7);x.lineWidth=1.6;x.strokeStyle=acc;x.fillStyle=fill?acc:col('--card');x.fill();x.stroke()}
   if(hover){x.strokeStyle=mute;x.lineWidth=1;x.beginPath();x.moveTo(X(hover),T);x.lineTo(X(hover),H-B);x.stroke()}
-  x.restore();cv._m={L,Rr,W,lo,hi};
+  x.restore();cv._m={L,Rr,W,lo,hi,T,B,H,y0,y1};drawH(cv,which,x,X,Y);
 }
+// ---------- controles sobre la gráfica: ganancia (↕) y esquinas del controlador (↔)
+let HND={cm:[],cf:[]},DRG=null,TP=null;
+function cAt(w,asy){const t=S.tipo,v=S.v;let m=20*Math.log10(v.Kp),f=0;
+  if(t.includes('I')){const x=Math.log10(w*v.Ti);if(asy){m-=20*Math.min(x,0);f+=-90+90*rampa(x)}else{m+=10*Math.log10(1+1/(w*v.Ti)**2);f+=Math.atan(w*v.Ti)*180/Math.PI-90}}
+  if(t.includes('D')){const x=Math.log10(w*v.Td);if(asy){m+=20*Math.max(x,0);f+=90*rampa(x)}else{m+=10*Math.log10(1+(w*v.Td)**2);f+=Math.atan(w*v.Td)*180/Math.PI}}
+  return [m,f]}
+function drawH(cv,which,x,X,Y){const hs=HND[cv.id]=[];if(!S.vis.C||!(S.vis.a||S.vis.r))return;const asy=S.vis.a,t=S.tipo,v=S.v,e=ETQ(t),m=cv._m;
+  const w0=S.w[0]*1.6,w1=S.w[S.w.length-1]/1.6,cl=w=>Math.min(w1,Math.max(w0,w)),inX=w=>w>=S.w[0]&&w<=S.w[S.w.length-1];
+  const cC=col('--cC'),card=col('--card'),ink=col('--ink');x.font='11.5px Geist,system-ui,sans-serif';
+  // esquinas
+  const cs=[];if(t.includes('I'))cs.push(['Ti',t==='PID'?'1/τᵢ':'1/Tᵢ']);if(t.includes('D'))cs.push(['Td',t==='PID'?'1/τd':'1/Td']);
+  for(const [k,lab] of cs){const w=1/v[k];if(!inX(w))continue;const [mg,fs]=cAt(w,asy),py=Y(which==='m'?mg:fs),px=X(w);if(py<m.T-2||py>m.H-m.B+2)continue;
+    x.fillStyle=cC;x.strokeStyle=card;x.lineWidth=2;x.beginPath();x.arc(px,py,6,0,7);x.fill();x.stroke();
+    x.fillStyle=cC;x.textAlign='center';x.fillText(lab+' ↔',px,which==='m'?py+19:py-11);hs.push({k,t:'w',x:px,y:py})}
+  if(which!=='m')return;
+  // ganancia: etiqueta sobre el tramo horizontal (o en medio de las esquinas)
+  const txt=`${e.Kp} ↕`,tw=x.measureText(txt).width+12,px=m.W-m.Rr-tw/2-3,wk=10**(m.lo+(px-m.L)/(m.W-m.L-m.Rr)*(m.hi-m.lo));
+  const py=Math.min(m.H-m.B-12,Math.max(m.T+12,Y(cAt(wk,asy)[0])));
+  x.fillStyle=card;x.strokeStyle=cC;x.lineWidth=1.5;x.beginPath();x.rect(px-tw/2,py-11,tw,22);x.fill();x.stroke();x.fillStyle=cC;x.textAlign='center';x.fillText(txt,px,py+4);
+  hs.push({k:'Kp',t:'k',x:px,y:py,hw:tw/2,hh:11})}
+function hHit(cv,ev,tch){const r=cv.getBoundingClientRect(),px=ev.clientX-r.left,py=ev.clientY-r.top,pad=tch?10:3;let best=null,bd=1e9;
+  for(const h of HND[cv.id]||[]){let d;if(h.t==='k'){if(Math.abs(px-h.x)<=h.hw+pad&&Math.abs(py-h.y)<=h.hh+pad)d=50;else continue}else{d=Math.hypot(px-h.x,py-h.y);if(d>(tch?22:10))continue}if(d<bd){bd=d;best=h}}
+  return best}
+function setPar(k,val){const [a,b]=S.rng[k];val=Math.min(b,Math.max(a,val));S.v[k]=val;const r=$('r'+k),n=$('n'+k);if(r)r.value=Math.log10(val);if(n)n.value=+val.toPrecision(4);draw(false)}
+function dragMove(ev){const cv=DRG.cv,m=cv._m,r=cv.getBoundingClientRect();
+  if(DRG.h.t==='k'){const dy=ev.clientY-DRG.y0,ddb=-dy*(m.y1-m.y0)/(m.H-m.T-m.B);DRG.y0=ev.clientY;setPar('Kp',S.v.Kp*10**(ddb/20))}
+  else{const px=Math.min(m.W-m.Rr,Math.max(m.L,ev.clientX-r.left)),w=10**(m.lo+(px-m.L)/(m.W-m.L-m.Rr)*(m.hi-m.lo));setPar(DRG.h.k,1/w)}}
 function sup(d){const s='⁰¹²³⁴⁵⁶⁷⁸⁹';return (d<0?'⁻':'')+String(Math.abs(d)).split('').map(c=>s[+c]).join('')}
 const fmt=(v,n=3)=>Number.isFinite(v)?(+v.toPrecision(n)).toString().replace('.',LANG==='es'?',':'.'):'—';
 function out(){
@@ -345,7 +375,17 @@ function onMove(ev){const cv=ev.currentTarget,m=cv._m;if(!m||!D)return;const r=c
   const i=Math.min(S.w.length-1,Math.max(0,Math.round(Math.log10(hover/S.w[0])/Math.log10(S.w[S.w.length-1]/S.w[0])*(S.w.length-1))));
   const p=(k,n)=>`${n}: ${fmt(D[k].mA[i],3)} dB, ${fmt(D[k].fA[i],4)}° (${tr('tipRe')} ${fmt(D[k].mR[i],3)} dB, ${fmt(D[k].fR[i],4)}°)`;
   $('tip').innerHTML=`ω = ${fmt(S.w[i],3)} rad/s<br>`+[['g','G'],['c','C'],['l',tr('L')]].map(([k,n])=>p(k,n)).join('<br>')}
-for(const cv of [cm,cf]){cv.addEventListener('pointermove',onMove);cv.addEventListener('pointerleave',()=>{hover=null;plot(cm,'m');plot(cf,'f')})}
+for(const cv of [cm,cf]){
+  cv.addEventListener('touchstart',ev=>{const t=ev.touches[0];if(ev.touches.length===1&&hHit(cv,{clientX:t.clientX,clientY:t.clientY},true))ev.preventDefault()},{passive:false});
+  cv.addEventListener('pointerdown',ev=>{const h=hHit(cv,ev,ev.pointerType!=='mouse');if(h){DRG={cv,h,y0:ev.clientY,v0:S.v.Kp};cv.setPointerCapture(ev.pointerId);cv.style.cursor=h.t==='k'?'ns-resize':'ew-resize';hover=null;$('tip').textContent='';ev.preventDefault();return}
+    if(ev.pointerType!=='mouse')TP={x:ev.clientX,y:ev.clientY,h:false}});
+  cv.addEventListener('pointermove',ev=>{if(DRG){if(DRG.cv===cv)dragMove(ev);return}
+    if(ev.pointerType!=='mouse'){if(!TP)return;const dx=ev.clientX-TP.x,dy=ev.clientY-TP.y;if(!TP.h){if(Math.abs(dx)>6&&Math.abs(dx)>1.5*Math.abs(dy))TP.h=true;else return}onMove(ev);return}
+    if(ev.pointerType==='mouse'){const h=hHit(cv,ev,false);cv.style.cursor=h?(h.t==='k'?'ns-resize':'ew-resize'):''}onMove(ev)});
+  const end=()=>{if(DRG&&DRG.cv===cv){DRG=null;cv.style.cursor='';draw(true)}};
+  cv.addEventListener('pointerup',ev=>{if(TP&&!TP.h&&ev.pointerType!=='mouse'&&Math.hypot(ev.clientX-TP.x,ev.clientY-TP.y)<8)onMove(ev);TP=null;end()});
+  cv.addEventListener('pointercancel',()=>{TP=null;end()});
+  cv.addEventListener('pointerleave',ev=>{if(DRG||ev.pointerType!=='mouse')return;hover=null;plot(cm,'m');plot(cf,'f');$('tip').textContent=''})}
 const ro=new ResizeObserver(()=>{if(D){plot(cm,'m');plot(cf,'f')}});ro.observe(cm);
 applyI18n();window.onLang=()=>{buildSeg();setG()};
 buildSeg();setG();

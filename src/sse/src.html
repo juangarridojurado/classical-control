@@ -60,7 +60,7 @@ small{color:var(--mute);font-size:12px}
 </style>
 <header>
 <h1 data-i18n="h1">Errores en régimen permanente</h1>
-<p data-i18n="sub">Elige la entrada y el tipo del sistema y mira cuánto error queda cuando la respuesta se asienta. Compara lo que se mide en la simulación con las constantes de error K<sub>p</sub>, K<sub>v</sub> y K<sub>a</sub>.</p>
+<p data-i18n="sub">Elige la entrada de referencia y el tipo del sistema y mira cuánto error queda cuando la respuesta se asienta. Compara lo que se mide en la simulación con las constantes de error K<sub>p</sub>, K<sub>v</sub> y K<sub>a</sub>.</p>
 </header>
 <main>
 <div class="left">
@@ -71,7 +71,7 @@ small{color:var(--mute);font-size:12px}
   <canvas id="c2" aria-label="" data-i18n-aria="eT"></canvas>
 </section>
 <section class="panel">
-  <h2 data-i18n="tabT">Error en régimen permanente según el tipo y la entrada</h2>
+  <h2 data-i18n="tabT">Error en régimen permanente ante la referencia, según el tipo y la entrada</h2>
   <table class="tt" id="tt"></table>
 </section>
 </div>
@@ -254,7 +254,7 @@ $('nA').value=S.A;$('nA').addEventListener('change',()=>{const v=parseFloat($('n
 window.onLang=()=>{if(S.G)update()};
 applyI18n();syncIn();
 setG(EJ[0][1],'t0');
-const ro=new ResizeObserver(()=>S.G&&update());ro.observe($('c1'));
+const ro=new ResizeObserver(((f,r=0)=>()=>{cancelAnimationFrame(r);r=requestAnimationFrame(()=>f())})(()=>S.G&&update()));ro.observe($('c1'));
 }
 </script>
 </body>

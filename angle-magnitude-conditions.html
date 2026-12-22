@@ -79,7 +79,7 @@ main{max-width:1300px;margin:auto;padding:6px 16px 20px;display:grid;grid-templa
 @media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 canvas{width:100%;display:block}
-#cs{height:clamp(340px,calc(100vh - 330px),600px);touch-action:none;cursor:crosshair}
+#cs{height:clamp(340px,calc(100vh - 330px),600px);cursor:crosshair}
 .left{display:grid;gap:10px;align-content:start}
 .duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 @media(max-width:700px){.duo{grid-template-columns:1fr}}
@@ -104,7 +104,9 @@ table.t{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeri
 .verd.ok{color:var(--cA)}.verd.no{color:var(--acc)}
 .note{font-size:12.5px;color:var(--mute);margin:4px 0 0}
 .err{color:var(--acc);font-size:12.5px}
-.sp{display:grid;grid-template-columns:22px 62px 90px;gap:6px;align-items:center;margin-top:4px;font-size:14px}
+.sp{display:grid;grid-template-columns:22px minmax(0,1fr) minmax(0,1fr);gap:6px 12px;align-items:center;margin-top:4px;font-size:14px}
+.sp label{display:grid;grid-template-columns:44px minmax(0,1fr) 14px;gap:4px;align-items:center}
+.sp input[type=number]{width:100%;min-width:0}.sp span{color:var(--mute);font-size:12.5px}.sph small{color:var(--mute)}
 .sp input[type=checkbox]{width:18px;height:18px}
 .t td.ok{color:var(--cA);font-weight:600}.t td.ko{color:var(--acc);font-weight:600}
 </style>
@@ -123,11 +125,11 @@ table.t{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeri
 <div class="duo">
   <section class="panel">
     <h2 data-i18n="specs">Especificaciones</h2>
-    <div class="sp"><input type="checkbox" id="cXi" checked><b>ξ ≥</b><input type="number" id="vXi" step="0.05" min="0" max="1"></div>
-    <div class="sp"><input type="checkbox" id="cWn"><b>ω<sub>n</sub> ≥</b><input type="number" id="vWn" step="0.1" min="0"></div>
-    <div class="sp"><input type="checkbox" id="cTp"><b>t<sub>p</sub> ≤</b><input type="number" id="vTp" step="0.1" min="0"></div>
-    <div class="sp"><input type="checkbox" id="cTr"><b>t<sub>r</sub> ≤</b><input type="number" id="vTr" step="0.1" min="0"></div>
-    <div class="sp"><input type="checkbox" id="cTs"><b>t<sub>s</sub> ≤</b><input type="number" id="vTs" step="0.1" min="0"></div>
+    <div class="sp sph"><span></span><small data-i18n="spT">Respuesta temporal</small><small data-i18n="spS">Plano s</small></div>
+    <div class="sp"><input type="checkbox" id="cXi" checked aria-label="Mp / ξ"><label><b>M<sub>p</sub> ≤</b><input type="number" id="vMp" step="1" min="0" max="100"><span>%</span></label><label><b>ξ ≥</b><input type="number" id="vXi" step="0.05" min="0" max="1"><span></span></label></div>
+    <div class="sp"><input type="checkbox" id="cWd" aria-label="tp / ωd"><label><b>t<sub>p</sub> ≤</b><input type="number" id="vTp" step="0.1" min="0"><span>s</span></label><label><b>ω<sub>d</sub> ≥</b><input type="number" id="vWd" step="0.1" min="0"><span></span></label></div>
+    <div class="sp"><input type="checkbox" id="cWn" aria-label="tr / ωn"><label><b>t<sub>r</sub> ≤</b><input type="number" id="vTr" step="0.1" min="0"><span>s</span></label><label><b>ω<sub>n</sub> ≥</b><input type="number" id="vWn" step="0.1" min="0"><span></span></label></div>
+    <div class="sp"><input type="checkbox" id="cSg" aria-label="ts / σ"><label><b>t<sub>s</sub> ≤</b><input type="number" id="vTs" step="0.1" min="0"><span>s</span></label><label><b>σ ≥</b><input type="number" id="vSg" step="0.1" min="0"><span></span></label></div>
     <small data-i18n="spN">Líneas discontinuas en el plano s y zona que no cumple sombreada: ξ (semirrectas), ω<sub>n</sub> y t<sub>r</sub> ≈ 1,8/ω<sub>n</sub> (circunferencias), t<sub>p</sub> = π/ω<sub>d</sub> (rectas horizontales) y t<sub>s</sub> ≈ 4/σ (recta vertical).</small>
   </section>
   <section class="panel">
@@ -145,7 +147,7 @@ table.t{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeri
     <label class="chk"><input type="checkbox" id="lr"><span data-i18n="lr">Ver el lugar de las raíces (K &gt; 0)</span></label>
   </div>
   <div class="panel">
-    <div class="pt"><b>s₀ = </b><input type="number" id="nS" step="any"><span>+ j</span><input type="number" id="nW" step="any"></div>
+    <div class="pt"><b>s₀ = </b><input type="number" id="nS" step="0.1"><span>+ j</span><input type="number" id="nW" step="0.1"></div>
     <button type="button" class="btn" id="sn" data-i18n="snap" style="width:100%;margin-top:8px">Llevar s₀ al punto del lugar más cercano</button>
   </div>
   <div class="panel">
@@ -164,7 +166,7 @@ Object.assign(I18N.es,{h1:'Condiciones de módulo y argumento',
  sub:'Mueve el punto de prueba s₀ por el plano s. Pertenece al lugar de las raíces si los ángulos de los vectores desde los ceros menos los de los polos suman ±180°; la condición de módulo da entonces la K con la que s₀ es un polo en lazo cerrado.',
  sp:'Plano s',drag:'pulsa o arrastra para mover s₀',csa:'Plano s con los polos, los ceros y el punto de prueba',sys:'Sistema',lr:'Ver el lugar de las raíces (K &gt; 0)',
  snap:'Llevar s₀ al punto del lugar más cercano',ea:'Dos polos',eb:'Tres polos',ec:'Dos polos y un cero',ed:'Polos complejos y un cero',
- ang:'Ángulo',specs:'Especificaciones',spR:'s₀ frente a las especificaciones',spN:'Líneas discontinuas en el plano s y zona que no cumple sombreada: ξ (semirrectas), ω<sub>n</sub> y t<sub>r</sub> ≈ 1.8/ω<sub>n</sub> (circunferencias), t<sub>p</sub> = π/ω<sub>d</sub> (rectas horizontales) y t<sub>s</sub> ≈ 4/σ (recta vertical). Los valores de s₀ suponen que es el par de polos dominante.',len:'Longitud',argC:'Condición de argumento',tgt:'Debe ser un múltiplo impar de 180°: el más cercano es',errL:'diferencia',
+ ang:'Ángulo',specs:'Especificaciones',spR:'s₀ frente a las especificaciones',spN:'Cada fila puede darse como especificación de la respuesta temporal o en el plano s: al cambiar una, cambia la otra (M<sub>p</sub> ↔ ξ, ω<sub>d</sub> = π/t<sub>p</sub>, ω<sub>n</sub> ≈ 1.8/t<sub>r</sub>, σ ≈ 4/t<sub>s</sub>). Líneas discontinuas en el plano s y zona que no cumple sombreada: ξ (semirrectas), ω<sub>d</sub> (rectas horizontales), ω<sub>n</sub> (circunferencia) y σ (recta vertical). Los valores de s₀ suponen que es el par de polos dominante.',spT:'Respuesta temporal',spS:'Plano s',len:'Longitud',argC:'Condición de argumento',tgt:'Debe ser un múltiplo impar de 180°: el más cercano es',errL:'diferencia',
  yes:'s₀ pertenece al lugar de las raíces',no:'s₀ no pertenece al lugar de las raíces',modC:'Condición de módulo',
  modN:'Como s₀ no cumple la condición de argumento, esta K no hace que s₀ sea un polo en lazo cerrado.',chk:'Polos en lazo cerrado con K = {k}',
  eInv:'Expresión no válida',eExp:'Exponente no válido',eInc:'Expresión incompleta',ePar:'Falta un paréntesis',eSym:'Símbolo inesperado: ',eEnd:'Sobra algo al final',eDen:'Denominador nulo',eNum:'Numerador nulo',
@@ -173,13 +175,13 @@ Object.assign(I18N.en,{h1:'Magnitude and angle conditions',
  sub:'Move the test point s₀ around the s-plane. It belongs to the root locus if the angles of the vectors from the zeros minus those from the poles add up to ±180°; the magnitude condition then gives the K for which s₀ is a closed-loop pole.',
  sp:'s-plane',drag:'click or drag to move s₀',csa:'s-plane with the poles, zeros and test point',sys:'System',lr:'Show the root locus (K &gt; 0)',
  snap:'Move s₀ to the nearest point of the locus',ea:'Two poles',eb:'Three poles',ec:'Two poles and a zero',ed:'Complex poles and a zero',
- ang:'Angle',specs:'Specifications',spR:'s₀ against the specifications',spN:'Dashed lines on the s-plane and the non-compliant region shaded: ζ (rays), ω<sub>n</sub> and t<sub>r</sub> ≈ 1.8/ω<sub>n</sub> (circles), t<sub>p</sub> = π/ω<sub>d</sub> (horizontal lines) and t<sub>s</sub> ≈ 4/σ (vertical line). The values for s₀ assume it is the dominant pole pair.',len:'Length',argC:'Angle condition',tgt:'It must be an odd multiple of 180°: the nearest is',errL:'difference',
+ ang:'Angle',specs:'Specifications',spR:'s₀ against the specifications',spN:'Each row can be given as a time-response specification or on the s-plane: changing one updates the other (M<sub>p</sub> ↔ ζ, ω<sub>d</sub> = π/t<sub>p</sub>, ω<sub>n</sub> ≈ 1.8/t<sub>r</sub>, σ ≈ 4/t<sub>s</sub>). Dashed lines on the s-plane and the non-compliant region shaded: ζ (rays), ω<sub>d</sub> (horizontal lines), ω<sub>n</sub> (circle) and σ (vertical line). The values for s₀ assume it is the dominant pole pair.',spT:'Time response',spS:'s-plane',len:'Length',argC:'Angle condition',tgt:'It must be an odd multiple of 180°: the nearest is',errL:'difference',
  yes:'s₀ belongs to the root locus',no:'s₀ does not belong to the root locus',modC:'Magnitude condition',
  modN:'Since s₀ does not satisfy the angle condition, this K does not make s₀ a closed-loop pole.',chk:'Closed-loop poles with K = {k}',
  eInv:'Invalid expression',eExp:'Invalid exponent',eInc:'Incomplete expression',ePar:'Missing parenthesis',eSym:'Unexpected symbol: ',eEnd:'Unexpected text at the end',eDen:'Zero denominator',eNum:'Zero numerator',
  eProp:'G(s) must be proper (numerator degree ≤ denominator degree)',eOrd:'At most order 8',ePole:'G(s) needs at least one pole'});
-I18N.es.help="<div><h3>Objetivo</h3><p>Comprobar con un punto de prueba s₀ las dos condiciones del lugar de las raíces: la de argumento (¿pertenece s₀ al lugar?) y la de módulo (¿con qué K?).</p></div><div><h3>Cómo se usa</h3><ol><li>Elige un ejemplo o escribe G(s).</li><li>Mueve s₀ arrastrando en el plano s o escribiendo su valor.</li><li>Mira los vectores desde cada polo y cero, con sus ángulos y longitudes.</li><li>Lee a la derecha la condición de argumento y, si se cumple, la K de la condición de módulo.</li><li>Activa especificaciones debajo del plano para ver la zona que las cumple.</li></ol></div><div><h3>Prueba esto</h3><ul><li>Mueve s₀ hasta que la suma de ángulos dé −180°: s₀ se pone en verde.</li><li>Pulsa «Llevar s₀ al punto del lugar más cercano» y comprueba que con esa K s₀ es un polo en lazo cerrado.</li><li>Con «Dos polos», recorre la recta vertical que pasa por el punto medio de los polos: todos sus puntos cumplen el argumento.</li><li>Activa ξ ≥ 0,5 y el lugar de las raíces: busca dónde lo corta y qué K hace falta.</li></ul></div>";I18N.en.help="<div><h3>Purpose</h3><p>Check with a test point s₀ the two root-locus conditions: the angle condition (does s₀ belong to the locus?) and the magnitude condition (for which K?).</p></div><div><h3>How to use it</h3><ol><li>Choose an example or type G(s).</li><li>Move s₀ by dragging on the s-plane or by typing its value.</li><li>Look at the vectors from each pole and zero, with their angles and lengths.</li><li>Read on the right the angle condition and, if it holds, the K from the magnitude condition.</li><li>Turn on specifications below the plane to see the region that meets them.</li></ol></div><div><h3>Try this</h3><ul><li>Move s₀ until the angles add up to −180°: s₀ turns green.</li><li>Click «Move s₀ to the nearest point of the locus» and check that with that K, s₀ is a closed-loop pole.</li><li>With «Two poles», move along the vertical line through the midpoint of the poles: every point on it meets the angle condition.</li><li>Turn on ζ ≥ 0.5 and the root locus: find where they cross and which K is needed.</li></ul></div>";
-Object.assign(I18N.zh,{"eInv": "表达式无效", "eExp": "指数无效", "eInc": "表达式不完整", "ePar": "缺少括号", "eSym": "意外的符号：", "eEnd": "末尾有多余内容", "eDen": "分母为零", "eProp": "G(s) 必须是真有理函数（分子阶次 ≤ 分母阶次）", "eOrd": "最多 8 阶", "ePole": "G(s) 至少需要一个极点", "title": "幅值条件与相角条件", "h1": "幅值条件与相角条件", "sub": "在 s 平面上移动测试点 s₀。如果从各零点出发的向量角之和减去从各极点出发的向量角之和等于 ±180°，它就属于根轨迹；此时幅值条件给出使 s₀ 成为闭环极点的 K。", "sp": "s 平面", "drag": "点击或拖动以移动 s₀", "csa": "带极点、零点和测试点的 s 平面", "sys": "系统", "lr": "显示根轨迹 (K &gt; 0)", "snap": "把 s₀ 移到根轨迹上最近的点", "ea": "两个极点", "eb": "三个极点", "ec": "两个极点和一个零点", "ed": "复数极点和一个零点", "ang": "角度", "specs": "性能指标", "spR": "s₀ 与性能指标的对照", "spN": "s 平面上的虚线和不满足要求的阴影区域：ζ（射线）、ω<sub>n</sub> 和 t<sub>r</sub> ≈ 1.8/ω<sub>n</sub>（圆）、t<sub>p</sub> = π/ω<sub>d</sub>（水平线）以及 t<sub>s</sub> ≈ 4/σ（竖线）。s₀ 的数值假定它是主导极点对。", "len": "长度", "argC": "相角条件", "tgt": "必须是 180° 的奇数倍：最接近的是", "errL": "差值", "yes": "s₀ 属于根轨迹", "no": "s₀ 不属于根轨迹", "modC": "幅值条件", "modN": "由于 s₀ 不满足相角条件，这个 K 不能使 s₀ 成为闭环极点。", "chk": "K = {k} 时的闭环极点", "eNum": "分子为零", "help": "<div><h3>目的</h3><p>用测试点 s₀ 检验根轨迹的两个条件：相角条件（s₀ 是否属于根轨迹？）和幅值条件（对应哪个 K？）。</p></div><div><h3>用法</h3><ol><li>选择一个示例或输入 G(s)。</li><li>在 s 平面上拖动或直接输入数值来移动 s₀。</li><li>观察从每个极点和零点出发的向量及其角度和长度。</li><li>在右侧读出相角条件；若满足，再读出由幅值条件得到的 K。</li><li>打开平面下方的性能指标，查看满足要求的区域。</li></ol></div><div><h3>试一试</h3><ul><li>移动 s₀ 直到各角度之和为 −180°：s₀ 变成绿色。</li><li>点击「把 s₀ 移到根轨迹上最近的点」，验证在该 K 下 s₀ 是闭环极点。</li><li>在「两个极点」中，沿通过两极点中点的竖线移动：线上每一点都满足相角条件。</li><li>打开 ζ ≥ 0.5 和根轨迹：找出它们的交点以及所需的 K。</li></ul></div>"});
+I18N.es.help="<div><h3>Objetivo</h3><p>Comprobar con un punto de prueba s₀ las dos condiciones del lugar de las raíces: la de argumento (¿pertenece s₀ al lugar?) y la de módulo (¿con qué K?).</p></div><div><h3>Cómo se usa</h3><ol><li>Elige un ejemplo o escribe G(s).</li><li>Mueve s₀ arrastrando en el plano s (en el móvil, empieza el arrastre sobre el punto) o escribiendo su valor.</li><li>Mira los vectores desde cada polo y cero, con sus ángulos y longitudes.</li><li>Lee a la derecha la condición de argumento y, si se cumple, la K de la condición de módulo.</li><li>Activa especificaciones debajo del plano para ver la zona que las cumple; cada una se puede dar en la respuesta temporal (M<sub>p</sub>, t<sub>p</sub>, t<sub>r</sub>, t<sub>s</sub>) o en el plano s (ξ, ω<sub>d</sub>, ω<sub>n</sub>, σ).</li></ol></div><div><h3>Prueba esto</h3><ul><li>Mueve s₀ hasta que la suma de ángulos dé −180°: s₀ se pone en verde.</li><li>Pulsa «Llevar s₀ al punto del lugar más cercano» y comprueba que con esa K s₀ es un polo en lazo cerrado.</li><li>Con «Dos polos», recorre la recta vertical que pasa por el punto medio de los polos: todos sus puntos cumplen el argumento.</li><li>Activa ξ ≥ 0,5 y el lugar de las raíces: busca dónde lo corta y qué K hace falta.</li></ul></div>";I18N.en.help="<div><h3>Purpose</h3><p>Check with a test point s₀ the two root-locus conditions: the angle condition (does s₀ belong to the locus?) and the magnitude condition (for which K?).</p></div><div><h3>How to use it</h3><ol><li>Choose an example or type G(s).</li><li>Move s₀ by dragging on the s-plane (on a phone, start the drag on the point) or by typing its value.</li><li>Look at the vectors from each pole and zero, with their angles and lengths.</li><li>Read on the right the angle condition and, if it holds, the K from the magnitude condition.</li><li>Turn on specifications below the plane to see the region that meets them; each one can be given in the time response (M<sub>p</sub>, t<sub>p</sub>, t<sub>r</sub>, t<sub>s</sub>) or on the s-plane (ζ, ω<sub>d</sub>, ω<sub>n</sub>, σ).</li></ol></div><div><h3>Try this</h3><ul><li>Move s₀ until the angles add up to −180°: s₀ turns green.</li><li>Click «Move s₀ to the nearest point of the locus» and check that with that K, s₀ is a closed-loop pole.</li><li>With «Two poles», move along the vertical line through the midpoint of the poles: every point on it meets the angle condition.</li><li>Turn on ζ ≥ 0.5 and the root locus: find where they cross and which K is needed.</li></ul></div>";
+Object.assign(I18N.zh,{"eInv": "表达式无效", "eExp": "指数无效", "eInc": "表达式不完整", "ePar": "缺少括号", "eSym": "意外的符号：", "eEnd": "末尾有多余内容", "eDen": "分母为零", "eProp": "G(s) 必须是真有理函数（分子阶次 ≤ 分母阶次）", "eOrd": "最多 8 阶", "ePole": "G(s) 至少需要一个极点", "title": "幅值条件与相角条件", "h1": "幅值条件与相角条件", "sub": "在 s 平面上移动测试点 s₀。如果从各零点出发的向量角之和减去从各极点出发的向量角之和等于 ±180°，它就属于根轨迹；此时幅值条件给出使 s₀ 成为闭环极点的 K。", "sp": "s 平面", "drag": "点击或拖动以移动 s₀", "csa": "带极点、零点和测试点的 s 平面", "sys": "系统", "lr": "显示根轨迹 (K &gt; 0)", "snap": "把 s₀ 移到根轨迹上最近的点", "ea": "两个极点", "eb": "三个极点", "ec": "两个极点和一个零点", "ed": "复数极点和一个零点", "ang": "角度", "specs": "性能指标", "spR": "s₀ 与性能指标的对照", "spN": "每一行既可以用时间响应指标给出，也可以用 s 平面指标给出：修改其中一个，另一个随之更新（M<sub>p</sub> ↔ ζ，ω<sub>d</sub> = π/t<sub>p</sub>，ω<sub>n</sub> ≈ 1.8/t<sub>r</sub>，σ ≈ 4/t<sub>s</sub>）。s 平面上的虚线和不满足要求的阴影区域：ζ（射线）、ω<sub>d</sub>（水平线）、ω<sub>n</sub>（圆）和 σ（竖线）。s₀ 的数值假定它是主导极点对。", "len": "长度", "argC": "相角条件", "tgt": "必须是 180° 的奇数倍：最接近的是", "errL": "差值", "yes": "s₀ 属于根轨迹", "no": "s₀ 不属于根轨迹", "modC": "幅值条件", "modN": "由于 s₀ 不满足相角条件，这个 K 不能使 s₀ 成为闭环极点。", "chk": "K = {k} 时的闭环极点", "eNum": "分子为零", "help": "<div><h3>目的</h3><p>用测试点 s₀ 检验根轨迹的两个条件：相角条件（s₀ 是否属于根轨迹？）和幅值条件（对应哪个 K？）。</p></div><div><h3>用法</h3><ol><li>选择一个示例或输入 G(s)。</li><li>在 s 平面上拖动（在手机上，从该点开始拖动）或直接输入数值来移动 s₀。</li><li>观察从每个极点和零点出发的向量及其角度和长度。</li><li>在右侧读出相角条件；若满足，再读出由幅值条件得到的 K。</li><li>打开平面下方的性能指标，查看满足要求的区域；每个指标既可以用时间响应给出（M<sub>p</sub>、t<sub>p</sub>、t<sub>r</sub>、t<sub>s</sub>），也可以用 s 平面给出（ζ、ω<sub>d</sub>、ω<sub>n</sub>、σ）。</li></ol></div><div><h3>试一试</h3><ul><li>移动 s₀ 直到各角度之和为 −180°：s₀ 变成绿色。</li><li>点击「把 s₀ 移到根轨迹上最近的点」，验证在该 K 下 s₀ 是闭环极点。</li><li>在「两个极点」中，沿通过两极点中点的竖线移动：线上每一点都满足相角条件。</li><li>打开 ζ ≥ 0.5 和根轨迹：找出它们的交点以及所需的 K。</li></ul></div>", "spT": "时间响应", "spS": "s 平面"});
 </script>
 <script>
 I18N.es.shT='Compartir este caso: enlace y QR';I18N.en.shT='Share this case: link and QR code';
@@ -259,7 +261,17 @@ function nice(r){const p=10**Math.floor(Math.log10(r)),f=r/p;return (f<1.5?1:f<3
 function prep(cv){const dpr=devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
   const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);return [x,W,H]}
 let PX=null;
-function draw(){if(!S.G)return;const [x,W,H]=prep($('cs'));const D=S.dom,p=10,sc=Math.min((W-2*p)/(D.x1-D.x0),(H-2*p)/(2*D.y)),cx=W/2-(D.x0+D.x1)/2*sc,cy=H/2,X=v=>cx+v*sc,Y=v=>cy-v*sc;PX={cx,cy,sc};
+// ampliación automática del plano: líneas de las especificaciones activas y s₀ cerca del borde (solo crece; se reinicia al cambiar de G)
+function grow(withS){const SP=specs();let {x0,x1,y}=S.dom;
+  if(SP.wd!=null)y=Math.max(y,SP.wd*1.2);
+  if(SP.wn!=null){x0=Math.min(x0,-SP.wn*1.15);y=Math.max(y,SP.wn*1.15)}
+  if(SP.sg!=null)x0=Math.min(x0,-SP.sg*1.2);
+  if(withS&&PX){const s=S.s,vx0=-PX.cx/PX.sc,vx1=(PX.W-PX.cx)/PX.sc,vy=PX.cy/PX.sc,wx=vx1-vx0;
+    if(s[0]<vx0+0.08*wx)x0=Math.min(x0,s[0]-0.25*wx);
+    if(s[0]>vx1-0.08*wx)x1=Math.max(x1,s[0]+0.25*wx);
+    if(Math.abs(s[1])>0.92*vy)y=Math.max(y,Math.abs(s[1])+0.25*vy)}
+  S.dom={x0,x1,y}}
+function draw(){if(!S.G)return;const [x,W,H]=prep($('cs'));const D=S.dom,p=10,sc=Math.min((W-2*p)/(D.x1-D.x0),(H-2*p)/(2*D.y)),cx=W/2-(D.x0+D.x1)/2*sc,cy=H/2,X=v=>cx+v*sc,Y=v=>cy-v*sc;PX={cx,cy,sc,W,H};
   const line2=col('--line2'),mute=col('--mute'),ink=col('--ink'),acc=col('--acc'),cB=col('--cB'),cA=col('--cA'),cR=col('--cR');
   x.fillStyle=col('--bg');x.fillRect(0,0,W,H);const xr0=-cx/sc,xr1=(W-cx)/sc,yr=H/2/sc,st=nice((xr1-xr0)/8);
   x.strokeStyle=line2;x.lineWidth=1;for(let v=Math.ceil(xr0/st)*st;v<=xr1;v+=st){x.beginPath();x.moveTo(X(v),0);x.lineTo(X(v),H);x.stroke()}
@@ -271,16 +283,16 @@ function draw(){if(!S.G)return;const [x,W,H]=prep($('cs'));const D=S.dom,p=10,sc
   // especificaciones: zona que no cumple (sombreada) y líneas discontinuas
   const SP=specs();if(SP.any&&x.canvas.width>0&&x.canvas.height>0){const oc=document.createElement('canvas');oc.width=x.canvas.width;oc.height=x.canvas.height;const o=oc.getContext('2d');const dpr=devicePixelRatio||1;o.setTransform(dpr,0,0,dpr,0,0);o.fillStyle=acc;
     if(SP.xi!=null){const th=Math.acos(Math.min(1,SP.xi)),big=4*Math.max(W,H)/sc;o.beginPath();o.moveTo(X(0),Y(0));for(let k=0;k<=60;k++){const a=-(Math.PI-th)+k*2*(Math.PI-th)/60;o.lineTo(X(big*Math.cos(a)),Y(big*Math.sin(a)))}o.closePath();o.fill()}
-    for(const w of [SP.wn,SP.wr])if(w!=null){o.beginPath();o.arc(X(0),Y(0),w*sc,Math.PI/2,3*Math.PI/2);o.closePath();o.fill()}
+    if(SP.wn!=null){const w=SP.wn;o.beginPath();o.arc(X(0),Y(0),w*sc,Math.PI/2,3*Math.PI/2);o.closePath();o.fill()}
     if(SP.wd!=null)o.fillRect(0,Y(SP.wd),W,2*SP.wd*sc);
     if(SP.sg!=null)o.fillRect(X(-SP.sg),0,W-X(-SP.sg),H);o.fillRect(X(0),0,W-X(0),H);
     x.save();x.globalAlpha=0.1;x.drawImage(oc,0,0,oc.width,oc.height,0,0,W,H);x.restore();
     x.strokeStyle=acc;x.fillStyle=acc;x.lineWidth=1.3;x.setLineDash([6,4]);x.font='11.5px Geist,system-ui,sans-serif';
     if(SP.xi!=null){const th=Math.acos(Math.min(1,SP.xi)),R=2*Math.max(W,H)/sc;for(const sg of [1,-1]){x.beginPath();x.moveTo(X(0),Y(0));x.lineTo(X(-R*Math.cos(th)),Y(sg*R*Math.sin(th)));x.stroke()}
-      const rl=0.8*Math.min(-xr0,yr);x.textAlign='right';x.fillText('ξ = '+num(SP.xi),X(-rl*Math.cos(th))-4,Y(rl*Math.sin(th))-4)}
-    for(const [w,l] of [[SP.wn,'ωₙ = '+num(SP.wn)],[SP.wr,'tᵣ = '+num(SP.tr)+' s']])if(w!=null){x.beginPath();x.arc(X(0),Y(0),w*sc,Math.PI/2,3*Math.PI/2);x.stroke();x.textAlign='right';x.fillText(l,X(-w*0.71)-3,Y(w*0.71)-3)}
-    if(SP.wd!=null){for(const sg of [1,-1]){x.beginPath();x.moveTo(0,Y(sg*SP.wd));x.lineTo(X(0),Y(sg*SP.wd));x.stroke()}x.textAlign='left';x.fillText('tₚ = '+num(SP.tp)+' s',6,Y(SP.wd)-4)}
-    if(SP.sg!=null){x.beginPath();x.moveTo(X(-SP.sg),0);x.lineTo(X(-SP.sg),H);x.stroke();x.textAlign='left';x.fillText('tₛ = '+num(SP.ts)+' s',X(-SP.sg)+4,14)}
+      const rl=0.8*Math.min(-xr0,yr);x.textAlign='right';x.fillText('ξ = '+num(SP.xi)+(SP.mp!=null?' (Mₚ = '+num(SP.mp)+' %)':''),X(-rl*Math.cos(th))-4,Y(rl*Math.sin(th))-4)}
+    if(SP.wn!=null){const w=SP.wn,l='ωₙ = '+num(SP.wn)+(SP.tr?' (tᵣ = '+num(SP.tr)+' s)':'');x.beginPath();x.arc(X(0),Y(0),w*sc,Math.PI/2,3*Math.PI/2);x.stroke();x.textAlign='right';x.fillText(l,X(-w*0.71)-3,Y(w*0.71)-3)}
+    if(SP.wd!=null){for(const sg of [1,-1]){x.beginPath();x.moveTo(0,Y(sg*SP.wd));x.lineTo(X(0),Y(sg*SP.wd));x.stroke()}x.textAlign='left';x.fillText('ωd = '+num(SP.wd)+(SP.tp?' (tₚ = '+num(SP.tp)+' s)':''),6,Y(SP.wd)-4)}
+    if(SP.sg!=null){x.beginPath();x.moveTo(X(-SP.sg),0);x.lineTo(X(-SP.sg),H);x.stroke();x.textAlign='left';x.fillText('σ = '+num(SP.sg)+(SP.ts?' (tₛ = '+num(SP.ts)+' s)':''),X(-SP.sg)+4,14)}
     x.setLineDash([])}
   if($('lr').checked){x.fillStyle=cR;for(const [re,im] of S.loc){x.fillRect(X(re)-1,Y(im)-1,2,2)}}
   const E=evalAt(S.s),s=S.s;
@@ -296,18 +308,17 @@ function draw(){if(!S.G)return;const [x,W,H]=prep($('cs'));const D=S.dom,p=10,sc
   const ok=Math.abs(deg(E.err))<0.5;x.fillStyle=ok?cA:acc;x.strokeStyle=col('--card');x.lineWidth=2;x.beginPath();x.arc(X(s[0]),Y(s[1]),7,0,7);x.fill();x.stroke();
   x.fillStyle=ink;x.font='600 12.5px Geist,system-ui,sans-serif';x.textAlign='left';x.fillText('s₀',X(s[0])+10,Y(s[1])-8);
   panel(E)}
-function specs(){const v=id=>{const n=parseFloat($('v'+id).value);return $('c'+id).checked&&n>0?n:null};const xi=v('Xi'),wn=v('Wn'),tp=v('Tp'),tr=v('Tr'),ts=v('Ts');
-  return {xi:xi!=null?Math.min(xi,0.999):null,wn,tp,wd:tp?Math.PI/tp:null,tr,wr:tr?1.8/tr:null,ts,sg:ts?4/ts:null,any:[xi,wn,tp,tr,ts].some(q=>q!=null)}}
+function specs(){const on=id=>$('c'+id).checked,v=id=>{const n=parseFloat($('v'+id).value);return n>0?n:null};
+  const xi=on('Xi')?v('Xi'):null,wd=on('Wd')?v('Wd'):null,wn=on('Wn')?v('Wn'):null,sg=on('Sg')?v('Sg'):null;
+  return {xi:xi!=null?Math.min(xi,0.999):null,wd,wn,sg,mp:xi!=null?v('Mp'):null,tp:wd!=null?v('Tp'):null,tr:wn!=null?v('Tr'):null,ts:sg!=null?v('Ts'):null,any:[xi,wd,wn,sg].some(q=>q!=null)}}
 function specTable(){const s=S.s,sg=-s[0],wd=Math.abs(s[1]),wn=Math.hypot(s[0],s[1]),xi=wn>0?sg/wn:0,SP=specs();
   const Mp=xi>0&&xi<1?100*Math.exp(-Math.PI*xi/Math.sqrt(1-xi*xi)):(xi>=1?0:null),tp=wd>1e-9?Math.PI/wd:null,tr=wn>0?1.8/wn:null,ts=sg>0?4/sg:null;
   const c=(on,ok)=>on?`<td class="${ok?'ok':'ko'}">${ok?'✓':'✗'}</td>`:'<td>—</td>';
   let h=`<tr><th></th><th>s₀</th><th></th></tr>`;
-  h+=`<tr><td>ξ</td><td>${num(xi)}</td>${c(SP.xi!=null,xi>=SP.xi)}</tr>`;
-  h+=`<tr><td>ω<sub>n</sub></td><td>${num(wn)} rad/s</td>${c(SP.wn!=null,wn>=SP.wn)}</tr>`;
-  h+=`<tr><td>t<sub>p</sub> = π/ω<sub>d</sub></td><td>${tp!=null?num(tp)+' s':'—'}</td>${c(SP.tp!=null,tp!=null&&tp<=SP.tp)}</tr>`;
-  h+=`<tr><td>t<sub>r</sub> ≈ 1.8/ω<sub>n</sub></td><td>${num(tr)} s</td>${c(SP.tr!=null,tr<=SP.tr)}</tr>`;
-  h+=`<tr><td>t<sub>s</sub> ≈ 4/σ</td><td>${ts!=null?num(ts)+' s':'—'}</td>${c(SP.ts!=null,ts!=null&&ts<=SP.ts)}</tr>`;
-  h+=`<tr><td>M<sub>p</sub></td><td>${Mp!=null?num(Mp)+' %':'—'}</td><td></td></tr>`;
+  h+=`<tr><td>M<sub>p</sub> · ξ</td><td>${Mp!=null?num(Mp)+' %':'—'} · ${num(xi)}</td>${c(SP.xi!=null,xi>=SP.xi)}</tr>`;
+  h+=`<tr><td>t<sub>p</sub> · ω<sub>d</sub></td><td>${tp!=null?num(tp)+' s':'—'} · ${num(wd)} rad/s</td>${c(SP.wd!=null,wd>=SP.wd)}</tr>`;
+  h+=`<tr><td>t<sub>r</sub> · ω<sub>n</sub></td><td>${num(tr)} s · ${num(wn)} rad/s</td>${c(SP.wn!=null,wn>=SP.wn)}</tr>`;
+  h+=`<tr><td>t<sub>s</sub> · σ</td><td>${ts!=null?num(ts)+' s':'—'} · ${num(sg)} s⁻¹</td>${c(SP.sg!=null,sg>=SP.sg)}</tr>`;
   $('st').innerHTML=h}
 function panel(E){const s=S.s;specTable();
   let h=`<tr><th></th><th>${tr('ang')}</th><th>${tr('len')}</th></tr>`;
@@ -329,21 +340,31 @@ function setG(txt,ej){try{const g=parse(txt);S.G=g;S.ej=ej||null;$('gin').value=
     S.P=roots(g.d).map(r=>Math.abs(r[1])<1e-9?[r[0],0]:r);S.Z=g.n.length>1?roots(g.n).map(r=>Math.abs(r[1])<1e-9?[r[0],0]:r):[];S.k0=g.n[g.n.length-1]/g.d[g.d.length-1];
     S.loc=locus();
     let x0=0,x1=0,y=0;for(const [re,im] of S.P.concat(S.Z)){x0=Math.min(x0,re);x1=Math.max(x1,re);y=Math.max(y,Math.abs(im))}
-    const sp=Math.max(x1-x0,2*y,2);S.dom={x0:x0-0.35*sp,x1:Math.max(x1,0)+0.35*sp,y:Math.max(y,0.4*sp)+0.25*sp};
+    const sp=Math.max(x1-x0,2*y,2);S.dom={x0:x0-0.35*sp,x1:Math.max(x1,0)+0.35*sp,y:Math.max(y,0.4*sp)+0.25*sp};grow(false);
     S.s=[(x0+x1)/2+0.17*sp,Math.max(y,0.3*sp)+0.15*sp];draw()}catch(e){$('err').textContent=e.message}}
 $('ej').innerHTML=EJ.map(e=>`<button type="button" data-k="${e[0]}" data-i18n="e${e[0]}"></button>`).join('');
 $('ej').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=EJ.find(x=>x[0]===b.dataset.k);setG(k[1],k[0])});
 $('gin').addEventListener('change',()=>setG($('gin').value));
 $('lr').addEventListener('change',draw);
-for(const [k,v] of [['Xi',0.5],['Wn',2],['Tp',2],['Tr',1],['Ts',4]]){$('v'+k).value=v;$('c'+k).addEventListener('change',draw);$('v'+k).addEventListener('change',draw)}
-for(const id of ['nS','nW'])$(id).addEventListener('change',()=>{const a=parseFloat($('nS').value),b=parseFloat($('nW').value);if(Number.isFinite(a)&&Number.isFinite(b)){S.s=[a,b];draw()}});
-$('sn').addEventListener('click',()=>{let best=null,bd=Infinity;for(const [re,im] of S.loc){const d=Math.hypot(re-S.s[0],im-S.s[1]);if(d<bd){bd=d;best=[re,im]}}if(best){S.s=best;draw()}});
+// especificaciones enlazadas: respuesta temporal ↔ plano s (Mp↔ξ, tp↔ωd = π/tp, tr↔ωn ≈ 1,8/tr, ts↔σ ≈ 4/ts)
+{const r3=v=>+v.toPrecision(3);
+  const LK=[['Mp','Xi',m=>{const l=Math.log(m/100);return Math.min(0.999,-l/Math.sqrt(Math.PI**2+l*l))},x=>100*Math.exp(-Math.PI*x/Math.sqrt(1-Math.min(x,0.999)**2))],
+    ['Tp','Wd',t=>Math.PI/t,w=>Math.PI/w],['Tr','Wn',t=>1.8/t,w=>1.8/w],['Ts','Sg',t=>4/t,g=>4/g]];
+  for(const [a,b,f,g] of LK){$('v'+a).addEventListener('input',()=>{const v=parseFloat($('v'+a).value);if(v>0&&(a!=='Mp'||v<100)){$('v'+b).value=r3(f(v));grow(false);draw()}});
+    $('v'+b).addEventListener('input',()=>{const v=parseFloat($('v'+b).value);if(v>0&&(b!=='Xi'||v<1)){$('v'+a).value=r3(g(v));grow(false);draw()}})}
+  for(const [k,v] of [['Xi',0.5],['Wd',1.57],['Wn',1.8],['Sg',1]]){$('v'+k).value=v;$('c'+k).addEventListener('change',()=>{grow(false);draw()})}
+  for(const [a,b,f,g] of LK)$('v'+a).value=r3(g(+$('v'+b).value))}
+for(const id of ['nS','nW'])$(id).addEventListener('change',()=>{const a=parseFloat($('nS').value),b=parseFloat($('nW').value);if(Number.isFinite(a)&&Number.isFinite(b)){S.s=[a,b];grow(true);draw()}});
+$('sn').addEventListener('click',()=>{let best=null,bd=Infinity;for(const [re,im] of S.loc){const d=Math.hypot(re-S.s[0],im-S.s[1]);if(d<bd){bd=d;best=[re,im]}}if(best){S.s=best;grow(true);draw()}});
 {const cv=$('cs');let dn=false;const mv=e=>{if(!PX)return;const r=cv.getBoundingClientRect();S.s=[(e.clientX-r.left-PX.cx)/PX.sc,(PX.cy-(e.clientY-r.top))/PX.sc];draw()};
-  cv.addEventListener('pointerdown',e=>{dn=true;cv.setPointerCapture(e.pointerId);mv(e)});cv.addEventListener('pointermove',e=>{if(dn)mv(e)});cv.addEventListener('pointerup',()=>dn=false)}
+  const near=(cx,cy)=>{if(!PX)return false;const r=cv.getBoundingClientRect();return Math.hypot(cx-r.left-(PX.cx+S.s[0]*PX.sc),cy-r.top-(PX.cy-S.s[1]*PX.sc))<=24};
+  cv.addEventListener('touchstart',e=>{const t=e.touches[0];if(e.touches.length===1&&near(t.clientX,t.clientY))e.preventDefault()},{passive:false});
+  cv.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'&&!near(e.clientX,e.clientY))return;dn=true;cv.setPointerCapture(e.pointerId);if(e.pointerType==='mouse')mv(e)});
+  cv.addEventListener('pointermove',e=>{if(dn)mv(e)});cv.addEventListener('pointerup',()=>{if(dn){dn=false;grow(true);draw()}});cv.addEventListener('pointercancel',()=>dn=false)}
 window.onLang=()=>draw();
 applyI18n();
 setG(EJ[0][1],'a');
-new ResizeObserver(()=>draw()).observe($('cs'));
+new ResizeObserver(((f,r=0)=>()=>{cancelAnimationFrame(r);r=requestAnimationFrame(()=>f())})(()=>draw())).observe($('cs'));
 }
 </script>
 <script>

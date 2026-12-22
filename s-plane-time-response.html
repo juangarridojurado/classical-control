@@ -8,9 +8,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:#e9eaec;--card:#f6f6f7;--ink:#111214;--mute:#5b6069;--line:#c9ccd1;--line2:#dfe1e4;--acc:#ff4f00;--cB:#1f5fbf;--cG:#4b5058;--cS:#111214;--cR:#a9adb4;--cA:#14894a}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#141517;--card:#1d1f22;--ink:#e8e9eb;--mute:#9aa0a8;--line:#33363b;--line2:#26282c;--cB:#6aa4ff;--cG:#b8bdc5;--cS:#e8e9eb;--cR:#5d6168;--cA:#4cc483}}
-:root[data-theme=dark]{--bg:#141517;--card:#1d1f22;--ink:#e8e9eb;--mute:#9aa0a8;--line:#33363b;--line2:#26282c;--cB:#6aa4ff;--cG:#b8bdc5;--cS:#e8e9eb;--cR:#5d6168;--cA:#4cc483}
+:root{color-scheme:light dark;--cD:#7c3aed;--cE:#0e7c7b;--bg:#e9eaec;--card:#f6f6f7;--ink:#111214;--mute:#5b6069;--line:#c9ccd1;--line2:#dfe1e4;--acc:#ff4f00;--cB:#1f5fbf;--cG:#4b5058;--cS:#111214;--cR:#a9adb4;--cA:#14894a}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--cD:#b794f6;--cE:#4fd1c5;--bg:#141517;--card:#1d1f22;--ink:#e8e9eb;--mute:#9aa0a8;--line:#33363b;--line2:#26282c;--cB:#6aa4ff;--cG:#b8bdc5;--cS:#e8e9eb;--cR:#5d6168;--cA:#4cc483}}
+:root[data-theme=dark]{--cD:#b794f6;--cE:#4fd1c5;--bg:#141517;--card:#1d1f22;--ink:#e8e9eb;--mute:#9aa0a8;--line:#33363b;--line2:#26282c;--cB:#6aa4ff;--cG:#b8bdc5;--cS:#e8e9eb;--cR:#5d6168;--cA:#4cc483}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Geist,system-ui,sans-serif;overflow-x:clip}
@@ -82,8 +82,10 @@ main{max-width:1300px;margin:auto;padding:6px 16px 20px;display:grid;grid-templa
 .duo{display:grid;grid-template-columns:minmax(0,0.85fr) minmax(0,1.15fr);gap:10px}
 @media(max-width:700px){.duo{grid-template-columns:1fr}}
 canvas{width:100%;display:block}
-#cs{height:clamp(260px,calc(100vh - 330px),520px);touch-action:none}
+#cs{height:clamp(260px,calc(100vh - 330px),520px)}
 #ct{height:clamp(260px,calc(100vh - 330px),520px)}
+@media(max-width:760px){#cs,#ct{height:clamp(240px,75vw,360px)}}
+.lock{display:flex;align-items:center;gap:6px;margin:0 0 6px;font-size:13px;color:var(--mute)}.lock .seg{flex:1}.lock .seg button{min-height:28px;padding:2px 4px;font-size:12.5px}
 h2{font-size:14px;font-weight:600;margin:0 0 4px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .hint{font-size:12.5px;color:var(--mute);margin:0}
 .leg{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:12.5px;color:var(--mute);align-items:center}
@@ -119,6 +121,7 @@ td.ok{color:var(--cA);font-weight:600}td.ko{color:var(--acc);font-weight:600}
 <div class="duo">
 <section class="panel">
   <h2><span data-i18n="splane">Plano s</span><small data-i18n="drag">arrastra los polos (×) y el cero (○)</small></h2>
+  <div class="lock" id="lockRow"><span data-i18n="lkL">Arrastrar:</span><div class="seg" id="lock"><button type="button" data-l="free" aria-pressed="true" data-i18n="lkF">libre</button><button type="button" data-l="sig" aria-pressed="false" data-i18n="lkS">σ fijo</button><button type="button" data-l="xi" aria-pressed="false" data-i18n="lkX">ξ fijo</button><button type="button" data-l="wn" aria-pressed="false" data-i18n="lkW">ω<sub>n</sub> fijo</button></div></div>
   <canvas id="cs" aria-label="" data-i18n-aria="csa"></canvas>
 </section>
 <section class="panel">
@@ -151,7 +154,8 @@ td.ok{color:var(--cA);font-weight:600}td.ko{color:var(--acc);font-weight:600}
     <label class="chk"><input type="checkbox" id="hasP"><span data-i18n="addP">Añadir un polo real en s = −p</span></label>
     <div class="row" id="rowP"><b>p</b><input type="range" id="rP" min="-1" max="1.7" step="0.01"><input type="number" id="nP" min="0.01" step="any"></div>
     <label class="chk"><input type="checkbox" id="hasZ"><span data-i18n="addZ">Añadir un cero real en s = −z</span></label>
-    <div class="row" id="rowZ"><b>z</b><input type="range" id="rZ" min="-20" max="20" step="0.05"><input type="number" id="nZ" step="any"></div>
+    <div class="row" id="rowZ"><b>z</b><input type="range" id="rZ" min="-1" max="1" step="0.0025"><input type="number" id="nZ" step="any"></div>
+    <label class="chk" id="lblDec"><input type="checkbox" id="dec"><span data-i18n="dec">Mostrar descomposición de la respuesta</span></label>
     <small data-i18n="dcNote">El polo y el cero adicionales no cambian la ganancia estática K. Un z negativo pone el cero en el semiplano derecho.</small>
   </div>
   <div class="panel">
@@ -169,24 +173,24 @@ td.ok{color:var(--cA);font-weight:600}td.ko{color:var(--acc);font-weight:600}
 I18N.es.title='Plano s y respuesta temporal';I18N.en.title='s-plane and time response';
 Object.assign(I18N.es,{h1:'Plano s y respuesta temporal',
  sub:'Mueve los polos (y, si quieres, un polo o un cero adicional) y mira cómo cambia la respuesta al escalón. Compara lo que mides sobre la curva con las fórmulas del segundo orden.',
- splane:'Plano s',drag:'arrastra los polos (×) y el cero (○)',csa:'Plano s con los polos y ceros',step:'Respuesta al escalón unitario',cta:'Respuesta al escalón unitario',
+ splane:'Plano s',drag:'arrastra los polos (×) y el cero (○)',lkL:'Arrastrar:',lkF:'libre',lkS:'σ fijo',lkX:'ξ fijo',lkW:'ω<sub>n</sub> fijo',csa:'Plano s con los polos y ceros',step:'Respuesta al escalón unitario',cta:'Respuesta al escalón unitario',
  meas:'Medido en la curva',form:'Fórmula',spec:'Especificación',m1:'Primer orden',m2:'Segundo orden',wnU:'ω<sub>n</sub> en rad/s.',
  extra:'Polo y cero adicionales',addP:'Añadir un polo real en s = −p',addZ:'Añadir un cero real en s = −z',
  kNote:'K no mueve los polos: escala la respuesta, y con K &lt; 0 la invierte.',
  dcNote:'El polo y el cero adicionales no cambian la ganancia estática K. Un z negativo pone el cero en el semiplano derecho.',
  specs:'Especificaciones',specNote:'En el plano s se sombrea la zona que no cumple: ξ mínimo (cuña), σ = ξω<sub>n</sub> mínimo (recta vertical), ω<sub>d</sub> mínimo (banda horizontal) y ω<sub>n</sub> mínimo (círculo), según las fórmulas del segundo orden.',
- lresp:'Respuesta',lbase1:'Primer orden sin añadidos',lbase2:'Segundo orden puro',lband:'Banda del 2 %',l1090:'10 % y 90 %',inverse:'Respuesta inversa: la salida baja primero hasta un'});
+ lresp:'Respuesta',z0note:'Con z = 0 el cero está en el origen: la ganancia estática pasa a ser 0 y la respuesta vuelve a 0 (y = dy<sub>a</sub>/dt).',dec:'Mostrar descomposición de la respuesta',lu1:'Entrada que ve el 2º orden: u₁ = 1 − e^(−pt)',lya:'Respuesta sin el cero',ldz:'Término derivativo (1/z)·dy/dt',lbase1:'Primer orden sin añadidos',lbase2:'Segundo orden puro',lband:'Banda del 2 %',l1090:'10 % y 90 %',inverse:'Respuesta inversa: la salida baja primero hasta un'});
 Object.assign(I18N.en,{h1:'s-plane and time response',
  sub:'Move the poles (and, if you wish, an extra pole or zero) and see how the step response changes. Compare what you measure on the curve with the second-order formulas.',
- splane:'s-plane',drag:'drag the poles (×) and the zero (○)',csa:'s-plane with poles and zeros',step:'Unit step response',cta:'Unit step response',
+ splane:'s-plane',drag:'drag the poles (×) and the zero (○)',lkL:'Drag:',lkF:'free',lkS:'fixed σ',lkX:'fixed ζ',lkW:'fixed ω<sub>n</sub>',csa:'s-plane with poles and zeros',step:'Unit step response',cta:'Unit step response',
  meas:'Measured on the curve',form:'Formula',spec:'Specification',m1:'First order',m2:'Second order',wnU:'ω<sub>n</sub> in rad/s.',
  extra:'Extra pole and zero',addP:'Add a real pole at s = −p',addZ:'Add a real zero at s = −z',
  kNote:'K does not move the poles: it scales the response, and K &lt; 0 inverts it.',
  dcNote:'The extra pole and zero do not change the static gain K. A negative z puts the zero in the right half-plane.',
  specs:'Specifications',specNote:'The region that does not comply is shaded in the s-plane: minimum ζ (wedge), minimum σ = ζω<sub>n</sub> (vertical line), minimum ω<sub>d</sub> (horizontal band) and minimum ω<sub>n</sub> (circle), from the second-order formulas.',
- lresp:'Response',lbase1:'First order without additions',lbase2:'Pure second order',lband:'2 % band',l1090:'10 % and 90 %',inverse:'Inverse response: the output first drops by'});
-I18N.es.help="<div><h3>Objetivo</h3><p>Relacionar la posición de los polos en el plano s con la forma de la respuesta al escalón (sobrepico, tiempos de pico, subida y establecimiento) y ver el efecto de un polo o un cero adicional.</p></div><div><h3>Cómo se usa</h3><ol><li>Elige primer o segundo orden.</li><li>Arrastra los polos en el plano s, o usa los cursores de ξ, ω<sub>n</sub> (o τ) y K.</li><li>Compara en la tabla lo medido en la curva con las fórmulas.</li><li>Activa especificaciones para ver sombreada la zona del plano s que no las cumple.</li><li>Añade un polo o un cero real y compara con el segundo orden puro (en gris).</li></ol></div><div><h3>Prueba esto</h3><ul><li>Mueve los polos en vertical (σ fijo): cambian t<sub>p</sub> y M<sub>p</sub>, pero no t<sub>s</sub>.</li><li>Mueve los polos sobre una recta desde el origen (ξ fijo): el sobrepico no cambia.</li><li>Añade un cero cerca de los polos: el sobrepico medido supera mucho al de la fórmula.</li><li>Pon un polo real muy alejado: la respuesta apenas cambia. Acércalo hasta que domine.</li></ul></div>";I18N.en.help="<div><h3>Purpose</h3><p>Relate the position of the poles on the s-plane to the shape of the step response (overshoot, peak, rise and settling times) and see the effect of an extra pole or zero.</p></div><div><h3>How to use it</h3><ol><li>Choose first or second order.</li><li>Drag the poles on the s-plane, or use the ζ, ω<sub>n</sub> (or τ) and K sliders.</li><li>Compare in the table what is measured on the curve with the formulas.</li><li>Turn on specifications to see shaded the region of the s-plane that does not meet them.</li><li>Add a real pole or zero and compare with the pure second order (in grey).</li></ol></div><div><h3>Try this</h3><ul><li>Move the poles vertically (fixed σ): t<sub>p</sub> and M<sub>p</sub> change, but not t<sub>s</sub>.</li><li>Move the poles along a line through the origin (fixed ζ): the overshoot does not change.</li><li>Add a zero close to the poles: the measured overshoot is much larger than the formula.</li><li>Place a real pole far away: the response hardly changes. Bring it closer until it dominates.</li></ul></div>";
-Object.assign(I18N.zh,{"eInv": "表达式无效", "eExp": "指数无效", "eInc": "表达式不完整", "ePar": "缺少括号", "eSym": "意外的符号：", "eEnd": "末尾有多余内容", "eDen": "分母为零", "eProp": "G(s) 必须是真有理函数（分子阶次 ≤ 分母阶次）", "eOrd": "最多 8 阶", "ePole": "G(s) 至少需要一个极点", "title": "s 平面与时间响应", "h1": "s 平面与时间响应", "sub": "移动极点（如有需要，再加一个附加极点或零点），观察阶跃响应如何变化。把在曲线上测得的结果与二阶系统公式进行比较。", "splane": "s 平面", "drag": "拖动极点 (×) 和零点 (○)", "csa": "带零极点的 s 平面", "step": "单位阶跃响应", "cta": "单位阶跃响应", "meas": "曲线实测", "form": "公式", "spec": "指标", "m1": "一阶", "m2": "二阶", "wnU": "ω<sub>n</sub> 以 rad/s 计。", "extra": "附加极点与零点", "addP": "在 s = −p 处加一个实极点", "addZ": "在 s = −z 处加一个实零点", "kNote": "K 不会移动极点：它只缩放响应，K &lt; 0 时响应反向。", "dcNote": "附加的极点和零点不改变静态增益 K。z 为负时零点位于右半平面。", "specs": "性能指标", "specNote": "s 平面上不满足要求的区域以阴影表示：最小 ζ（扇形）、最小 σ = ζω<sub>n</sub>（竖线）、最小 ω<sub>d</sub>（水平带）和最小 ω<sub>n</sub>（圆），均由二阶公式得出。", "lresp": "响应", "lbase1": "无附加环节的一阶系统", "lbase2": "纯二阶系统", "lband": "2 % 误差带", "l1090": "10 % 和 90 %", "inverse": "反向响应：输出先下降", "help": "<div><h3>目的</h3><p>把 s 平面上极点的位置与阶跃响应的形状（超调量、峰值时间、上升时间和调节时间）联系起来，并观察附加极点或零点的影响。</p></div><div><h3>用法</h3><ol><li>选择一阶或二阶。</li><li>在 s 平面上拖动极点，或使用 ζ、ω<sub>n</sub>（或 τ）和 K 的滑块。</li><li>在表中比较曲线实测值与公式值。</li><li>打开性能指标，查看 s 平面上不满足要求的阴影区域。</li><li>加入一个实极点或零点，与纯二阶系统（灰色）比较。</li></ol></div><div><h3>试一试</h3><ul><li>竖直移动极点（σ 不变）：t<sub>p</sub> 和 M<sub>p</sub> 改变，但 t<sub>s</sub> 不变。</li><li>沿过原点的直线移动极点（ζ 不变）：超调量不变。</li><li>在极点附近加一个零点：实测超调量远大于公式值。</li><li>把一个实极点放得很远：响应几乎不变。把它移近，直到它成为主导极点。</li></ul></div>"});
+ lresp:'Response',z0note:'With z = 0 the zero is at the origin: the static gain becomes 0 and the response returns to 0 (y = dy<sub>a</sub>/dt).',dec:'Show the response decomposition',lu1:'Input seen by the 2nd order: u₁ = 1 − e^(−pt)',lya:'Response without the zero',ldz:'Derivative term (1/z)·dy/dt',lbase1:'First order without additions',lbase2:'Pure second order',lband:'2 % band',l1090:'10 % and 90 %',inverse:'Inverse response: the output first drops by'});
+I18N.es.help="<div><h3>Objetivo</h3><p>Relacionar la posición de los polos en el plano s con la forma de la respuesta al escalón (sobrepico, tiempos de pico, subida y establecimiento) y ver el efecto de un polo o un cero adicional.</p></div><div><h3>Cómo se usa</h3><ol><li>Elige primer o segundo orden.</li><li>Arrastra los polos en el plano s, o usa los cursores de ξ, ω<sub>n</sub> (o τ) y K.</li><li>Compara en la tabla lo medido en la curva con las fórmulas.</li><li>Activa especificaciones para ver sombreada la zona del plano s que no las cumple.</li><li>Añade un polo o un cero real y compara con el segundo orden puro (en gris).</li></ol></div><div><h3>Prueba esto</h3><ul><li>Elige «σ fijo» y arrastra el polo arriba y abajo: cambian t<sub>p</sub> y M<sub>p</sub>, pero t<sub>s</sub> permanece aproximadamente constante.</li><li>Elige «ξ fijo» (o cambia solo ω<sub>n</sub> con su deslizador): los polos se mueven sobre una recta desde el origen; el sobrepico no cambia, pero t<sub>r</sub>, t<sub>p</sub> y t<sub>s</sub> se acortan al aumentar ω<sub>n</sub>.</li><li>Elige «ω<sub>n</sub> fijo» (o cambia solo ξ con su deslizador): los polos se mueven sobre una circunferencia y cambia el sobrepico; al acercarte a ξ = 1 desaparece.</li><li>Añade un cero cerca de los polos: el sobrepico medido supera mucho al de la fórmula.</li><li>Pon un polo real muy alejado: la respuesta apenas cambia. Acércalo hasta que domine.</li><li>Activa «Mostrar descomposición». Con un cero, la respuesta es la suma de la respuesta sin el cero y un término derivativo, y = y<sub>a</sub> + (1/z)·dy<sub>a</sub>/dt: cuanto más cerca está el cero del origen, mayor es ese término (y con z negativo resta y aparece la respuesta inversa). Con un polo adicional en segundo orden, el escalón pasa antes por p/(s+p) y al segundo orden le llega u<sub>1</sub> = 1 − e<sup>−pt</sup>: si el polo está lejos, u<sub>1</sub> es casi un escalón.</li></ul></div>";I18N.en.help="<div><h3>Purpose</h3><p>Relate the position of the poles on the s-plane to the shape of the step response (overshoot, peak, rise and settling times) and see the effect of an extra pole or zero.</p></div><div><h3>How to use it</h3><ol><li>Choose first or second order.</li><li>Drag the poles on the s-plane, or use the ζ, ω<sub>n</sub> (or τ) and K sliders.</li><li>Compare in the table what is measured on the curve with the formulas.</li><li>Turn on specifications to see shaded the region of the s-plane that does not meet them.</li><li>Add a real pole or zero and compare with the pure second order (in grey).</li></ol></div><div><h3>Try this</h3><ul><li>Choose «fixed σ» and drag the pole up and down: t<sub>p</sub> and M<sub>p</sub> change, but t<sub>s</sub> stays approximately constant.</li><li>Choose «fixed ζ» (or change only ω<sub>n</sub> with its slider): the poles move along a line through the origin; the overshoot does not change, but t<sub>r</sub>, t<sub>p</sub> and t<sub>s</sub> get shorter as ω<sub>n</sub> increases.</li><li>Choose «fixed ω<sub>n</sub>» (or change only ζ with its slider): the poles move along a circle and the overshoot changes; as you approach ζ = 1 it disappears.</li><li>Add a zero close to the poles: the measured overshoot is much larger than the formula.</li><li>Place a real pole far away: the response hardly changes. Bring it closer until it dominates.</li><li>Turn on «Show the response decomposition». With a zero, the response is the sum of the response without the zero and a derivative term, y = y<sub>a</sub> + (1/z)·dy<sub>a</sub>/dt: the closer the zero is to the origin, the larger that term (with a negative z it subtracts and the inverse response appears). With an extra pole in second order, the step first goes through p/(s+p) and the second order receives u<sub>1</sub> = 1 − e<sup>−pt</sup>: if the pole is far away, u<sub>1</sub> is almost a step.</li></ul></div>";
+Object.assign(I18N.zh,{"eInv": "表达式无效", "eExp": "指数无效", "eInc": "表达式不完整", "ePar": "缺少括号", "eSym": "意外的符号：", "eEnd": "末尾有多余内容", "eDen": "分母为零", "eProp": "G(s) 必须是真有理函数（分子阶次 ≤ 分母阶次）", "eOrd": "最多 8 阶", "ePole": "G(s) 至少需要一个极点", "title": "s 平面与时间响应", "h1": "s 平面与时间响应", "sub": "移动极点（如有需要，再加一个附加极点或零点），观察阶跃响应如何变化。把在曲线上测得的结果与二阶系统公式进行比较。", "splane": "s 平面", "drag": "拖动极点 (×) 和零点 (○)", "csa": "带零极点的 s 平面", "step": "单位阶跃响应", "cta": "单位阶跃响应", "meas": "曲线实测", "form": "公式", "spec": "指标", "m1": "一阶", "m2": "二阶", "wnU": "ω<sub>n</sub> 以 rad/s 计。", "extra": "附加极点与零点", "addP": "在 s = −p 处加一个实极点", "addZ": "在 s = −z 处加一个实零点", "kNote": "K 不会移动极点：它只缩放响应，K &lt; 0 时响应反向。", "dcNote": "附加的极点和零点不改变静态增益 K。z 为负时零点位于右半平面。", "specs": "性能指标", "specNote": "s 平面上不满足要求的区域以阴影表示：最小 ζ（扇形）、最小 σ = ζω<sub>n</sub>（竖线）、最小 ω<sub>d</sub>（水平带）和最小 ω<sub>n</sub>（圆），均由二阶公式得出。", "lresp": "响应", "lbase1": "无附加环节的一阶系统", "lbase2": "纯二阶系统", "lband": "2 % 误差带", "l1090": "10 % 和 90 %", "inverse": "反向响应：输出先下降", "help": "<div><h3>目的</h3><p>把 s 平面上极点的位置与阶跃响应的形状（超调量、峰值时间、上升时间和调节时间）联系起来，并观察附加极点或零点的影响。</p></div><div><h3>用法</h3><ol><li>选择一阶或二阶。</li><li>在 s 平面上拖动极点，或使用 ζ、ω<sub>n</sub>（或 τ）和 K 的滑块。</li><li>在表中比较曲线实测值与公式值。</li><li>打开性能指标，查看 s 平面上不满足要求的阴影区域。</li><li>加入一个实极点或零点，与纯二阶系统（灰色）比较。</li></ol></div><div><h3>试一试</h3><ul><li>选择“σ 固定”，上下拖动极点：t<sub>p</sub> 和 M<sub>p</sub> 改变，但 t<sub>s</sub> 大致保持不变。</li><li>选择“ζ 固定”（或只用滑块改变 ω<sub>n</sub>）：极点沿过原点的直线移动；超调量不变，但随着 ω<sub>n</sub> 增大，t<sub>r</sub>、t<sub>p</sub> 和 t<sub>s</sub> 变短。</li><li>选择“ω<sub>n</sub> 固定”（或只用滑块改变 ζ）：极点沿圆周移动，超调量改变；接近 ζ = 1 时超调消失。</li><li>在极点附近加一个零点：实测超调量远大于公式值。</li><li>把一个实极点放得很远：响应几乎不变。把它移近，直到它成为主导极点。</li><li>勾选「显示响应分解」。有零点时，响应等于无零点时的响应加上一个微分项：y = y<sub>a</sub> + (1/z)·dy<sub>a</sub>/dt；零点离原点越近，该项越大（z 为负时该项为负，出现反向响应）。二阶系统加一个极点时，阶跃先经过 p/(s+p)，二阶环节收到的是 u<sub>1</sub> = 1 − e<sup>−pt</sup>；极点越远，u<sub>1</sub> 越接近阶跃。</li></ul></div>", "dec": "显示响应分解", "lu1": "二阶环节的输入：u₁ = 1 − e^(−pt)", "lya": "无零点时的响应", "ldz": "微分项 (1/z)·dy/dt", "lkL": "拖动：", "lkF": "自由", "lkS": "σ 固定", "lkX": "ζ 固定", "lkW": "ω<sub>n</sub> 固定", "z0note": "z = 0 时零点位于原点：静态增益变为 0，响应最终回到 0（y = dy<sub>a</sub>/dt）。"});
 </script>
 <script>
 I18N.es.shT='Compartir este caso: enlace y QR';I18N.en.shT='Share this case: link and QR code';
@@ -254,14 +258,15 @@ function timeInfo(d){const rs=roots(d);let st=0,mn=1e9,ni=0;for(const [re,im] of
   return {sumTau:st,minTau:mn<1e9?mn:1,nint:ni,unstable:rs.some(([re,im])=>re>1e-9)}}
 function niceUp(v){const p=10**Math.floor(Math.log10(v)),f=v/p;for(const k of [1,1.2,1.5,2,2.5,3,4,5,6,8,10])if(f<=k+1e-9)return k*p;return 10*p}
 
-const S={mode:2,K:1,tau:1,xi:0.4,wn:2,hasP:false,p:5,hasZ:false,z:3,spec:{Mp:[false,20],Tp:[false,2],Ts:[false,4],Tr:[false,1]},dom:null};
+const S={mode:2,K:1,tau:1,xi:0.4,wn:2,hasP:false,p:5,hasZ:false,z:3,dec:false,lock:'free',spec:{Mp:[false,20],Tp:[false,2],Ts:[false,4],Tr:[false,1]},dom:null};
 // ---------- modelo
 function model(){let num,den,poles=[],zeros=[];
   if(S.mode===1){const a=1/S.tau;num=[a];den=[a,1];poles.push([-a,0])}
   else{const w=S.wn,x=S.xi;num=[w*w];den=[w*w,2*x*w,1];
     if(x<1){const s=-x*w,wd=w*Math.sqrt(1-x*x);poles.push([s,wd],[s,-wd])}else{const r=w*Math.sqrt(x*x-1);poles.push([-x*w+r,0],[-x*w-r,0])}}
   if(S.hasP){num=pmul(num,[S.p]);den=pmul(den,[S.p,1]);poles.push([-S.p,0])}
-  if(S.hasZ&&Math.abs(S.z)>1e-6){num=pmul(num,[1,1/S.z]);zeros.push([-S.z,0])}
+  if(S.hasZ&&S.z===0){num=pmul(num,[0,1]);zeros.push([0,0])} // cero en el origen: G = s·G_a (ganancia estática nula)
+  else if(S.hasZ&&Math.abs(S.z)>1e-6){num=pmul(num,[1,1/S.z]);zeros.push([-S.z,0])}
   num=num.map(v=>v*S.K);return {num,den,poles,zeros}}
 function base(){return S.mode===1?{num:[S.K/S.tau],den:[1/S.tau,1]}:{num:[S.K*S.wn*S.wn],den:[S.wn*S.wn,2*S.xi*S.wn,1]}}
 function tEnd(M){let slow=1e9,fast=0;for(const [re,im] of M.poles){const a=Math.abs(re);slow=Math.min(slow,a);fast=Math.max(fast,Math.hypot(re,im))}
@@ -283,7 +288,7 @@ function nice(r){const p=10**Math.floor(Math.log10(r)),f=r/p;return (f<1.5?1:f<3
 function prep(cv){const dpr=devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
   const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);return [x,W,H]}
 let PZ=null,DRAG=null;
-function domain(M){let r=0;for(const [re,im] of M.poles.concat(M.zeros))r=Math.max(r,Math.hypot(re,im));
+function domain(M){let r=0;for(const [re,im] of M.poles.concat(M.zeros.filter(([re,im])=>Math.hypot(re,im)<100)))r=Math.max(r,Math.hypot(re,im));
   if(S.spec.Ts[0])r=Math.max(r,4/S.spec.Ts[1]);if(S.mode===2&&S.spec.Tp[0])r=Math.max(r,Math.PI/S.spec.Tp[1]);if(S.spec.Tr[0])r=Math.max(r,1.8/S.spec.Tr[1]);
   r=Math.max(r*1.3,1);return {R:r}}
 function drawS(M){const [x,W,H]=prep($('cs'));if(!S.dom)S.dom=domain(M);const R=S.dom.R;
@@ -306,6 +311,12 @@ function drawS(M){const [x,W,H]=prep($('cs'));if(!S.dom)S.dom=domain(M);const R=
     o.restore();x.save();x.globalAlpha=0.14;x.drawImage(oc,0,0,oc.width,oc.height,0,0,W,H);x.restore()}
   x.strokeStyle=mute;x.beginPath();x.moveTo(X(re0),Y(0));x.lineTo(X(re1),Y(0));x.moveTo(X(0),Y(R));x.lineTo(X(0),Y(-R));x.stroke();
   x.fillStyle=mute;x.textAlign='left';x.fillText('σ',X(re1)-10,Y(0)-5);x.fillText('jω',X(0)+5,Y(R)+12);x.textAlign='center';x.fillText(-st,X(-st),Y(0)+13);
+  // guía de la restricción de arrastre (σ, ξ o ωn fijos)
+  if(S.mode===2&&S.xi<1&&S.lock!=='free'){const s=S.xi*S.wn;x.save();x.strokeStyle=acc;x.lineWidth=1.6;x.setLineDash([6,4]);x.globalAlpha=0.8;x.beginPath();
+    if(S.lock==='sig'){x.moveTo(X(-s),Y(R));x.lineTo(X(-s),Y(-R))}
+    else if(S.lock==='xi'){const th=Math.acos(S.xi),big=3*R;x.moveTo(X(-big*Math.cos(th)),Y(big*Math.sin(th)));x.lineTo(X(0),Y(0));x.lineTo(X(-big*Math.cos(th)),Y(-big*Math.sin(th)))}
+    else x.arc(X(0),Y(0),S.wn*sc,Math.PI/2,3*Math.PI/2);
+    x.stroke();x.restore()}
   // construcción del segundo orden
   if(S.mode===2&&S.xi<1){const s=-S.xi*S.wn,wd=S.wn*Math.sqrt(1-S.xi*S.xi);x.setLineDash([3,3]);x.strokeStyle=cB;x.lineWidth=1.2;
     x.beginPath();x.moveTo(X(0),Y(0));x.lineTo(X(s),Y(wd));x.stroke();x.beginPath();x.moveTo(X(s),Y(wd));x.lineTo(X(s),Y(0));x.moveTo(X(s),Y(wd));x.lineTo(X(0),Y(wd));x.stroke();x.setLineDash([]);
@@ -323,7 +334,7 @@ let AX=null;
 function drawT(M){const [x,W,H]=prep($('ct'));const te=tEnd(M),fast=te.fast;
   if(!AX||AX.mode!==S.mode)AX={mode:S.mode,T:te.T,lo:null,hi:null};
   if(te.T<AX.T/5)AX.T=te.T;
-  const K=S.K,K0=Math.abs(K)<1e-9;
+  const K=S.K,Z0=S.hasZ&&S.z===0,K0=Math.abs(K)<1e-9||Z0;
   const sim=T=>{const d=stepResp(M.num,M.den,T,fast);return [d,K0?{Mp:null,tp:null,ts:null,tr:null,t63:null,under:0}:metrics(d.map(([t,y])=>[t,y/K]))]};
   if(K0)AX.T=Math.max(AX.T,te.T);
   let [d,m]=sim(AX.T);
@@ -331,8 +342,15 @@ function drawT(M){const [x,W,H]=prep($('ct'));const te=tEnd(M),fast=te.fast;
   if(!K0&&(m.ts==null||m.ts>0.85*AX.T)){AX.T=Math.min(2000,Math.max(te.T,niceUp(1.5*AX.T)));[d,m]=sim(AX.T)}
   const T=AX.T;let db=null;
   if(S.hasP||S.hasZ){const b=base(),bf=S.mode===1?1/S.tau:S.wn*Math.max(1,S.xi+Math.sqrt(Math.max(0,S.xi*S.xi-1)));db=stepResp(b.num,b.den,T,bf)}
-  const ak=Math.max(Math.abs(K),0.2);let lo=Math.min(0,1.1*K),hi=Math.max(0,1.1*K,K0?0.2:0);for(const z of [d,db])if(z)for(const [,y] of z){lo=Math.min(lo,y);hi=Math.max(hi,y)}
-  hi=Math.min(hi,3*ak);lo=Math.max(lo,-3*ak);
+  // descomposición: con un cero, y = y_a + (1/z)·dy_a/dt (y_a: la respuesta sin el cero); con un polo en 2º orden, el escalón pasa antes por p/(s+p)
+  const zOn=S.hasZ&&Math.abs(S.z)>1e-6,decZ=S.dec&&zOn,decP=S.dec&&S.hasP&&S.mode===2;let dA=null,dZ=null,dU=null;
+  if(decZ){let n=base().num,de=base().den;if(S.hasP){n=pmul(n,[S.p]);de=pmul(de,[S.p,1])}
+    if(S.hasP)dA=stepResp(n,de,T,fast);else dA=db;
+    dZ=stepResp(pmul(n,[0,1/S.z]),de,T,fast)}
+  if(decP){dU=[];for(let i=0;i<=400;i++){const t=T*i/400;dU.push([t,1-Math.exp(-S.p*t)])}
+}
+  const ak=Math.max(Math.abs(K),0.2);let lo=Math.min(0,1.1*K),hi=Math.max(0,1.1*K,K0?0.2:0);for(const z of [d,db,dA,dZ,dU])if(z)for(const [,y] of z){lo=Math.min(lo,y);hi=Math.max(hi,y)}
+  if(!Z0){hi=Math.min(hi,3*ak);lo=Math.max(lo,-3*ak)}
   if(AX.lo==null||lo<AX.lo||hi>AX.hi||(hi-lo)<0.3*(AX.hi-AX.lo)){const sp=hi-lo;AX.lo=lo-(lo<-1e-9?0.3:0.05)*sp;AX.hi=hi+(hi>1e-9?0.3:0.05)*sp}
   lo=AX.lo;hi=AX.hi;
   const L=40,R=10,Tp=8,B=26,X=t=>L+t/T*(W-L-R),Y=v=>Tp+(hi-v)/(hi-lo)*(H-Tp-B);
@@ -346,7 +364,10 @@ function drawT(M){const [x,W,H]=prep($('ct'));const te=tEnd(M),fast=te.fast;
   if(!K0){x.fillStyle=cB;x.globalAlpha=0.08;x.fillRect(L,Math.min(Y(1.02*K),Y(0.98*K)),W-L-R,Math.abs(Y(0.98*K)-Y(1.02*K)));x.globalAlpha=1}
   x.setLineDash([4,4]);x.strokeStyle=ink;x.lineWidth=1;x.beginPath();x.moveTo(L,Y(K));x.lineTo(W-R,Y(K));x.stroke();x.setLineDash([]);
   const path=(z,c,w,dash)=>{x.strokeStyle=c;x.lineWidth=w;x.setLineDash(dash||[]);x.beginPath();z.forEach(([t,y],i)=>i?x.lineTo(X(t),Y(y)):x.moveTo(X(t),Y(y)));x.stroke();x.setLineDash([])};
-  if(db)path(db,cR,2,[6,4]);path(d,acc,2.4);
+  if(db)path(db,cR,2,[6,4]);
+  const cD=col('--cD'),cE=col('--cE');
+  if(dU)path(dU,cE,1.6,[2,3]);if(dA&&dA!==db)path(dA,ink,1.4,[6,3]);if(dZ)path(dZ,cD,1.6,[2,3]);
+  path(d,acc,2.4);
   const vl=(t,c)=>{x.strokeStyle=c;x.setLineDash([3,3]);x.lineWidth=1;x.beginPath();x.moveTo(X(t),Tp);x.lineTo(X(t),H-B);x.stroke();x.setLineDash([])};
   const dot=(t,y,c)=>{x.fillStyle=c;x.beginPath();x.arc(X(t),Y(y),4,0,7);x.fill()};
   x.fillStyle=mute;x.font='11.5px Geist,system-ui,sans-serif';x.textAlign='left';
@@ -355,8 +376,9 @@ function drawT(M){const [x,W,H]=prep($('ct'));const te=tEnd(M),fast=te.fast;
   if(m.tr!=null){const c=cA;for(const v of [0.1,0.9]){for(let i=1;i<d.length;i++)if(d[i][1]/K>=v&&d[i-1][1]/K<v){dot(d[i][0],v*K,c);break}}}
   if(m.ts!=null){vl(m.ts,ink);x.fillStyle=ink;x.fillText('tₛ',X(m.ts)+4,Tp+12)}
   x.restore();
-  table(m,(db&&!K0)?metrics(db.map(([t,y])=>[t,y/K])):null);legend(!!db)}
-function legend(hasB){$('leg').innerHTML=`<span><span class="sw" style="border-color:var(--acc)"></span>${tr('lresp')}</span>`+(hasB?`<span><span class="sw" style="border-color:var(--cR);border-top-style:dashed"></span>${tr(S.mode===1?'lbase1':'lbase2')}</span>`:'')+
+  table(m,(db&&!K0)?metrics(db.map(([t,y])=>[t,y/K])):null);legend(!!db,{u:!!dU,a:!!(dA&&dA!==db),z:!!dZ})}
+function legend(hasB,dc={}){$('leg').innerHTML=`<span><span class="sw" style="border-color:var(--acc)"></span>${tr('lresp')}</span>`+(hasB?`<span><span class="sw" style="border-color:var(--cR);border-top-style:dashed"></span>${tr(S.mode===1?'lbase1':'lbase2')}</span>`:'')+
+  (dc.u?`<span><span class="sw" style="border-color:var(--cE);border-top-style:dotted"></span>${tr('lu1')}</span>`:'')+(dc.a?`<span><span class="sw" style="border-color:var(--ink);border-top-style:dashed"></span>${tr('lya')}</span>`:'')+(dc.z?`<span><span class="sw" style="border-color:var(--cD);border-top-style:dotted"></span>${tr('ldz')}</span>`:'')+
   `<span><span class="sw" style="border-color:var(--cB);opacity:.3;border-top-width:8px"></span>${tr('lband')}</span><span><span style="width:8px;height:8px;border-radius:50%;background:var(--cA);display:inline-block"></span>${tr('l1090')}</span>`}
 const fm=(v,u='')=>v==null||!Number.isFinite(v)?'—':(+v.toPrecision(3)).toString()+u;
 function table(m,mb){let rows='';const sp=S.spec,chk=(on,lim,val)=>!on?'<td>—</td>':(val==null?`<td class="ko">✗</td>`:`<td class="${val<=lim?'ok':'ko'}">${val<=lim?'✓':'✗'}</td>`);
@@ -368,15 +390,16 @@ function table(m,mb){let rows='';const sp=S.spec,chk=(on,lim,val)=>!on?'<td>—<
     rows+=`<tr><td>t<sub>p</sub></td><td>${fm(m.tp,' s')}</td><td>${sub?'π/ω<sub>d</sub> = '+fm(tpf,' s'):'—'}</td>${chk(sp.Tp[0],sp.Tp[1],m.tp)}</tr>`;
     rows+=`<tr><td>t<sub>s</sub> (2 %)</td><td>${fm(m.ts,' s')}</td><td>4/(ξω<sub>n</sub>) = ${fm(tsf,' s')}</td>${chk(sp.Ts[0],sp.Ts[1],m.ts)}</tr>`;
     rows+=`<tr><td>t<sub>r</sub> (10–90 %)</td><td>${fm(m.tr,' s')}</td><td>1.8/ω<sub>n</sub> = ${fm(trf,' s')}</td>${chk(sp.Tr[0],sp.Tr[1],m.tr)}</tr>`}
-  if(m.under>0.5)rows+=`<tr><td colspan="4" style="color:var(--acc)">${tr('inverse')} ${fm(m.under,' %')}</td></tr>`;
+  if(S.hasZ&&S.z===0)rows+=`<tr><td colspan="4" style="color:var(--acc)">${tr('z0note')}</td></tr>`;
+  else if(m.under>0.5)rows+=`<tr><td colspan="4" style="color:var(--acc)">${tr('inverse')} ${fm(m.under,' %')}</td></tr>`;
   $('tb').innerHTML=rows;
   // función de transferencia
   const f=v=>(+v.toPrecision(3)).toString();
   let sym=S.mode===1?'K / (τs + 1)':'K·ω<sub>n</sub>² / (s² + 2ξω<sub>n</sub>s + ω<sub>n</sub>²)';
-  if(S.hasZ)sym+=' · (s/z + 1)';if(S.hasP)sym+=' · 1/(s/p + 1)';
-  const g=S.K*(S.mode===1?1/S.tau:S.wn*S.wn)*(S.hasP?S.p:1)/(S.hasZ?S.z:1);
+  if(S.hasZ)sym+=S.z===0?' · s':' · (s/z + 1)';if(S.hasP)sym+=' · 1/(s/p + 1)';
+  const g=S.K*(S.mode===1?1/S.tau:S.wn*S.wn)*(S.hasP?S.p:1)/(S.hasZ&&S.z!==0?S.z:1);
   const d1=S.mode===1?`s + ${f(1/S.tau)}`:`s² + ${f(2*S.xi*S.wn)}s + ${f(S.wn*S.wn)}`;
-  const nn=f(g)+(S.hasZ?`·(s ${S.z>=0?'+':'−'} ${f(Math.abs(S.z))})`:''),dd=S.hasP?`(${d1})(s + ${f(S.p)})`:(S.mode===2?`(${d1})`:`(${d1})`);
+  const nn=f(g)+(S.hasZ?(S.z===0?'·s':`·(s ${S.z>=0?'+':'−'} ${f(Math.abs(S.z))})`):''),dd=S.hasP?`(${d1})(s + ${f(S.p)})`:(S.mode===2?`(${d1})`:`(${d1})`);
   let tf=`G(s) = ${sym}<br><span style="visibility:hidden">G(s) </span>= ${nn} / ${dd}`;
   if(S.mode===2&&S.xi<1)tf+=` &nbsp;·&nbsp; σ = ${f(S.xi*S.wn)}, ω<sub>d</sub> = ${f(S.wn*Math.sqrt(1-S.xi*S.xi))} rad/s, θ = ${f(Math.acos(S.xi)*180/Math.PI)}°`;
   $('tf').innerHTML=tf}
@@ -388,10 +411,20 @@ function link(r,n,key,{log=false,fmt=v=>+v.toPrecision(3),after}={}){
   n.addEventListener('change',()=>{let v=parseFloat(n.value);if(!Number.isFinite(v)||(log&&v<=0)){n.value=fmt(S[key]);return}set(v);after&&after();S.dom=null;draw()});
   return set}
 const relax=()=>{};
+// deslizador de z: hacia la derecha z crece (positivo), en el centro |z| = 0,25 y hacia la izquierda z crece en negativo; los extremos son un cero muy lejano.
+// 1/|z| varía linealmente con la posición (el término derivativo es (1/z)·dy/dt), así el efecto cambia de forma uniforme; la casilla muestra z.
+// z = 0 solo se puede escribir en la casilla (cero en el origen); otros |z| < 0,05 se limitan a ±0,05
+function linkZ(){const r=$('rZ'),n=$('nZ'),fmt=v=>Math.abs(v)>=100?Math.round(v):+v.toFixed(2);
+  const u2z=u=>{const a=1-Math.abs(u);return (u<0?-1:1)*(a<0.00025?1000:1/(4*a))},z2u=z=>z===0?0:Math.sign(z)*Math.max(0,1-1/(4*Math.abs(z)));
+  const set=v=>{S.z=v;n.value=fmt(v);r.value=z2u(v)};
+  r.addEventListener('input',()=>{S.z=u2z(+r.value);n.value=fmt(S.z);draw()});
+  n.addEventListener('change',()=>{let v=parseFloat(n.value);if(!Number.isFinite(v)){n.value=fmt(S.z);return}if(v!==0&&Math.abs(v)<0.05)v=0.05*Math.sign(v);set(v);S.dom=null;draw()});
+  return set}
 const setTau=link($('rTau'),$('nTau'),'tau',{log:true}),setXi=link($('rXi'),$('nXi'),'xi',{fmt:v=>+v.toFixed(2)}),setWn=link($('rWn'),$('nWn'),'wn',{log:true}),
-      setP=link($('rP'),$('nP'),'p',{log:true}),setZ=link($('rZ'),$('nZ'),'z',{fmt:v=>+v.toFixed(2)}),setK=link($('rK'),$('nK'),'K',{fmt:v=>+v.toFixed(2)});
+      setP=link($('rP'),$('nP'),'p',{log:true}),setZ=linkZ(),setK=link($('rK'),$('nK'),'K',{fmt:v=>+v.toFixed(2)});
 for(const id of ['rTau','rXi','rWn','rP','rZ'])$(id).addEventListener('change',()=>{S.dom=null;draw()});
-function sync(){for(const b of $('mode').children)b.setAttribute('aria-pressed',+b.dataset.m===S.mode);
+function sync(){$('lockRow').style.display=S.mode===2?'':'none';{const can=S.hasZ||(S.hasP&&S.mode===2);$('dec').disabled=!can;$('lblDec').style.opacity=can?1:.45;$('dec').checked=S.dec}
+  for(const b of $('mode').children)b.setAttribute('aria-pressed',+b.dataset.m===S.mode);
   $('p1').style.display=S.mode===1?'block':'none';$('p2').style.display=S.mode===2?'block':'none';
   $('rowP').classList.toggle('off',!S.hasP);$('rowZ').classList.toggle('off',!S.hasZ);
   $('rP').disabled=$('nP').disabled=!S.hasP;$('rZ').disabled=$('nZ').disabled=!S.hasZ;
@@ -399,6 +432,7 @@ function sync(){for(const b of $('mode').children)b.setAttribute('aria-pressed',
 $('mode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.mode=+b.dataset.m;S.dom=null;sync();draw()});
 $('hasP').addEventListener('change',e=>{S.hasP=e.target.checked;S.dom=null;sync();draw()});
 $('hasZ').addEventListener('change',e=>{S.hasZ=e.target.checked;S.dom=null;sync();draw()});
+$('dec').addEventListener('change',e=>{S.dec=e.target.checked;draw()});
 for(const [k,c,n] of [['Mp','cMp','sMp'],['Tp','cTp','sTp'],['Ts','cTs','sTs'],['Tr','cTr','sTr']]){
   $(c).checked=S.spec[k][0];$(n).value=S.spec[k][1];
   $(c).addEventListener('change',e=>{S.spec[k][0]=e.target.checked;S.dom=null;draw()});
@@ -409,14 +443,23 @@ function hitS(px,py){if(!PZ)return null;const M=model();let best=null;
   for(const [re,im] of M.zeros){const d=Math.hypot(PZ.X(re)-px,PZ.Y(im)-py);if(d<14&&(!best||d<best.d))best={d,k:'z'}}
   return best}
 const cs=$('cs');
+// la página solo deja de desplazarse si el dedo empieza sobre un polo o un cero
+cs.addEventListener('touchstart',e=>{const q=e.touches[0];if(!q)return;const r=cs.getBoundingClientRect();if(hitS(q.clientX-r.left,q.clientY-r.top))e.preventDefault()},{passive:false});
+$('lock').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.lock=b.dataset.l;for(const c of $('lock').children)c.setAttribute('aria-pressed',c===b);draw()});
 cs.addEventListener('pointerdown',e=>{const r=cs.getBoundingClientRect(),h=hitS(e.clientX-r.left,e.clientY-r.top);
-  if(h){DRAG=h;if(h.k==='main'&&S.mode===2&&S.xi>=1){const M=model();DRAG.real=true;DRAG.q=-M.poles[1-h.i][0]}cs.setPointerCapture(e.pointerId);e.preventDefault()}});
+  if(h){DRAG=h;if(h.k==='main'&&S.mode===2&&S.xi>=1){const M=model();DRAG.real=true;DRAG.q=-M.poles[1-h.i][0]}
+    if(h.k==='main'&&S.mode===2&&S.xi<1&&S.lock!=='free'){DRAG.lk=S.lock;DRAG.s0=S.xi*S.wn;DRAG.xi0=S.xi;DRAG.wn0=S.wn}
+    cs.setPointerCapture(e.pointerId);e.preventDefault()}});
 cs.addEventListener('pointermove',e=>{const r=cs.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;
   if(!DRAG){const h=hitS(px,py);cs.style.cursor=h?'grab':'default';return}
   const re=Math.min(-1e-3,(px-PZ.cx)/PZ.sc),im=Math.abs((PZ.cy-py)/PZ.sc),reAny=(px-PZ.cx)/PZ.sc;
   if(DRAG.k==='p')setP(Math.max(0.01,-re));
   else if(DRAG.k==='z'){let z=-reAny;if(Math.abs(z)<0.05)z=0.05*Math.sign(z||1);setZ(z)}
   else if(S.mode===1)setTau(1/Math.max(0.01,-re));
+  else if(DRAG.lk){const s=-re,wd=Math.max(0.02,im); // arrastre restringido sobre la guía
+    if(DRAG.lk==='sig'){const wn=Math.hypot(DRAG.s0,wd);setWn(wn);setXi(Math.min(0.995,DRAG.s0/wn))}
+    else if(DRAG.lk==='xi'){const c=DRAG.xi0,d=Math.sqrt(1-c*c);setWn(Math.max(0.05,s*c+wd*d))}
+    else{const a=Math.atan2(wd,Math.max(-1e9,s));setXi(Math.min(0.995,Math.max(0.005,Math.cos(a))))}}
   else{const hpx=Math.abs(PZ.cy-py);
     // polos reales: se mueve solo el arrastrado; si se levanta del eje, el par vuelve a ser complejo
     if(DRAG.real&&hpx>12)DRAG.real=false;
@@ -424,11 +467,11 @@ cs.addEventListener('pointermove',e=>{const r=cs.getBoundingClientRect(),px=e.cl
     if(DRAG.real){const p=-re,q=DRAG.q,wn=Math.sqrt(p*q);setWn(wn);setXi(Math.max(1,(p+q)/(2*wn)))}
     else{const s=-re,wd=Math.max(0.02,im),wn=Math.hypot(s,wd);setWn(wn);setXi(Math.min(0.995,s/wn))}}
   draw()});
-cs.addEventListener('pointerup',()=>{if(DRAG){DRAG=null;S.dom=null;draw()}});
+cs.addEventListener('pointerup',()=>{if(DRAG){DRAG=null;S.dom=null;draw()}});cs.addEventListener('pointercancel',()=>{if(DRAG){DRAG=null;S.dom=null;draw()}});
 window.onLang=()=>{sync();draw()};
 applyI18n();
 setK(1);setTau(1);setXi(0.4);setWn(2);setP(5);setZ(3);sync();draw();
-new ResizeObserver(draw).observe(cs);
+new ResizeObserver(((f,r=0)=>()=>{cancelAnimationFrame(r);r=requestAnimationFrame(()=>f())})(draw)).observe(cs);
 }
 </script>
 <script>

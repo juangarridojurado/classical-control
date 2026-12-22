@@ -10,7 +10,7 @@ T={ # clave: (título es, descripción es, título en, descripción en)
 'laplace-3d-surface':('Superficie 3D de |G(s)|','La transformada de Laplace vista como superficie sobre el plano s: polos como picos y ceros como pozos.','3D surface of |G(s)|','The Laplace transform seen as a surface over the s-plane: poles as peaks and zeros as pits.'),
 'nonlinear-vs-linearized':('Modelo no lineal frente a linealizado','Un depósito y un péndulo: cuándo vale el modelo linealizado y cuándo se separa del no lineal.','Nonlinear versus linearized model','A tank and a pendulum: when the linearized model holds and when it departs from the nonlinear one.'),
 's-plane-time-response':('Plano s y respuesta temporal','Arrastra los polos de primer y segundo orden y mira cómo cambian el sobrepico y los tiempos de la respuesta.','s-plane and time response','Drag first- and second-order poles and see how the overshoot and the response times change.'),
-'routh-stability':('Estabilidad de Routh','La tabla de Routh en función de K, sus casos especiales y el rango de K estable.','Routh stability','The Routh array as a function of K, its special cases and the stable range of K.'),
+'routh-stability':('Estabilidad de Routh-Hurwitz','La tabla de Routh en función de K, sus casos especiales y el rango de K estable.','Routh–Hurwitz stability','The Routh array as a function of K, its special cases and the stable range of K.'),
 'steady-state-error':('Errores en régimen permanente','El error ante escalón, rampa y parábola según el tipo del sistema y las constantes Kp, Kv y Ka.','Steady-state error','The error for step, ramp and parabola inputs according to the system type and the constants Kp, Kv and Ka.'),
 'frequency-response':('Respuesta en frecuencia','Una senoide a la entrada y su salida, enlazadas con el punto del Bode y el vector del Nyquist.','Frequency response','A sine wave at the input and its output, linked to the point on the Bode plot and the vector on the Nyquist plot.'),
 'nyquist-stability':('Estabilidad de Nyquist','El criterio de Nyquist con el conteo N, P, Z y los márgenes de ganancia, de fase y de sensibilidad.','Nyquist stability','The Nyquist criterion with the N, P, Z count and the gain, phase and sensitivity margins.'),
@@ -22,11 +22,11 @@ T={ # clave: (título es, descripción es, título en, descripción en)
 def js(v):return "'"+v.replace("'","\\'")+"'"
 es=",".join(f"'{k}_t':{js(v[0])},'{k}_d':{js(v[1])}" for k,v in T.items())
 en=",".join(f"'{k}_t':{js(v[2])},'{k}_d':{js(v[3])}" for k,v in T.items())
-D=r"""I18N.es.title='Herramientas interactivas de control clásico';I18N.en.title='Interactive tools for classical control';
-Object.assign(I18N.es,{h1:'Herramientas interactivas de control clásico',
+D=r"""I18N.es.title='UCOntrol · Herramientas interactivas de control clásico';I18N.en.title='UCOntrol · Interactive tools for classical control';
+Object.assign(I18N.es,{h1:'UCOntrol <span class="tag">Herramientas interactivas de control clásico</span>',
  sub:'Páginas para experimentar con los conceptos del control clásico: cambia parámetros y mira al momento qué ocurre. Cada herramienta tiene un botón «?» con su objetivo, cómo se usa y qué probar.',
  qrT:'Abre esta página en el móvil',s1:'Controladores PID',s2:'Modelado de sistemas',s3:'Respuesta temporal de sistemas lineales',s4:'Respuesta en frecuencia',s5:'Lugar de las raíces',"""+es+"""});
-Object.assign(I18N.en,{h1:'Interactive tools for classical control',
+Object.assign(I18N.en,{h1:'UCOntrol <span class="tag">Interactive tools for classical control</span>',
  sub:'Pages to experiment with the concepts of classical control: change parameters and see at once what happens. Each tool has a «?» button with its purpose, how to use it and what to try.',
  qrT:'Open this page on your phone',s1:'PID controllers',s2:'System modelling',s3:'Time response of linear systems',s4:'Frequency response',s5:'Root locus',"""+en+"""});"""
 s=chrome(s,D,zh='portal')

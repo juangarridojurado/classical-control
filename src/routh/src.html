@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Estabilidad de Routh</title>
+<title>Estabilidad de Routh-Hurwitz</title>
 <meta name="claude:search" content="Herramienta interactiva del criterio de Routh-Hurwitz en función de la ganancia K: tabla de Routh numérica y en función de K, cambios de signo en la primera columna, casos especiales (cero en la primera columna con ε y fila de ceros con polinomio auxiliar), rango de K estable, K crítico con su frecuencia de oscilación y polos en lazo cerrado en el plano s. Para clases de control automático.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
@@ -63,7 +63,7 @@ small{color:var(--mute);font-size:12px}
 #err{color:var(--acc);font-size:12.5px}
 </style>
 <header>
-<h1 data-i18n="h1">Estabilidad de Routh</h1>
+<h1 data-i18n="h1">Estabilidad de Routh-Hurwitz</h1>
 <p data-i18n="sub">Cierra el lazo con una ganancia K y mira cómo cambia la tabla de Routh, los cambios de signo de la primera columna y los polos en lazo cerrado. La tabla en función de K da el rango de K estable.</p>
 </header>
 <main>
@@ -386,7 +386,7 @@ $('cr').addEventListener('click',e=>{const b=e.target.closest('button');if(b)set
 window.onLang=()=>{if(S.G){updateSym();update()}};
 applyI18n();
 setG(EJ[0][1],'a');
-new ResizeObserver(()=>S.G&&update()).observe($('cp'));new ResizeObserver(()=>S.G&&update()).observe($('cy'));
+new ResizeObserver(((f,r=0)=>()=>{cancelAnimationFrame(r);r=requestAnimationFrame(()=>f())})(()=>S.G&&update())).observe($('cp'));new ResizeObserver(((f,r=0)=>()=>{cancelAnimationFrame(r);r=requestAnimationFrame(()=>f())})(()=>S.G&&update())).observe($('cy'));
 }
 </script>
 </body>

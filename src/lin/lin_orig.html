@@ -137,7 +137,7 @@ function frame(cv,x0,x1,y0,y1,xlab,ylab){
   x.save();x.translate(13,(T+H-B)/2);x.rotate(-Math.PI/2);x.textAlign='center';x.fillStyle=mute;x.fillText(ylab,0,0);x.restore();
   x.textAlign='right';x.fillStyle=mute;x.fillText(xlab,W-R,H-2);
   x.save();x.beginPath();x.rect(L,T,W-L-R,H-T-B);x.clip();
-  return {x,X,Y,W,H,L,R,T,B,done:()=>x.restore()}}
+  return {x,X,Y,W,H,L,R,T,B,x0,x1,y0,y1,done:()=>x.restore()}}
 function line(f,xs,ys,c,w,dash){const x=f.x;x.strokeStyle=c;x.lineWidth=w;x.setLineDash(dash||[]);x.beginPath();let st=false;
   xs.forEach((v,i)=>{const yv=ys[i];if(!Number.isFinite(yv)){st=false;return}const px=f.X(v),py=f.Y(yv);st?x.lineTo(px,py):x.moveTo(px,py);st=true});x.stroke();x.setLineDash([])}
 function pt(f,a,b,c,r=5,fill=true){const x=f.x;x.beginPath();x.arc(f.X(a),f.Y(b),r,0,7);if(fill){x.fillStyle=c;x.fill()}else{x.fillStyle=col('--card');x.fill();x.strokeStyle=c;x.lineWidth=2;x.stroke()}}
@@ -162,14 +162,16 @@ function draw(){const D=S.sys==='dep'?calcDep():calcPen();LAST=D;if(!PLAY&&!PAUS
     line(f,[H,H],[ymin-1,ymax+1],ink,1.2,[6,4]);{const x=f.x;x.fillStyle=col('--mute');x.textAlign='right';x.font='11.5px Geist,system-ui,sans-serif';x.fillText('borde del depósito',f.X(H)-5,f.Y(0.03))}
     const sl=k/(2*Math.sqrt(S.h0));line(f,[0,HX],[D.q0-sl*S.h0,D.q0+sl*(HX-S.h0)],acc,2,[7,4]);
     line(f,hs,qs,cB,2.2);line(f,[0,HX],[D.q1,D.q1],gry,1.2,[2,4]);
-    pt(f,S.h0,D.q0,ink,5);if(!D.empty&&D.h1<=HX)pt(f,D.h1,D.q1,cB,5.5,false);pt(f,D.yfL,D.q1,acc,5.5,false);f.done();
+    pt(f,S.h0,D.q0,ink,DRAG.k==='p0'?7:5.5);if(!D.empty&&D.h1<=HX)pt(f,D.h1,D.q1,cB,5.5,false);pt(f,D.yfL,D.q1,acc,5.5,false);f.done();
+    F2=f;HND.p0=[f.X(S.h0),f.Y(D.q0)];stepLab(f,D.q1,`Δq = ${S.dq>0?'+':''}${+S.dq.toFixed(1)} % ↕`);
     $('h2c').textContent='Característica estática: caudal de salida q = k·√h';
     $('leg2').innerHTML=`<span><span class="sw" style="border-color:var(--cB)"></span>q = k·√h</span><span><span class="sw" style="border-color:var(--acc);border-top-style:dashed"></span><em style="font-style:normal">Recta tangente en h<sub>0</sub></em></span><span><span class="sw" style="border-color:var(--cG);border-top-style:dotted"></span>Caudal de entrada tras el escalón</span><span><span class="dot" style="background:var(--ink)"></span>Equilibrio inicial</span><span><span class="dot" style="border:2px solid var(--cB)"></span><span class="dot" style="border:2px solid var(--acc)"></span>Equilibrio final no lineal / lineal</span>`}
   else{const {m,g,l}=PEN,mgl=m*g*l,ths=[],Ts=[];for(let i=0;i<=260;i++){const t=-10+130*i/260;ths.push(t);Ts.push(mgl*Math.sin(t*Math.PI/180))}
     const ymin=Math.min(-1,D.T1)-0.5,ymax=Math.max(mgl,D.T1)+1;f=frame($('c2'),-10,120,ymin,ymax,'θ (°)','T (N·m)');
     const D2=Math.PI/180,sl=D.c*D2;line(f,[-10,120],[D.T0+sl*(-10-S.th0),D.T0+sl*(120-S.th0)],acc,2,[7,4]);
     line(f,ths,Ts,cB,2.2);line(f,[-10,120],[D.T1,D.T1],gry,1.2,[2,4]);
-    pt(f,S.th0,D.T0,ink,5);if(Number.isFinite(D.yf))pt(f,D.yf,D.T1,cB,5.5,false);if(D.stable&&D.yfL>-10&&D.yfL<120)pt(f,D.yfL,D.T1,acc,5.5,false);f.done();
+    pt(f,S.th0,D.T0,ink,DRAG.k==='p0'?7:5.5);if(Number.isFinite(D.yf))pt(f,D.yf,D.T1,cB,5.5,false);if(D.stable&&D.yfL>-10&&D.yfL<120)pt(f,D.yfL,D.T1,acc,5.5,false);f.done();
+    F2=f;HND.p0=[f.X(S.th0),f.Y(D.T0)];stepLab(f,D.T1,`ΔT = ${S.dT>0?'+':S.dT<0?'−':''}${Math.abs(S.dT).toFixed(2)} N·m ↕`);
     $('h2c').textContent='Característica estática: par de equilibrio T = m·g·l·sen θ';
     $('leg2').innerHTML=`<span><span class="sw" style="border-color:var(--cB)"></span>T = m·g·l·sen θ</span><span><span class="sw" style="border-color:var(--acc);border-top-style:dashed"></span><em style="font-style:normal">Recta tangente en θ<sub>0</sub></em></span><span><span class="sw" style="border-color:var(--cG);border-top-style:dotted"></span>Par aplicado tras el escalón</span><span><span class="dot" style="background:var(--ink)"></span>Equilibrio inicial</span><span><span class="dot" style="border:2px solid var(--cB)"></span><span class="dot" style="border:2px solid var(--acc)"></span>Equilibrio final no lineal / lineal</span>`}
   results(D);sketch()}
@@ -242,6 +244,26 @@ function step(now){if(!PLAY)return;const n=LAST.T.length-1,dt=Math.min(0.1,(now-
 $('play').addEventListener('click',()=>{if(PLAY){PLAY=false;PAUSED=true;$('play').textContent='Continuar';return}
   if(!PAUSED||IDX===null)IDX=0;PLAY=true;PAUSED=false;$('play').textContent='Pausa';lastT=performance.now();requestAnimationFrame(step)});
 function stopAnim(){PLAY=false;PAUSED=false;$('play').textContent='Reproducir'}
+// ---------- arrastre en la característica estática: punto de equilibrio inicial (sobre la curva) y escalón (etiqueta de la línea)
+let F2=null;const HND={p0:null,st:null};const DRAG={k:null};
+function stepLab(f,yv,txt){const x=f.x,c=col('--ink');x.font='600 12px Geist,system-ui,sans-serif';const w=x.measureText(txt).width+12,h=20,bx=f.W-f.R-w-4;
+  let by=f.Y(yv)-h-3;by=Math.max(f.T+1,Math.min(f.H-f.B-h-1,by));
+  x.fillStyle=col('--card');x.globalAlpha=0.92;x.fillRect(bx,by,w,h);x.globalAlpha=1;x.strokeStyle=DRAG.k==='st'?col('--acc'):c;x.lineWidth=1;x.strokeRect(bx+0.5,by+0.5,w-1,h-1);
+  x.fillStyle=c;x.textAlign='left';x.fillText(txt,bx+6,by+14.5);HND.st=[bx,by,w,h]}
+function cpos2(cx,cy){const r=$('c2').getBoundingClientRect();return [cx-r.left,cy-r.top]}
+function hit2(px,py){const p=HND.p0,b=HND.st;if(p&&Math.hypot(px-p[0],py-p[1])<14)return 'p0';if(b&&px>=b[0]-5&&px<=b[0]+b[2]+5&&py>=b[1]-5&&py<=b[1]+b[3]+5)return 'st';return null}
+function setVal(i,v){const el=$('n'+i),key=el.dataset.k;v=Math.min(+el.max,Math.max(+el.min,v));v=+v.toFixed(2);if(v===S[key])return;S[key]=v;el.value=v;$('r'+i).value=v;info();draw()}
+{const cv=$('c2');
+  cv.addEventListener('touchstart',e=>{const q=e.touches[0];if(q&&hit2(...cpos2(q.clientX,q.clientY)))e.preventDefault()},{passive:false});
+  cv.addEventListener('pointerdown',e=>{const [px,py]=cpos2(e.clientX,e.clientY),k=hit2(px,py);if(!k||!F2)return;e.preventDefault();cv.setPointerCapture(e.pointerId);stopAnim();
+    DRAG.k=k;DRAG.py=py;DRAG.v0=S.sys==='dep'?S.dq:S.dT;DRAG.ppu=(F2.H-F2.T-F2.B)/(F2.y1-F2.y0);DRAG.q0=DEP.k*Math.sqrt(S.h0);draw()});
+  cv.addEventListener('pointermove',e=>{const [px,py]=cpos2(e.clientX,e.clientY);
+    if(DRAG.k){const f=F2;
+      if(DRAG.k==='p0'){const v=f.x0+(px-f.L)/(f.W-f.L-f.R)*(f.x1-f.x0);if(S.sys==='dep')setVal(0,Math.round(v/0.05)*0.05);else setVal(0,Math.round(v))}
+      else{const d=(DRAG.py-py)/DRAG.ppu;if(S.sys==='dep')setVal(1,Math.round(DRAG.v0+d/DRAG.q0*100));else setVal(1,Math.round((DRAG.v0+d)/0.05)*0.05)}
+      return}
+    const k=hit2(px,py);cv.style.cursor=k==='p0'?'ew-resize':k==='st'?'ns-resize':''});
+  const end=()=>{if(DRAG.k){DRAG.k=null;draw()}};cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end)}
 // ---------- controles
 function setupSys(){const d=S.sys==='dep';
   $('eq').innerHTML=d?`<span class="lab">Modelo no lineal (A = ${DEP.A} m², k = ${DEP.k} m^2.5/min, altura ${DEP.H} m)</span>A·dh/dt = q<sub>e</sub> − k·√h
@@ -259,7 +281,7 @@ for(const i of [0,1]){$('r'+i).addEventListener('input',e=>{stopAnim();S[e.targe
   $('n'+i).addEventListener('change',e=>{stopAnim();let v=parseFloat(e.target.value);const el=e.target;if(!Number.isFinite(v)){el.value=S[el.dataset.k];return}v=Math.min(+el.max,Math.max(+el.min,v));el.value=v;S[el.dataset.k]=v;$('r'+i).value=v;limDq();info();draw()})}
 $('sys').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;stopAnim();S.sys=b.dataset.s;setupSys()});
 setupSys();
-new ResizeObserver(()=>draw()).observe($('c1'));
+new ResizeObserver((()=>{let rz=0;return()=>{cancelAnimationFrame(rz);rz=requestAnimationFrame(()=>draw())}})()).observe($('c1')); // redibujar en el siguiente fotograma (evita el aviso «ResizeObserver loop…»)
 }
 </script>
 </body>

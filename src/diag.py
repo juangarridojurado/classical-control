@@ -144,7 +144,7 @@ KINDS = {
     'ident': lambda l: loop(l, 'proc'),
     'stt': lambda l: loop(l, FOPDT, twodof=True),
     'routh': lambda l: simple(l),
-    'rl': lambda l: simple(l),
+    'rl': lambda l: simple(l, 'C(s)·G(s)'),
     'pm': lambda l: simple(l, GDEL),
 }
 

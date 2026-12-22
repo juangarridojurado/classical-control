@@ -79,8 +79,10 @@ main{max-width:1300px;margin:auto;padding:6px 16px 20px;display:grid;grid-templa
 @media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 canvas{width:100%;display:block}
-#c3{height:clamp(380px,calc(100vh - 150px),760px);touch-action:none;cursor:grab}
-#cpz{height:clamp(220px,calc(100vh - 350px),420px);touch-action:none}
+#c3{height:clamp(380px,calc(100vh - 150px),760px);cursor:grab}
+#cpz{height:clamp(220px,calc(100vh - 350px),420px)}
+@media(max-width:760px){#c3{height:clamp(260px,85vw,520px)}}
+#lognote{display:none}#lognote.on{display:block}
 #cm{height:clamp(100px,calc((100vh - 530px)*0.55),200px)}#cf{height:clamp(90px,calc((100vh - 530px)*0.45),170px)}
 h2{font-size:14px;font-weight:600;margin:0 0 4px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .bar{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:space-between;margin-bottom:4px}
@@ -108,9 +110,10 @@ small{color:var(--mute);font-size:12px}
 <section class="panel">
   <div class="bar">
     <div class="btns" id="views"><button type="button" class="btn" data-v="3d" aria-pressed="true" data-i18n="v3d">Vista 3D</button><button type="button" class="btn" data-v="top" aria-pressed="false" data-i18n="vtop">Desde arriba</button><button type="button" class="btn" data-v="front" aria-pressed="false" data-i18n="vfront">De frente al eje jω</button></div>
-    <div class="btns"><label class="chk"><input type="checkbox" id="half"><span data-i18n="half">Cortar por el eje jω (solo σ ≤ 0)</span></label><label class="chk"><input type="checkbox" id="phase"><span data-i18n="phase">Colorear según la fase</span></label></div>
+    <div class="btns"><label class="chk"><input type="checkbox" id="half"><span data-i18n="half">Cortar por el eje jω (solo σ ≤ 0)</span></label><label class="chk"><input type="checkbox" id="phase"><span data-i18n="phase">Colorear según la fase</span></label><label class="chk"><input type="checkbox" id="logw"><span data-i18n="logw">Eje jω en escala logarítmica</span></label></div>
   </div>
   <canvas id="c3" aria-label="" data-i18n-aria="c3a"></canvas>
+  <small id="lognote" data-i18n="lognote">Solo ω > 0. Los polos y ceros reales están en ω = 0, fuera de la gráfica; se ven por su efecto en el Bode.</small>
   <small data-i18n="note">Arrastra para girar la superficie. Altura: 20·log<sub>10</sub>|G(s)| en dB (los picos se recortan). En naranja, el corte por s = jω.</small>
 </section>
 <aside>
@@ -138,7 +141,7 @@ Object.assign(I18N.es,{h1:'Superficie |G(s)| sobre el plano s',
  e1:'Primer orden',e2:'Dos polos reales',e3:'Polos complejos',e4:'Con un cero',e5:'Con integrador',e6:'Cero en s = +1',e7:'Cero en s = −1',
  eInv:'Expresión no válida',eExp:'Exponente no válido',eInc:'Expresión incompleta',ePar:'Falta un paréntesis',eSym:'Símbolo inesperado: ',eEnd:'Sobra algo al final',eDen:'Denominador nulo',
  eProp:'G(s) debe ser propia (grado del numerador ≤ grado del denominador)',eOrd:'Como mucho, orden 6',ePole:'G(s) necesita al menos un polo',
- phaseL:'fase',heightL:'altura'});
+ phaseL:'fase',heightL:'altura',logw:'Eje jω en escala logarítmica',lognote:'Solo ω > 0. Los polos y ceros reales están en ω = 0, fuera de la gráfica; se ven por su efecto en el Bode.'});
 Object.assign(I18N.en,{h1:'|G(s)| surface over the s-plane',
  sub:'Poles are peaks and zeros are pits. The cut of the surface along the imaginary axis, s = jω, is the Bode magnitude plot.',
  v3d:'3D view',vtop:'Top view',vfront:'Facing the jω axis',half:'Cut along the jω axis (σ ≤ 0 only)',phase:'Colour by phase',
@@ -148,9 +151,9 @@ Object.assign(I18N.en,{h1:'|G(s)| surface over the s-plane',
  e1:'First order',e2:'Two real poles',e3:'Complex poles',e4:'With a zero',e5:'With an integrator',e6:'Zero at s = +1',e7:'Zero at s = −1',
  eInv:'Invalid expression',eExp:'Invalid exponent',eInc:'Incomplete expression',ePar:'Missing parenthesis',eSym:'Unexpected symbol: ',eEnd:'Unexpected text at the end',eDen:'Zero denominator',
  eProp:'G(s) must be proper (numerator degree ≤ denominator degree)',eOrd:'Order 6 at most',ePole:'G(s) needs at least one pole',
- phaseL:'phase',heightL:'height'});
-I18N.es.help="<div><h3>Objetivo</h3><p>Ver la transformada de Laplace como una superficie |G(s)| sobre el plano s: los polos son picos, los ceros son pozos y el corte por el eje jω es la respuesta en frecuencia.</p></div><div><h3>Cómo se usa</h3><ol><li>Elige un ejemplo o escribe G(s).</li><li>Gira la vista 3D arrastrando, o usa las vistas desde arriba y de frente al eje jω.</li><li>Arrastra polos y ceros en el plano s y mira cómo cambia la superficie.</li><li>Activa «Cortar por el eje jω» para ver solo σ ≤ 0 y el perfil sobre el eje.</li></ol></div><div><h3>Prueba esto</h3><ul><li>Con «Polos complejos», acerca los polos al eje jω: el pico crece y el perfil sobre el eje se vuelve resonante.</li><li>Compara «Cero en s = +1» con «Cero en s = −1»: la superficie sobre el eje jω tiene el mismo módulo.</li><li>Mira de frente al eje jω: ese perfil es el módulo del Bode (en escala lineal).</li><li>Activa el color por fase y sigue cómo gira la fase alrededor de un polo.</li></ul></div>";I18N.en.help="<div><h3>Purpose</h3><p>See the Laplace transform as a surface |G(s)| over the s-plane: poles are peaks, zeros are pits and the cut along the jω axis is the frequency response.</p></div><div><h3>How to use it</h3><ol><li>Choose an example or type G(s).</li><li>Rotate the 3D view by dragging, or use the top view and the view facing the jω axis.</li><li>Drag poles and zeros on the s-plane and see how the surface changes.</li><li>Turn on «Cut along the jω axis» to see only σ ≤ 0 and the profile along the axis.</li></ol></div><div><h3>Try this</h3><ul><li>With «Complex poles», move the poles towards the jω axis: the peak grows and the profile along the axis becomes resonant.</li><li>Compare «Zero at s = +1» with «Zero at s = −1»: the surface along the jω axis has the same magnitude.</li><li>Look straight at the jω axis: that profile is the Bode magnitude (on a linear scale).</li><li>Turn on phase colouring and follow how the phase turns around a pole.</li></ul></div>";
-Object.assign(I18N.zh,{"eInv": "表达式无效", "eExp": "指数无效", "eInc": "表达式不完整", "ePar": "缺少括号", "eSym": "意外的符号：", "eEnd": "末尾有多余内容", "eDen": "分母为零", "eProp": "G(s) 必须是真有理函数（分子阶次 ≤ 分母阶次）", "eOrd": "最多 8 阶", "ePole": "G(s) 至少需要一个极点", "title": "s 平面上的 |G(s)| 曲面", "h1": "s 平面上的 |G(s)| 曲面", "sub": "极点是山峰，零点是凹坑。曲面沿虚轴 s = jω 的截面就是伯德幅频图。", "v3d": "三维视图", "vtop": "俯视图", "vfront": "正对 jω 轴", "half": "沿 jω 轴剖开（只显示 σ ≤ 0）", "phase": "按相位着色", "c3a": "G(s) 幅值在 s 平面上的三维曲面", "note": "拖动以旋转曲面。高度：20·log<sub>10</sub>|G(s)|，单位 dB（峰值被截断）。橙色为沿 s = jω 的截面。", "tf": "传递函数", "splane": "s 平面", "drag": "拖动极点 (×) 和零点 (○)", "pza": "零极点图", "e1": "一阶", "e2": "两个实极点", "e3": "复数极点", "e4": "带一个零点", "e5": "带积分环节", "e6": "零点在 s = +1", "e7": "零点在 s = −1", "phaseL": "相位", "heightL": "高度", "help": "<div><h3>目的</h3><p>把拉普拉斯变换看作 s 平面上的曲面 |G(s)|：极点是山峰，零点是凹坑，沿 jω 轴的截面就是频率响应。</p></div><div><h3>用法</h3><ol><li>选择一个示例或输入 G(s)。</li><li>拖动旋转三维视图，或使用俯视图和正对 jω 轴的视图。</li><li>在 s 平面上拖动极点和零点，观察曲面如何变化。</li><li>打开「沿 jω 轴剖开」，只看 σ ≤ 0 部分以及沿轴的轮廓。</li></ol></div><div><h3>试一试</h3><ul><li>在「复数极点」中把极点移向 jω 轴：峰值升高，沿轴的轮廓出现谐振。</li><li>比较「零点在 s = +1」和「零点在 s = −1」：沿 jω 轴的曲面幅值相同。</li><li>正对 jω 轴观察：这个轮廓就是伯德幅频图（线性刻度）。</li><li>打开按相位着色，观察相位如何围绕极点旋转。</li></ul></div>"});
+ phaseL:'phase',heightL:'height',logw:'Logarithmic jω axis',lognote:'Only ω > 0. Real poles and zeros lie at ω = 0, outside the plot; you see them through their effect on the Bode plot.'});
+I18N.es.help="<div><h3>Objetivo</h3><p>Ver la transformada de Laplace como una superficie |G(s)| sobre el plano s: los polos son picos, los ceros son pozos y el corte por el eje jω es la respuesta en frecuencia.</p></div><div><h3>Cómo se usa</h3><ol><li>Elige un ejemplo o escribe G(s).</li><li>Gira la vista 3D arrastrando, o usa las vistas desde arriba y de frente al eje jω.</li><li>Arrastra polos y ceros en el plano s y mira cómo cambia la superficie.</li><li>Activa «Cortar por el eje jω» para ver solo σ ≤ 0 y el perfil sobre el eje.</li><li>Activa «Eje jω en escala logarítmica» para ver solo ω > 0 con ω en escala logarítmica, como en el Bode.</li></ol></div><div><h3>Prueba esto</h3><ul><li>Con «Polos complejos», acerca los polos al eje jω: el pico crece y el perfil sobre el eje se vuelve resonante.</li><li>Compara «Cero en s = +1» con «Cero en s = −1»: la superficie sobre el eje jω tiene el mismo módulo. Activa el color por fase y compara: el módulo coincide, pero la fase no (sistema de fase no mínima).</li><li>Mira de frente al eje jω: ese perfil es el módulo del Bode en dB, pero con ω en escala lineal en lugar de logarítmica.</li><li>Activa el color por fase y sigue cómo gira la fase alrededor de un polo.</li><li>Activa la escala logarítmica en jω y mira de frente al eje: el corte naranja es el Bode de módulo. Mueve los polos complejos hacia el eje jω y mira cómo crece la resonancia.</li></ul></div>";I18N.en.help="<div><h3>Purpose</h3><p>See the Laplace transform as a surface |G(s)| over the s-plane: poles are peaks, zeros are pits and the cut along the jω axis is the frequency response.</p></div><div><h3>How to use it</h3><ol><li>Choose an example or type G(s).</li><li>Rotate the 3D view by dragging, or use the top view and the view facing the jω axis.</li><li>Drag poles and zeros on the s-plane and see how the surface changes.</li><li>Turn on «Cut along the jω axis» to see only σ ≤ 0 and the profile along the axis.</li><li>Turn on «Logarithmic jω axis» to see only ω > 0 with ω on a logarithmic scale, as in the Bode plot.</li></ol></div><div><h3>Try this</h3><ul><li>With «Complex poles», move the poles towards the jω axis: the peak grows and the profile along the axis becomes resonant.</li><li>Compare «Zero at s = +1» with «Zero at s = −1»: the surface along the jω axis has the same magnitude. Turn on phase colouring and compare: the magnitude matches, but the phase does not (non-minimum-phase system).</li><li>Look straight at the jω axis: that profile is the Bode magnitude in dB, but with ω on a linear scale instead of a logarithmic one.</li><li>Turn on phase colouring and follow how the phase turns around a pole.</li><li>Turn on the logarithmic jω axis and look straight at the axis: the orange cut is the Bode magnitude plot. Move the complex poles towards the jω axis and watch the resonance grow.</li></ul></div>";
+Object.assign(I18N.zh,{"eInv": "表达式无效", "eExp": "指数无效", "eInc": "表达式不完整", "ePar": "缺少括号", "eSym": "意外的符号：", "eEnd": "末尾有多余内容", "eDen": "分母为零", "eProp": "G(s) 必须是真有理函数（分子阶次 ≤ 分母阶次）", "eOrd": "最多 8 阶", "ePole": "G(s) 至少需要一个极点", "title": "s 平面上的 |G(s)| 曲面", "h1": "s 平面上的 |G(s)| 曲面", "sub": "极点是山峰，零点是凹坑。曲面沿虚轴 s = jω 的截面就是伯德幅频图。", "v3d": "三维视图", "vtop": "俯视图", "vfront": "正对 jω 轴", "half": "沿 jω 轴剖开（只显示 σ ≤ 0）", "phase": "按相位着色", "c3a": "G(s) 幅值在 s 平面上的三维曲面", "note": "拖动以旋转曲面。高度：20·log<sub>10</sub>|G(s)|，单位 dB（峰值被截断）。橙色为沿 s = jω 的截面。", "tf": "传递函数", "splane": "s 平面", "drag": "拖动极点 (×) 和零点 (○)", "pza": "零极点图", "e1": "一阶", "e2": "两个实极点", "e3": "复数极点", "e4": "带一个零点", "e5": "带积分环节", "e6": "零点在 s = +1", "e7": "零点在 s = −1", "phaseL": "相位", "heightL": "高度", "help": "<div><h3>目的</h3><p>把拉普拉斯变换看作 s 平面上的曲面 |G(s)|：极点是山峰，零点是凹坑，沿 jω 轴的截面就是频率响应。</p></div><div><h3>用法</h3><ol><li>选择一个示例或输入 G(s)。</li><li>拖动旋转三维视图，或使用俯视图和正对 jω 轴的视图。</li><li>在 s 平面上拖动极点和零点，观察曲面如何变化。</li><li>打开「沿 jω 轴剖开」，只看 σ ≤ 0 部分以及沿轴的轮廓。</li><li>打开「jω 轴使用对数刻度」，只看 ω > 0，且 ω 为对数刻度，与伯德图相同。</li></ol></div><div><h3>试一试</h3><ul><li>在「复数极点」中把极点移向 jω 轴：峰值升高，沿轴的轮廓出现谐振。</li><li>比较「零点在 s = +1」和「零点在 s = −1」：沿 jω 轴的曲面幅值相同。再打开按相位着色进行比较：幅值相同，但相位不同（非最小相位系统）。</li><li>正对 jω 轴观察：这个轮廓就是以 dB 表示的伯德幅频图，只是 ω 用线性刻度而不是对数刻度。</li><li>打开按相位着色，观察相位如何围绕极点旋转。</li><li>打开「jω 轴使用对数刻度」并正对 jω 轴观察：橙色截面就是伯德幅频图。把复数极点移向 jω 轴，观察谐振如何增大。</li></ul></div>", "logw": "jω 轴使用对数刻度", "lognote": "仅显示 ω > 0。实数极点和零点位于 ω = 0，在图外；可以通过它们对伯德图的影响看到它们。"});
 </script>
 <script>
 I18N.es.shT='Compartir este caso: enlace y QR';I18N.en.shT='Share this case: link and QR code';
@@ -210,7 +213,7 @@ function items(rs){const used=new Array(rs.length).fill(false),out=[];
     out.push({re:r[0],im:Math.abs(r[1])})});return out}
 const ord=a=>a.reduce((s,x)=>s+(x.im>0?2:1),0);
 // ---------- estado
-const S={k:1,Z:[],P:[],az:-58*Math.PI/180,el:28*Math.PI/180,view:'3d',half:false,phase:false,w0:null,dom:null};
+const S={k:1,Z:[],P:[],az:-58*Math.PI/180,el:28*Math.PI/180,view:'3d',half:false,phase:false,logw:false,w0:null,dom:null};
 const EJ=[['1/(s+1)','e1'],['10/((s+1)(s+10))','e2'],['1/(s^2+0.4s+1)','e3'],['(s+2)/((s+1)(s^2+2s+5))','e4'],
   ['1/(s(s+2))','e5'],['(s-1)/((s+2)(s+3))','e6'],['(s+1)/((s+2)(s+3))','e7']];
 $('ej').innerHTML=EJ.map(([g,t],i)=>`<button type="button" class="btn" data-i="${i}" title="${g}" data-i18n="${t}"></button>`).join('');
@@ -238,7 +241,10 @@ function evalG(x,y){let lm=Math.log(Math.abs(S.k)),ph=S.k<0?Math.PI:0;
   for(const p of S.P){acc(p.re,p.im,-1);if(p.im>0)acc(p.re,-p.im,-1)}
   return [lm*20/Math.LN10,ph]}
 function domain(){const all=S.Z.concat(S.P);let m=0,mr=0;for(const r of all){m=Math.max(m,Math.hypot(r.re,r.im));mr=Math.max(mr,r.re)}
-  const Rr=Math.max(1,m)*1.3;S.dom={s0:-Rr,s1:Math.max(0.5*Rr,mr+0.3*Rr),W:Rr};}
+  const Rr=Math.max(1,m)*1.3;S.dom={s0:-Rr,s1:Math.max(0.5*Rr,mr+0.3*Rr),W:Rr};
+  // eje jω logarítmico: de una década por debajo de la singularidad más lenta a una por encima de la más rápida
+  const wn=all.map(r=>Math.hypot(r.re,r.im)).filter(v=>v>1e-9);
+  const a=wn.length?Math.min(...wn):1,b=wn.length?Math.max(...wn):1;S.dom.l0=Math.log10(a)-1;S.dom.l1=Math.log10(b)+1;if(S.dom.l1-S.dom.l0<2)S.dom.l1=S.dom.l0+2}
 function wrap(a){a=(a+Math.PI)%(2*Math.PI);if(a<0)a+=2*Math.PI;return a-Math.PI}
 // ---------- colores
 const probe=document.createElement('i');probe.style.display='none';document.body.appendChild(probe);
@@ -250,15 +256,15 @@ const phCol=ph=>hsl2rgb(((ph*180/Math.PI)+360)%360,0.75,0.55);
 // ---------- superficie 3D
 const N=70,HZ=0.85;let SURF=null;
 function buildSurf(){const {s0,s1,W}=S.dom;const xs=[],ys=[];
-  for(let i=0;i<=N;i++)xs.push(s0+(s1-s0)*i/N);for(let j=0;j<=N;j++)ys.push(-W+2*W*j/N);
+  for(let i=0;i<=N;i++)xs.push(s0+(s1-s0)*i/N);for(let j=0;j<=N;j++)ys.push(S.logw?10**(S.dom.l0+(S.dom.l1-S.dom.l0)*j/N):-W+2*W*j/N);
   const db=[],ph=[];for(let i=0;i<=N;i++){db.push([]);ph.push([]);for(let j=0;j<=N;j++){const [a,b]=evalG(xs[i],ys[j]);db[i].push(a);ph[i].push(b)}}
   // corte por jω (muestreo fino) para fijar la escala vertical
-  const cut=[];for(let j=0;j<=600;j++){const w=-W+2*W*j/600;const [a,b]=evalG(0,w);cut.push([w,a,b])}
+  const cut=[];for(let j=0;j<=600;j++){const w=S.logw?10**(S.dom.l0+(S.dom.l1-S.dom.l0)*j/600):-W+2*W*j/600;const [a,b]=evalG(0,w);cut.push([w,a,b])}
   const fin=cut.map(c=>c[1]).filter(Number.isFinite).sort((a,b)=>a-b);
   const lo=fin[Math.floor(fin.length*0.02)],hi=fin[Math.floor(fin.length*0.98)];
-  let hmax=Math.ceil((hi+20)/10)*10,hmin=Math.floor((lo-20)/10)*10;if(hmax-hmin<40)hmin=hmax-40;
+  let hmax=Math.ceil((hi+20)/10)*10,hmin=Math.floor((lo-20)/10)*10;if(hmax-hmin<40)hmin=hmax-40;if(S.logw&&hmax-hmin>90)hmin=hmax-90;
   SURF={xs,ys,db,ph,cut,hmin,hmax}}
-const nx=x=>2*(x-S.dom.s0)/(S.dom.s1-S.dom.s0)-1,ny=y=>y/S.dom.W,nz=d=>HZ*(Math.min(SURF.hmax,Math.max(SURF.hmin,Number.isFinite(d)?d:(d>0?SURF.hmax:SURF.hmin)))-SURF.hmin)/(SURF.hmax-SURF.hmin);
+const nx=x=>2*(x-S.dom.s0)/(S.dom.s1-S.dom.s0)-1,ny=y=>S.logw?2*(Math.log10(y)-S.dom.l0)/(S.dom.l1-S.dom.l0)-1:y/S.dom.W,nz=d=>HZ*(Math.min(SURF.hmax,Math.max(SURF.hmin,Number.isFinite(d)?d:(d>0?SURF.hmax:SURF.hmin)))-SURF.hmin)/(SURF.hmax-SURF.hmin);
 function proj(X,Y,Z){const ca=Math.cos(S.az),sa=Math.sin(S.az),ce=Math.cos(S.el),se=Math.sin(S.el);
   const x1=X*ca-Y*sa,y1=X*sa+Y*ca;return [x1,Z*ce+y1*se,y1*ce-Z*se]}
 function draw3(){const cv=$('c3'),dpr=devicePixelRatio||1,Wd=cv.clientWidth,Ht=cv.clientHeight;
@@ -267,7 +273,7 @@ function draw3(){const cv=$('c3'),dpr=devicePixelRatio||1,Wd=cv.clientWidth,Ht=c
   const {xs,ys,db,ph}=SURF,ink=col('--ink'),mute=col('--mute'),line=col('--line'),acc=col('--acc');
   // escala de pantalla a partir de las esquinas de la caja
   let u0=1e9,u1=-1e9,v0=1e9,v1=-1e9;for(const X of [-1,1])for(const Y of [-1,1])for(const Z of [0,HZ]){const [u,v]=proj(X,Y,Z);u0=Math.min(u0,u);u1=Math.max(u1,u);v0=Math.min(v0,v);v1=Math.max(v1,v)}
-  const padL=60,padR=70,padT=20,padB=40,sc=Math.min((Wd-padL-padR)/(u1-u0),(Ht-padT-padB)/(v1-v0));
+  const narrow=Wd<560,padL=narrow?50:60,padR=narrow?26:70,padT=narrow?10:20,padB=narrow?58:40,sc=Math.min((Wd-padL-padR)/(u1-u0),(Ht-padT-padB)/(v1-v0));
   const ox=padL+((Wd-padL-padR)-(u1-u0)*sc)/2-u0*sc,oy=padT+((Ht-padT-padB)-(v1-v0)*sc)/2+v1*sc;
   const P=(X,Y,Z)=>{const [u,v,d]=proj(X,Y,Z);return [ox+u*sc,oy-v*sc,d]};
   x.lineJoin='round';
@@ -275,10 +281,10 @@ function draw3(){const cv=$('c3'),dpr=devicePixelRatio||1,Wd=cv.clientWidth,Ht=c
   const base=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([X,Y])=>P(X,Y,0));
   x.fillStyle=col('--bg');x.strokeStyle=line;x.lineWidth=1;x.beginPath();base.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.closePath();x.fill();x.stroke();
   const seg=(a,b,c,w,dash)=>{x.strokeStyle=c;x.lineWidth=w;x.setLineDash(dash||[]);x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.stroke();x.setLineDash([])};
-  seg(P(nx(0),-1,0),P(nx(0),1,0),mute,1.2,[4,3]);seg(P(-1,0,0),P(1,0,0),mute,1.2,[4,3]);
+  seg(P(nx(0),-1,0),P(nx(0),1,0),mute,1.2,[4,3]);if(!S.logw)seg(P(-1,0,0),P(1,0,0),mute,1.2,[4,3]);
   x.font='13px Geist,system-ui,sans-serif';x.fillStyle=ink;x.textAlign='center';
-  for(const z of S.Z)for(const yy of z.im>0?[z.im,-z.im]:[z.re===z.re?0:0]){const p=P(nx(z.re),ny(z.im>0?yy:0),0);x.strokeStyle=ink;x.lineWidth=1.6;x.beginPath();x.arc(p[0],p[1],5,0,7);x.stroke()}
-  for(const p0 of S.P)for(const yy of p0.im>0?[p0.im,-p0.im]:[0]){const p=P(nx(p0.re),ny(yy),0);x.strokeStyle=ink;x.lineWidth=1.8;x.beginPath();x.moveTo(p[0]-5,p[1]-5);x.lineTo(p[0]+5,p[1]+5);x.moveTo(p[0]+5,p[1]-5);x.lineTo(p[0]-5,p[1]+5);x.stroke()}
+  for(const z of S.Z)for(const yy of S.logw?(z.im>0?[z.im]:[]):z.im>0?[z.im,-z.im]:[0]){const p=P(nx(z.re),ny(z.im>0?yy:0),0);x.strokeStyle=ink;x.lineWidth=1.6;x.beginPath();x.arc(p[0],p[1],5,0,7);x.stroke()}
+  for(const p0 of S.P)for(const yy of S.logw?(p0.im>0?[p0.im]:[]):p0.im>0?[p0.im,-p0.im]:[0]){const p=P(nx(p0.re),ny(yy),0);x.strokeStyle=ink;x.lineWidth=1.8;x.beginPath();x.moveTo(p[0]-5,p[1]-5);x.lineTo(p[0]+5,p[1]+5);x.moveTo(p[0]+5,p[1]-5);x.lineTo(p[0]-5,p[1]+5);x.stroke()}
   // primitivas ordenadas por profundidad
   const prims=[],L=[0.35,-0.45,0.82],ln=Math.hypot(...L);
   const imax=S.half?xs.findIndex(v=>v>=0):N;
@@ -295,25 +301,33 @@ function draw3(){const cv=$('c3'),dpr=devicePixelRatio||1,Wd=cv.clientWidth,Ht=c
   // corte por jω
   const cut=SURF.cut,X0=nx(0);
   for(let k=0;k<cut.length-1;k++){const a=P(X0,ny(cut[k][0]),nz(cut[k][1])+0.004),b=P(X0,ny(cut[k+1][0]),nz(cut[k+1][1])+0.004);prims.push([(a[2]+b[2])/2-0.01,1,[a,b]])}
-  if(S.w0!==null&&S.w0<=S.dom.W)for(const w of [S.w0,-S.w0]){const [d]=evalG(0,w);const p=P(X0,ny(w),nz(d)+0.004);prims.push([p[2]-0.02,2,p])}
+  if(S.w0!==null&&S.w0<=S.dom.W&&!S.logw)for(const w of [S.w0,-S.w0]){const [d]=evalG(0,w);const p=P(X0,ny(w),nz(d)+0.004);prims.push([p[2]-0.02,2,p])}
   prims.sort((a,b)=>b[0]-a[0]);
   for(const pr of prims){if(pr[1]===0){const p=pr[2];x.fillStyle=pr[3];x.strokeStyle=pr[3];x.lineWidth=0.6;x.beginPath();x.moveTo(p[0][0],p[0][1]);x.lineTo(p[1][0],p[1][1]);x.lineTo(p[2][0],p[2][1]);x.lineTo(p[3][0],p[3][1]);x.closePath();x.fill();x.stroke()}
     else if(pr[1]===1){x.strokeStyle=acc;x.lineWidth=3;x.beginPath();x.moveTo(pr[2][0][0],pr[2][0][1]);x.lineTo(pr[2][1][0],pr[2][1][1]);x.stroke()}
     else{x.fillStyle=col('--card');x.strokeStyle=acc;x.lineWidth=2.5;x.beginPath();x.arc(pr[2][0],pr[2][1],6,0,7);x.fill();x.stroke()}}
   x.font='13px Geist,system-ui,sans-serif';x.fillStyle=ink;x.textAlign='center';
-  {let q=P(1.12,0,0);x.fillText('σ',q[0],q[1]+4);q=P(nx(0),1.12,0);x.fillText('jω',q[0],q[1]+4)}
+  {let q=P(1.12,S.logw?-1:0,0);x.fillText('σ',q[0],q[1]+4);q=P(nx(0),1.12,0);x.fillText(S.logw?'jω (log)':'jω',q[0],q[1]+4)}
+  if(S.logw){x.font='11.5px Geist,system-ui,sans-serif';x.fillStyle=mute;for(let d=Math.ceil(S.dom.l0-1e-9);d<=S.dom.l1+1e-9;d++){const q=P(1.06,ny(10**d),0);x.fillText(+(10**d).toPrecision(1),q[0],q[1]+4)}}
   // eje vertical en dB en la esquina más alejada a la izquierda
   let best=null;for(const [X,Y] of [[-1,-1],[1,-1],[1,1],[-1,1]]){const p=P(X,Y,0);if(!best||p[0]<best[1][0])best=[[X,Y],p]}
   if(S.el<1.45){const [X,Y]=best[0];seg(P(X,Y,0),P(X,Y,HZ),mute,1);const st=(SURF.hmax-SURF.hmin)>80?20:10;x.fillStyle=mute;x.textAlign='right';x.font='12px Geist,system-ui,sans-serif';
     for(let v=Math.ceil(SURF.hmin/st)*st;v<=SURF.hmax;v+=st){const p=P(X,Y,nz(v));seg([p[0]-4,p[1]],[p[0],p[1]],mute,1);x.fillText(v,p[0]-6,p[1]+4)}
     const pt=P(X,Y,HZ);x.textAlign='left';x.fillText('|G| (dB)',pt[0]-30,pt[1]-8)}
   // leyenda de color
-  const lx=Wd-padR+18,ly=padT+10,lh=Math.min(160,Ht*0.35);
-  for(let k=0;k<lh;k++){const t=1-k/lh;const c=S.phase?phCol(-Math.PI+2*Math.PI*t):vir(t);x.fillStyle=`rgb(${c[0]|0},${c[1]|0},${c[2]|0})`;x.fillRect(lx,ly+k,12,1.2)}
-  x.strokeStyle=line;x.strokeRect(lx,ly,12,lh);x.fillStyle=mute;x.textAlign='left';x.font='11.5px Geist,system-ui,sans-serif';
   const labs=S.phase?[[180,0],[90,0.25],[0,0.5],[-90,0.75],[-180,1]]:[[SURF.hmax,0],[SURF.hmin,1]];
+  x.font='11.5px Geist,system-ui,sans-serif';
+  if(narrow){ // en pantallas estrechas, barra horizontal debajo del dibujo
+    const lw=Math.min(220,Wd*0.6),lx=(Wd-lw)/2,ly=Ht-30;
+    for(let k=0;k<lw;k++){const t=k/lw;const c=S.phase?phCol(-Math.PI+2*Math.PI*t):vir(t);x.fillStyle=`rgb(${c[0]|0},${c[1]|0},${c[2]|0})`;x.fillRect(lx+k,ly,1.2,10)}
+    x.strokeStyle=line;x.strokeRect(lx,ly,lw,10);x.fillStyle=mute;x.textAlign='center';
+    for(const [v,f] of labs)x.fillText(S.phase?v+'°':v+' dB',lx+(1-f)*lw,ly+23);
+    x.textAlign='right';x.fillText(S.phase?tr('phaseL'):tr('heightL'),lx-6,ly+9)}
+  else{const lx=Wd-padR+18,ly=padT+10,lh=Math.min(160,Ht*0.35);
+  for(let k=0;k<lh;k++){const t=1-k/lh;const c=S.phase?phCol(-Math.PI+2*Math.PI*t):vir(t);x.fillStyle=`rgb(${c[0]|0},${c[1]|0},${c[2]|0})`;x.fillRect(lx,ly+k,12,1.2)}
+  x.strokeStyle=line;x.strokeRect(lx,ly,12,lh);x.fillStyle=mute;x.textAlign='left';
   for(const [v,f] of labs)x.fillText(S.phase?v+'°':v+' dB',lx+16,ly+f*lh+4);
-  x.fillText(S.phase?tr('phaseL'):tr('heightL'),lx-2,ly-6);
+  x.fillText(S.phase?tr('phaseL'):tr('heightL'),lx-2,ly-6)}
 }
 function avgAng(a){let c=0,s=0;for(const v of a){c+=Math.cos(v);s+=Math.sin(v)}return Math.atan2(s,c)}
 // ---------- mapa de polos y ceros
@@ -341,19 +355,27 @@ function sup(d){const s='⁰¹²³⁴⁵⁶⁷⁸⁹';return (d<0?'⁻':'')+Stri
 function all(){buildSurf();draw3();drawPZ()}
 // ---------- interacción
 let rot=null;
-$('c3').addEventListener('pointerdown',e=>{rot=[e.clientX,e.clientY,S.az,S.el];$('c3').setPointerCapture(e.pointerId);$('c3').style.cursor='grabbing'});
-$('c3').addEventListener('pointermove',e=>{if(!rot)return;S.az=rot[2]-(e.clientX-rot[0])*0.008;S.el=Math.min(Math.PI/2-0.001,Math.max(0.02,rot[3]+(e.clientY-rot[1])*0.006));setView(null);draw3()});
-$('c3').addEventListener('pointerup',()=>{rot=null;$('c3').style.cursor='grab'});
+// con el dedo solo se gira si se empieza sobre la superficie (o su base); si no, la página se desplaza
+function onSurf(e){const cv=$('c3'),r=cv.getBoundingClientRect(),dpr=devicePixelRatio||1,px=Math.round((e.clientX-r.left)*dpr),py=Math.round((e.clientY-r.top)*dpr);
+  try{const d=cv.getContext('2d').getImageData(Math.max(0,px-3),Math.max(0,py-3),7,7).data;for(let i=3;i<d.length;i+=4)if(d[i]>0)return true}catch(err){return true}return false}
+$('c3').addEventListener('touchstart',e=>{const q=e.touches[0];if(q&&e.touches.length===1&&onSurf(q))e.preventDefault()},{passive:false});
+$('c3').addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&!onSurf(e))return;rot=[e.clientX,e.clientY,S.az,S.el];$('c3').setPointerCapture(e.pointerId);$('c3').style.cursor='grabbing'});
+$('c3').addEventListener('pointermove',e=>{if(!rot)return;S.az=rot[2]+(e.clientX-rot[0])*0.008;S.el=Math.min(Math.PI/2-0.001,Math.max(0.02,rot[3]+(e.clientY-rot[1])*0.006));setView(null);draw3()});
+$('c3').addEventListener('pointerup',()=>{rot=null;$('c3').style.cursor='grab'});$('c3').addEventListener('pointercancel',()=>{rot=null});
 function setView(v){S.view=v;for(const b of $('views').children)b.setAttribute('aria-pressed',b.dataset.v===v)}
 $('views').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.v;
   if(v==='3d'){S.az=-58*Math.PI/180;S.el=28*Math.PI/180}else if(v==='top'){S.az=-Math.PI/2;S.el=Math.PI/2-0.001}else{S.az=-Math.PI/2;S.el=0.02;S.half=true;$('half').checked=true;buildSurf()}
   setView(v);draw3()});
 $('half').addEventListener('change',e=>{S.half=e.target.checked;draw3()});
 $('phase').addEventListener('change',e=>{S.phase=e.target.checked;draw3()});
+$('logw').addEventListener('change',e=>{S.logw=e.target.checked;$('lognote').classList.toggle('on',S.logw);buildSurf();draw3()});
 $('gin').addEventListener('change',setFromText);$('gin').addEventListener('keydown',e=>{if(e.key==='Enter')setFromText()});
 $('ej').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('gin').value=EJ[+b.dataset.i][0];setFromText()});
 // arrastre en el mapa de polos y ceros
 let pd=null;
+function nearPZ(px,py){if(!PZ)return false;for(const arr of [S.P,S.Z])for(const it of arr)for(const yy of it.im>0?[it.im,-it.im]:[0])if(Math.hypot(PZ.X(it.re)-px,PZ.Y(yy)-py)<12)return true;return false}
+// la página solo deja de desplazarse si el dedo empieza sobre un polo o un cero
+$('cpz').addEventListener('touchstart',e=>{const q=e.touches[0];if(!q)return;const r=$('cpz').getBoundingClientRect();if(nearPZ(q.clientX-r.left,q.clientY-r.top))e.preventDefault()},{passive:false});
 $('cpz').addEventListener('pointerdown',e=>{if(!PZ)return;const r=$('cpz').getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;let best=null;
   for(const [arr,t] of [[S.P,'P'],[S.Z,'Z']])arr.forEach((it,i)=>{for(const yy of it.im>0?[it.im,-it.im]:[0]){const d=Math.hypot(PZ.X(it.re)-px,PZ.Y(yy)-py);if(d<12&&(!best||d<best[0]))best=[d,t,i,yy<0]}});
   if(best){pd=best;$('cpz').setPointerCapture(e.pointerId);e.preventDefault()}});
@@ -367,7 +389,8 @@ $('cpz').addEventListener('pointerup',()=>{if(pd){pd=null;domain();all()}});
 // arranque
 applyI18n();window.onLang=()=>{setFromText()};
 $('gin').value=EJ[2][0];setFromText();
-new ResizeObserver(()=>{if(S.dom){draw3();drawPZ()}}).observe($('c3'));
+// redibujar en el siguiente fotograma evita el aviso «ResizeObserver loop completed with undelivered notifications»
+{let rz=0;new ResizeObserver(()=>{cancelAnimationFrame(rz);rz=requestAnimationFrame(()=>{if(S.dom){draw3();drawPZ()}})}).observe($('c3'))}
 }
 </script>
 <script>
