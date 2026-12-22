@@ -1,4 +1,4 @@
-# UCOntrol: interactive tools for classical control
+# UCOntrol: interactive tools for classical control education
 
 **UCOntrol** is a collection of 15 interactive web tools for teaching and learning classical control engineering: PID control, system modelling, time response, frequency response and root locus. Change a parameter and see at once what happens.
 
