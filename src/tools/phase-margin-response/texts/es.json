@@ -1,0 +1,47 @@
+{
+  "title": "Margen de fase y respuesta temporal",
+  "description": "Herramienta interactiva que relaciona el margen de fase y la frecuencia de cruce de ganancia del lazo abierto con la respuesta al escalón en lazo cerrado: sobrepico, tiempo de subida y de establecimiento medidos frente a las fórmulas aproximadas (ξ ≈ MF/100, tr ≈ π/(2ωc), ts ≈ 8/(ωc·tan MF)), efecto de la ganancia y de un retardo añadido, pico de resonancia y ancho de banda. Para clases de control automático.",
+  "h1": "Margen de fase y respuesta temporal",
+  "sub": "El margen de fase y la frecuencia de cruce del lazo abierto anticipan cómo será la respuesta al escalón en lazo cerrado. Cambia K o añade retardo y compara lo que se mide con las reglas aproximadas.",
+  "ofL": "de K·G(s)·e<sup>−Ls</sup>",
+  "ma": "Bode de módulo",
+  "fa": "Bode de fase",
+  "stT": "Respuesta al escalón en lazo cerrado",
+  "sys": "Sistema",
+  "loop": "Lazo cerrado con realimentación unitaria y la ganancia K en serie con G(s).",
+  "kN": "K sube la curva de módulo: cambian ω<sub>c</sub> y el margen de fase.",
+  "lN": "Retardo añadido e<sup>−Ls</sup> (s): resta fase sin cambiar el módulo, así que baja el margen de fase con ω<sub>c</sub> fija.",
+  "fix": "Fijar como referencia",
+  "clr": "Borrar referencia",
+  "ccl": "Ver el módulo en lazo cerrado (M<sub>r</sub> y ω<sub>BW</sub>)",
+  "ea": "Segundo orden",
+  "eb": "Tres polos",
+  "ec": "Con retardo",
+  "ed": "Con cero lento",
+  "ee": "Resonante",
+  "lol": "Lazo abierto",
+  "lcl": "Lazo cerrado",
+  "lref": "Referencia",
+  "pmS": "MF",
+  "meas": "Medido en la curva",
+  "est": "Estimación a partir de MF y ω<sub>c</sub>",
+  "ord": "orden de magnitud",
+  "noWc": "|K·G| no cruza 0 dB: no hay ω<sub>c</sub>",
+  "unst": "El lazo cerrado es inestable: no hay valores medidos.",
+  "help": {
+    "purpose": "Ver cómo el margen de fase y la frecuencia de cruce del lazo abierto anticipan el sobrepico y la rapidez de la respuesta al escalón en lazo cerrado.",
+    "steps": [
+      "Elige un ejemplo o escribe G(s).",
+      "Mueve K: cambian a la vez ω<sub>c</sub> y el margen de fase.",
+      "También puedes arrastrar en el Bode el punto de ω<sub>c</sub> (módulo) o el del margen de fase (fase) a lo largo de la curva: K se ajusta para que esa sea la frecuencia de cruce.",
+      "Añade retardo L: baja el margen de fase sin que cambie ω<sub>c</sub>.",
+      "Compara en la tabla lo medido con las estimaciones ξ ≈ MF/100 y t<sub>r</sub> ≈ π/(2ω<sub>c</sub>)."
+    ],
+    "tasks": [
+      "Fija una respuesta como referencia y añade retardo: con la misma ω<sub>c</sub>, menos margen de fase da más sobrepico.",
+      "Arrastra el punto del margen de fase hasta unos 60°: ¿coincide el sobrepico medido con la estimación ξ ≈ MF/100?",
+      "Compara la regla ξ ≈ MF/100 en los distintos ejemplos. En «Con cero lento» (MF ≈ 61°) y en «Resonante» (MF ≈ 88°) el sobrepico medido es mucho mayor que el estimado: el cero lento hace que el lazo cerrado ya no se parezca a un segundo orden, y los polos resonantes oscilan lejos de ω<sub>c</sub>, donde el margen de fase no los ve.",
+      "Activa el módulo en lazo cerrado: ¿qué relación ves entre el pico de resonancia y el sobrepico?"
+    ]
+  }
+}

@@ -1,0 +1,252 @@
+:root {
+  --cG: light-dark(#6b7078, #a3a8b0);
+}
+.cust {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 10px;
+  margin: 2px 0 8px;
+  font-size: 13px;
+}
+.cust[hidden] {
+  display: none;
+}
+.cust label {
+  display: grid;
+  gap: 2px;
+  color: var(--mute);
+}
+.cust .cg {
+  grid-column: 1/-1;
+}
+.cust input,
+.cust select {
+  font-size: 14px;
+  padding: 3px 6px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--bg);
+  color: var(--ink);
+  width: 100%;
+  box-sizing: border-box;
+}
+.cust .btn {
+  align-self: end;
+}
+.cerr {
+  grid-column: 1/-1;
+  margin: 0;
+  color: var(--acc);
+  font-size: 12.5px;
+  min-height: 0;
+}
+header {
+  padding: 10px 16px 4px;
+  max-width: 1300px;
+  margin: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 20px;
+}
+header p {
+  margin: 0;
+  color: var(--mute);
+  font-size: 14px;
+  flex: 1 1 400px;
+}
+main {
+  max-width: 1300px;
+  margin: auto;
+  padding: 6px 16px 20px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: 12px;
+}
+@media (max-width: 900px) {
+  main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.panel {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+.plots {
+  display: grid;
+  gap: 4px;
+  align-self: start;
+}
+canvas {
+  width: 100%;
+  display: block;
+}
+#c1 {
+  height: clamp(200px, calc((100vh - 190px) * 0.55), 440px);
+}
+#c2 {
+  height: clamp(150px, calc((100vh - 190px) * 0.45), 360px);
+}
+.read {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-size: 13.5px;
+  color: var(--mute);
+}
+.read b {
+  color: var(--ink);
+  font-weight: 600;
+}
+.read .v {
+  display: inline-block;
+  min-width: 4.6ch;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.read .sat {
+  visibility: hidden;
+}
+.read .sat.on {
+  visibility: visible;
+}
+#tnow {
+  display: inline-block;
+  min-width: 10ch;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  margin-right: 6px;
+}
+.leg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  font-size: 13px;
+  color: var(--mute);
+  align-items: center;
+}
+.leg label {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  cursor: pointer;
+  min-height: 26px;
+}
+.sw {
+  width: 20px;
+  border-top: 3px solid;
+}
+aside {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+aside h2 {
+  font-size: 14px;
+  font-weight: 600;
+  margin: 0 0 4px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.row {
+  display: grid;
+  grid-template-columns: 62px minmax(0, 1fr) 72px;
+  gap: 6px;
+  align-items: center;
+  margin-top: 4px;
+}
+.row b {
+  font-weight: 600;
+  font-size: 14px;
+  text-align: right;
+}
+.row.off {
+  opacity: 0.4;
+}
+input[type='range'] {
+  width: 100%;
+  accent-color: var(--acc);
+  min-height: 26px;
+}
+input[type='number'] {
+  width: 100%;
+  font-size: 15px;
+  padding: 4px 6px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--bg);
+}
+.seg {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 4px;
+}
+.seg button,
+.btn {
+  border: 1px solid var(--line);
+  background: var(--bg);
+  border-radius: 7px;
+  padding: 4px 8px;
+  min-height: 32px;
+  cursor: pointer;
+  font-size: 13px;
+}
+.seg button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--bg);
+  border-color: var(--ink);
+}
+.chk {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 13px;
+  color: var(--mute);
+  cursor: pointer;
+}
+.chk input {
+  width: 18px;
+  height: 18px;
+}
+.two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+small {
+  color: var(--mute);
+  font-size: 12px;
+}
+.btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+/* order of the blocks on phones */
+@media (max-width: 760px) {
+  main {
+    display: flex !important;
+    flex-direction: column;
+    gap: 12px;
+  }
+  main > :nth-child(2) {
+    display: contents !important;
+  }
+  main > :nth-child(1) {
+    order: 20;
+  }
+  main > :nth-child(2) > :nth-child(1) {
+    order: 10;
+  }
+  main > :nth-child(2) > :nth-child(2) {
+    order: 30;
+  }
+  main > :nth-child(2) > :nth-child(3) {
+    order: 40;
+  }
+}

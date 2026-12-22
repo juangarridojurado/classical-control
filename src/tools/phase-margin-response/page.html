@@ -1,0 +1,43 @@
+<header>
+<h1 data-i18n="h1"></h1>
+<p data-i18n="sub"></p>
+</header>
+<main>
+<div class="left">
+<div class="duo">
+<section class="panel">
+  <h2><span>Bode <small data-i18n="ofL"></small></span><span class="leg" id="lb"></span></h2>
+  <canvas id="cm" data-i18n-aria="ma"></canvas>
+  <canvas id="cf" data-i18n-aria="fa" style="margin-top:4px"></canvas>
+</section>
+<section class="panel">
+  <h2><span data-i18n="stT"></span><span class="leg" id="ly"></span></h2>
+  <canvas id="cy" data-i18n-aria="stT"></canvas>
+</section>
+</div>
+<section class="panel">
+  <table class="t" id="tb"></table>
+</section>
+</div>
+<aside>
+  <div class="panel">
+    <h2 data-i18n="sys"></h2>
+    <label style="display:grid;gap:2px;font-size:13px;color:var(--mute)"><span>G(s)</span><input id="gin" spellcheck="false"></label>
+    <div class="err" id="err"></div>
+    <div class="ej" id="ej"></div>
+    <small data-i18n="loop" style="display:block;margin-top:6px"></small>
+  </div>
+  <div class="panel">
+    <div class="row"><b>K</b><input type="range" id="rK" step="0.001"><input type="number" id="nK" step="any" min="0"></div>
+    <small data-i18n="kN"></small>
+    <div class="row" style="margin-top:8px"><b>L</b><input type="range" id="rL" min="0" step="0.001"><input type="number" id="nL" step="any" min="0"></div>
+    <small data-i18n="lN"></small>
+    <div class="big" id="mf" style="margin-top:10px"></div>
+    <div class="warn" id="wr"></div>
+  </div>
+  <div class="panel">
+    <div style="display:flex;gap:6px"><button type="button" class="btn" id="fx" data-i18n="fix" style="flex:1"></button><button type="button" class="btn" id="cl" data-i18n="clr" style="flex:1" disabled></button></div>
+    <label class="chk"><input type="checkbox" id="cc"><span data-i18n="ccl"></span></label>
+  </div>
+</aside>
+</main>

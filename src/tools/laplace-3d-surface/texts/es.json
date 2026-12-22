@@ -1,0 +1,46 @@
+{
+  "title": "Superficie |G(s)| sobre el plano s",
+  "description": "Herramienta interactiva que dibuja en 3D el módulo de una función de transferencia G(s) sobre el plano complejo s: los polos son picos y los ceros hoyos, y el corte por el eje imaginario s = jω es el diagrama de Bode. Polos y ceros arrastrables, coloreado opcional según la fase. Para clases de control automático y transformada de Laplace.",
+  "h1": "Superficie |G(s)| sobre el plano s",
+  "sub": "Los polos son picos y los ceros, hoyos. El corte de la superficie por el eje imaginario, s = jω, es el diagrama de Bode de módulo.",
+  "v3d": "Vista 3D",
+  "vtop": "Desde arriba",
+  "vfront": "De frente al eje jω",
+  "half": "Cortar por el eje jω (solo σ ≤ 0)",
+  "phase": "Colorear según la fase",
+  "c3a": "Superficie tridimensional del módulo de G(s) sobre el plano s",
+  "note": "Arrastra para girar la superficie. Altura: 20·log<sub>10</sub>|G(s)| en dB (los picos se recortan). En naranja, el corte por s = jω.",
+  "tf": "Función de transferencia",
+  "splane": "Plano s",
+  "drag": "arrastra los polos (×) y los ceros (○)",
+  "pza": "Mapa de polos y ceros",
+  "e1": "Primer orden",
+  "e2": "Dos polos reales",
+  "e3": "Polos complejos",
+  "e4": "Con un cero",
+  "e5": "Con integrador",
+  "e6": "Cero en s = +1",
+  "e7": "Cero en s = −1",
+  "eOrd": "Como mucho, orden 6",
+  "phaseL": "fase",
+  "heightL": "altura",
+  "logw": "Eje jω en escala logarítmica",
+  "lognote": "Solo ω > 0. Los polos y ceros reales están en ω = 0, fuera de la gráfica; se ven por su efecto en el Bode.",
+  "help": {
+    "purpose": "Ver la transformada de Laplace como una superficie |G(s)| sobre el plano s: los polos son picos, los ceros son pozos y el corte por el eje jω es la respuesta en frecuencia.",
+    "steps": [
+      "Elige un ejemplo o escribe G(s).",
+      "Gira la vista 3D arrastrando, o usa las vistas desde arriba y de frente al eje jω.",
+      "Arrastra polos y ceros en el plano s y mira cómo cambia la superficie.",
+      "Activa «Cortar por el eje jω» para ver solo σ ≤ 0 y el perfil sobre el eje.",
+      "Activa «Eje jω en escala logarítmica» para ver solo ω > 0 con ω en escala logarítmica, como en el Bode."
+    ],
+    "tasks": [
+      "Con «Polos complejos», acerca los polos al eje jω: el pico crece y el perfil sobre el eje se vuelve resonante.",
+      "Compara «Cero en s = +1» con «Cero en s = −1»: la superficie sobre el eje jω tiene el mismo módulo. Activa el color por fase y compara: el módulo coincide, pero la fase no (sistema de fase no mínima).",
+      "Mira de frente al eje jω: ese perfil es el módulo del Bode en dB, pero con ω en escala lineal en lugar de logarítmica.",
+      "Activa el color por fase y sigue cómo gira la fase alrededor de un polo.",
+      "Activa la escala logarítmica en jω y mira de frente al eje: el corte naranja es el Bode de módulo. Mueve los polos complejos hacia el eje jω y mira cómo crece la resonancia."
+    ]
+  }
+}

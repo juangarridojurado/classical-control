@@ -1,0 +1,253 @@
+:root {
+  --cD: light-dark(#7c3aed, #b794f6);
+  --cE: light-dark(#0e7c7b, #4fd1c5);
+}
+header {
+  padding: 10px 16px 4px;
+  max-width: 1300px;
+  margin: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 20px;
+}
+header p {
+  margin: 0;
+  color: var(--mute);
+  font-size: 14px;
+  flex: 1 1 400px;
+}
+main {
+  max-width: 1300px;
+  margin: auto;
+  padding: 6px 16px 20px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 12px;
+}
+@media (max-width: 900px) {
+  main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.panel {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+.left {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+}
+.duo {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: 10px;
+}
+@media (max-width: 700px) {
+  .duo {
+    grid-template-columns: 1fr;
+  }
+}
+canvas {
+  width: 100%;
+  display: block;
+}
+#cs {
+  height: clamp(260px, calc(100vh - 330px), 520px);
+}
+#ct {
+  height: clamp(260px, calc(100vh - 330px), 520px);
+}
+@media (max-width: 760px) {
+  #cs,
+  #ct {
+    height: clamp(240px, 75vw, 360px);
+  }
+}
+.lock {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 6px;
+  font-size: 13px;
+  color: var(--mute);
+}
+.lock .seg {
+  flex: 1;
+}
+.lock .seg button {
+  min-height: 28px;
+  padding: 2px 4px;
+  font-size: 12.5px;
+}
+h2 {
+  font-size: 14px;
+  font-weight: 600;
+  margin: 0 0 4px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.hint {
+  font-size: 12.5px;
+  color: var(--mute);
+  margin: 0;
+}
+.leg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  font-size: 12.5px;
+  color: var(--mute);
+  align-items: center;
+}
+.leg span {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+.sw {
+  width: 20px;
+  border-top: 3px solid;
+}
+aside {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+.row {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) 72px;
+  gap: 6px;
+  align-items: center;
+  margin-top: 4px;
+}
+.row b {
+  font-weight: 600;
+  font-size: 14px;
+  text-align: right;
+}
+.row.off {
+  opacity: 0.4;
+}
+input[type='range'] {
+  width: 100%;
+  accent-color: var(--acc);
+  min-height: 26px;
+}
+input[type='number'] {
+  width: 100%;
+  font-size: 15px;
+  padding: 4px 6px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--bg);
+}
+.seg {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 4px;
+}
+.seg button {
+  border: 1px solid var(--line);
+  background: var(--bg);
+  border-radius: 7px;
+  padding: 4px 8px;
+  min-height: 32px;
+  cursor: pointer;
+  font-size: 13px;
+}
+.seg button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--bg);
+  border-color: var(--ink);
+}
+.chk {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 13px;
+  color: var(--mute);
+  cursor: pointer;
+  margin-top: 6px;
+}
+.chk input {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+small {
+  color: var(--mute);
+  font-size: 12px;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+  font-variant-numeric: tabular-nums;
+}
+th {
+  font-weight: 600;
+  color: var(--mute);
+  text-align: right;
+  padding: 3px 8px;
+  font-size: 12.5px;
+}
+th:first-child,
+td:first-child {
+  text-align: left;
+}
+td {
+  padding: 3px 8px;
+  text-align: right;
+  border-top: 1px solid var(--line2);
+}
+td.ok {
+  color: var(--cA);
+  font-weight: 600;
+}
+td.ko {
+  color: var(--acc);
+  font-weight: 600;
+}
+.tf {
+  font-size: 14px;
+  margin: 2px 0 0;
+}
+/* order of the blocks on phones */
+@media (max-width: 760px) {
+  main {
+    display: flex !important;
+    flex-direction: column;
+    gap: 12px;
+  }
+  main > :nth-child(1),
+  main > :nth-child(1) > :nth-child(1),
+  main > :nth-child(2) {
+    display: contents !important;
+  }
+  main > :nth-child(1) > :nth-child(1) > :nth-child(1) {
+    order: 20;
+  }
+  main > :nth-child(1) > :nth-child(1) > :nth-child(2) {
+    order: 30;
+  }
+  main > :nth-child(1) > :nth-child(2) {
+    order: 10;
+  }
+  main > :nth-child(2) > :nth-child(1) {
+    order: 15;
+  }
+  main > :nth-child(2) > :nth-child(2) {
+    order: 40;
+  }
+  main > :nth-child(2) > :nth-child(3) {
+    order: 50;
+  }
+}

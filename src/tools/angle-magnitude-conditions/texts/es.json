@@ -1,0 +1,47 @@
+{
+  "title": "Condiciones de módulo y argumento",
+  "description": "Herramienta interactiva de las condiciones de módulo y argumento del lugar de las raíces: al mover un punto de prueba por el plano s se dibujan los vectores desde cada polo y cero con sus ángulos y longitudes, se comprueba la condición de argumento (±180°) y se calcula la K que da la condición de módulo, con comprobación sobre los polos en lazo cerrado. Para clases de control automático.",
+  "h1": "Condiciones de módulo y argumento",
+  "sub": "Mueve el punto de prueba s₀ por el plano s. Pertenece al lugar de las raíces si los ángulos de los vectores desde los ceros menos los de los polos suman ±180°; la condición de módulo da entonces la K con la que s₀ es un polo en lazo cerrado.",
+  "sp": "Plano s",
+  "drag": "pulsa o arrastra para mover s₀",
+  "csa": "Plano s con los polos, los ceros y el punto de prueba",
+  "sys": "Sistema",
+  "lr": "Ver el lugar de las raíces (K &gt; 0)",
+  "snap": "Llevar s₀ al punto del lugar más cercano",
+  "ea": "Dos polos",
+  "eb": "Tres polos",
+  "ec": "Dos polos y un cero",
+  "ed": "Polos complejos y un cero",
+  "ang": "Ángulo",
+  "specs": "Especificaciones",
+  "spR": "s₀ frente a las especificaciones",
+  "spN": "Cada fila puede darse como especificación de la respuesta temporal o en el plano s: al cambiar una, cambia la otra (M<sub>p</sub> ↔ ξ, ω<sub>d</sub> = π/t<sub>p</sub>, ω<sub>n</sub> ≈ 1.8/t<sub>r</sub>, σ ≈ 4/t<sub>s</sub>). Líneas discontinuas en el plano s y zona que no cumple sombreada: ξ (semirrectas), ω<sub>d</sub> (rectas horizontales), ω<sub>n</sub> (circunferencia) y σ (recta vertical). Los valores de s₀ suponen que es el par de polos dominante.",
+  "spT": "Respuesta temporal",
+  "spS": "Plano s",
+  "len": "Longitud",
+  "argC": "Condición de argumento",
+  "tgt": "Debe ser un múltiplo impar de 180°: el más cercano es",
+  "errL": "diferencia",
+  "yes": "s₀ pertenece al lugar de las raíces",
+  "no": "s₀ no pertenece al lugar de las raíces",
+  "modC": "Condición de módulo",
+  "modN": "Como s₀ no cumple la condición de argumento, esta K no hace que s₀ sea un polo en lazo cerrado.",
+  "chk": "Polos en lazo cerrado con K = {k}",
+  "help": {
+    "purpose": "Comprobar con un punto de prueba s₀ las dos condiciones del lugar de las raíces: la de argumento (¿pertenece s₀ al lugar?) y la de módulo (¿con qué K?).",
+    "steps": [
+      "Elige un ejemplo o escribe G(s).",
+      "Mueve s₀ arrastrando en el plano s (en el móvil, empieza el arrastre sobre el punto) o escribiendo su valor.",
+      "Mira los vectores desde cada polo y cero, con sus ángulos y longitudes.",
+      "Lee a la derecha la condición de argumento y, si se cumple, la K de la condición de módulo.",
+      "Activa especificaciones debajo del plano para ver la zona que las cumple; cada una se puede dar en la respuesta temporal (M<sub>p</sub>, t<sub>p</sub>, t<sub>r</sub>, t<sub>s</sub>) o en el plano s (ξ, ω<sub>d</sub>, ω<sub>n</sub>, σ)."
+    ],
+    "tasks": [
+      "Mueve s₀ hasta que la suma de ángulos dé −180°: s₀ se pone en verde.",
+      "Pulsa «Llevar s₀ al punto del lugar más cercano» y comprueba que con esa K s₀ es un polo en lazo cerrado.",
+      "Con «Dos polos», recorre la recta vertical que pasa por el punto medio de los polos: todos sus puntos cumplen el argumento.",
+      "Activa ξ ≥ 0,5 y el lugar de las raíces: busca dónde lo corta y qué K hace falta."
+    ]
+  }
+}

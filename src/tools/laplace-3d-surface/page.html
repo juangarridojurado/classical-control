@@ -1,0 +1,27 @@
+<header>
+<h1 data-i18n="h1"></h1>
+<p data-i18n="sub"></p>
+</header>
+<main>
+<section class="panel">
+  <div class="bar">
+    <div class="btns" id="views"><button type="button" class="btn" data-v="3d" aria-pressed="true" data-i18n="v3d"></button><button type="button" class="btn" data-v="top" aria-pressed="false" data-i18n="vtop"></button><button type="button" class="btn" data-v="front" aria-pressed="false" data-i18n="vfront"></button></div>
+    <div class="btns"><label class="chk"><input type="checkbox" id="half"><span data-i18n="half"></span></label><label class="chk"><input type="checkbox" id="phase"><span data-i18n="phase"></span></label><label class="chk"><input type="checkbox" id="logw"><span data-i18n="logw"></span></label></div>
+  </div>
+  <canvas id="c3" data-i18n-aria="c3a"></canvas>
+  <small id="lognote" data-i18n="lognote"></small>
+  <small data-i18n="note"></small>
+</section>
+<aside>
+  <div class="panel">
+    <h2 data-i18n="tf"></h2>
+    <input id="gin" spellcheck="false" aria-label="G(s)">
+    <div id="err"></div>
+    <div class="ej" id="ej"></div>
+  </div>
+  <div class="panel">
+    <h2><span data-i18n="splane"></span> <small data-i18n="drag"></small></h2>
+    <canvas id="cpz" data-i18n-aria="pza"></canvas>
+  </div>
+</aside>
+</main>

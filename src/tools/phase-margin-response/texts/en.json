@@ -1,0 +1,46 @@
+{
+  "title": "Phase margin and time response",
+  "h1": "Phase margin and time response",
+  "sub": "The phase margin and the crossover frequency of the open loop anticipate the closed-loop step response. Change K or add dead time and compare what is measured with the approximate rules.",
+  "ofL": "of K·G(s)·e<sup>−Ls</sup>",
+  "ma": "Bode magnitude plot",
+  "fa": "Bode phase plot",
+  "stT": "Closed-loop step response",
+  "sys": "System",
+  "loop": "Closed loop with unity feedback and the gain K in series with G(s).",
+  "kN": "K raises the magnitude curve: both ω<sub>c</sub> and the phase margin change.",
+  "lN": "Added dead time e<sup>−Ls</sup> (s): it subtracts phase without changing the magnitude, so the phase margin drops with ω<sub>c</sub> fixed.",
+  "fix": "Set as reference",
+  "clr": "Clear reference",
+  "ccl": "Show the closed-loop magnitude (M<sub>r</sub> and ω<sub>BW</sub>)",
+  "ea": "Second order",
+  "eb": "Three poles",
+  "ec": "With dead time",
+  "ed": "Slow zero",
+  "ee": "Resonant",
+  "lol": "Open loop",
+  "lcl": "Closed loop",
+  "lref": "Reference",
+  "pmS": "PM",
+  "meas": "Measured on the curve",
+  "est": "Estimate from PM and ω<sub>c</sub>",
+  "ord": "order of magnitude",
+  "noWc": "|K·G| does not cross 0 dB: there is no ω<sub>c</sub>",
+  "unst": "The closed loop is unstable: no measured values.",
+  "help": {
+    "purpose": "See how the phase margin and the crossover frequency of the open loop anticipate the overshoot and speed of the closed-loop step response.",
+    "steps": [
+      "Choose an example or type G(s).",
+      "Move K: ω<sub>c</sub> and the phase margin change together.",
+      "You can also drag on the Bode plot the ω<sub>c</sub> point (magnitude) or the phase-margin point (phase) along the curve: K is adjusted so that this becomes the crossover frequency.",
+      "Add dead time L: the phase margin drops while ω<sub>c</sub> stays the same.",
+      "Compare in the table what is measured with the estimates ζ ≈ PM/100 and t<sub>r</sub> ≈ π/(2ω<sub>c</sub>)."
+    ],
+    "tasks": [
+      "Set a response as reference and add dead time: with the same ω<sub>c</sub>, less phase margin gives more overshoot.",
+      "Drag the phase-margin point to about 60°: does the measured overshoot match the estimate ζ ≈ PM/100?",
+      "Compare the rule ζ ≈ PM/100 across the examples. In «Slow zero» (PM ≈ 61°) and «Resonant» (PM ≈ 88°) the measured overshoot is much larger than the estimate: the slow zero makes the closed loop no longer look like a second-order system, and the resonant poles oscillate far from ω<sub>c</sub>, where the phase margin does not see them.",
+      "Turn on the closed-loop magnitude: what relation do you see between the resonance peak and the overshoot?"
+    ]
+  }
+}

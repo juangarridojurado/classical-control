@@ -1,0 +1,46 @@
+{
+  "title": "Magnitude and angle conditions",
+  "h1": "Magnitude and angle conditions",
+  "sub": "Move the test point s₀ around the s-plane. It belongs to the root locus if the angles of the vectors from the zeros minus those from the poles add up to ±180°; the magnitude condition then gives the K for which s₀ is a closed-loop pole.",
+  "sp": "s-plane",
+  "drag": "click or drag to move s₀",
+  "csa": "s-plane with the poles, zeros and test point",
+  "sys": "System",
+  "lr": "Show the root locus (K &gt; 0)",
+  "snap": "Move s₀ to the nearest point of the locus",
+  "ea": "Two poles",
+  "eb": "Three poles",
+  "ec": "Two poles and a zero",
+  "ed": "Complex poles and a zero",
+  "ang": "Angle",
+  "specs": "Specifications",
+  "spR": "s₀ against the specifications",
+  "spN": "Each row can be given as a time-response specification or on the s-plane: changing one updates the other (M<sub>p</sub> ↔ ζ, ω<sub>d</sub> = π/t<sub>p</sub>, ω<sub>n</sub> ≈ 1.8/t<sub>r</sub>, σ ≈ 4/t<sub>s</sub>). Dashed lines on the s-plane and the non-compliant region shaded: ζ (rays), ω<sub>d</sub> (horizontal lines), ω<sub>n</sub> (circle) and σ (vertical line). The values for s₀ assume it is the dominant pole pair.",
+  "spT": "Time response",
+  "spS": "s-plane",
+  "len": "Length",
+  "argC": "Angle condition",
+  "tgt": "It must be an odd multiple of 180°: the nearest is",
+  "errL": "difference",
+  "yes": "s₀ belongs to the root locus",
+  "no": "s₀ does not belong to the root locus",
+  "modC": "Magnitude condition",
+  "modN": "Since s₀ does not satisfy the angle condition, this K does not make s₀ a closed-loop pole.",
+  "chk": "Closed-loop poles with K = {k}",
+  "help": {
+    "purpose": "Check with a test point s₀ the two root-locus conditions: the angle condition (does s₀ belong to the locus?) and the magnitude condition (for which K?).",
+    "steps": [
+      "Choose an example or type G(s).",
+      "Move s₀ by dragging on the s-plane (on a phone, start the drag on the point) or by typing its value.",
+      "Look at the vectors from each pole and zero, with their angles and lengths.",
+      "Read on the right the angle condition and, if it holds, the K from the magnitude condition.",
+      "Turn on specifications below the plane to see the region that meets them; each one can be given in the time response (M<sub>p</sub>, t<sub>p</sub>, t<sub>r</sub>, t<sub>s</sub>) or on the s-plane (ζ, ω<sub>d</sub>, ω<sub>n</sub>, σ)."
+    ],
+    "tasks": [
+      "Move s₀ until the angles add up to −180°: s₀ turns green.",
+      "Click «Move s₀ to the nearest point of the locus» and check that with that K, s₀ is a closed-loop pole.",
+      "With «Two poles», move along the vertical line through the midpoint of the poles: every point on it meets the angle condition.",
+      "Turn on ζ ≥ 0.5 and the root locus: find where they cross and which K is needed."
+    ]
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "title": "Steady-state error",
+  "h1": "Steady-state error",
+  "sub": "Choose the reference input and the system type and see how much error remains once the response settles. Compare what is measured in the simulation with the error constants K<sub>p</sub>, K<sub>v</sub> and K<sub>a</sub>.",
+  "c1a": "Reference and output",
+  "eT": "Error e(t) = r(t) − y(t)",
+  "tabT": "Steady-state error to the reference, by system type and input",
+  "sys": "System",
+  "loop": "Closed loop with unity feedback and the gain K in series with G(s).",
+  "inp": "Input",
+  "i0": "Step",
+  "i1": "Ramp",
+  "i2": "Parabola",
+  "kT": "Error constants",
+  "et0": "Type 0",
+  "et1": "Type 1",
+  "et2": "Type 2",
+  "typ": "Type",
+  "oneInt": "one integrator",
+  "noInt": "no integrators",
+  "lim": "lim",
+  "nInt": "{n} integrators",
+  "typNeg": "Negative type: G(s) has more zeros than poles at s = 0",
+  "unst": "The closed loop is unstable with this K: the steady-state error is meaningless.",
+  "lr": "Reference r(t)",
+  "ly": "Output y(t)",
+  "mFin": "Measured in the simulation: e({t} s) = {v}",
+  "mGrow": "Measured in the simulation: e({t} s) = {v}; the error grows without bound",
+  "mUnst": "No measured value: the response diverges.",
+  "eTyp": "At most type 3",
+  "zoom": "Zoom: t from {a} to {b} s",
+  "help": {
+    "purpose": "See how much error remains in steady state for step, ramp and parabola inputs according to the system type, and relate it to the constants K<sub>p</sub>, K<sub>v</sub> and K<sub>a</sub>. It only covers the error to changes in the reference. For a disturbance (for example, a step load), the error does not depend on the loop type, but on where the disturbance enters and on the integrators before that point, in the controller. You can see it in «PID loop response».",
+    "steps": [
+      "Choose a type 0, 1 or 2 system, or type G(s).",
+      "Choose the input (step, ramp or parabola) and its amplitude A.",
+      "Move K and watch the output, the error and its final value.",
+      "Compare the formula with the measured error and find the cell in the type × input table."
+    ],
+    "tasks": [
+      "With type 0 and a step, raise K: the error decreases but never reaches zero.",
+      "With type 0 and a ramp, the error grows without bound; switch to type 1 and it settles to a finite value.",
+      "With type 2 and a parabola, look in the zoom at the constant gap between reference and output.",
+      "Raise K a lot in a three-pole system: what happens to the error when the loop becomes unstable?"
+    ]
+  }
+}

@@ -1,24 +1,36 @@
 <!DOCTYPE html>
+<!--
+UCOntrol: interactive web tools for classical control education
+© 2027 Juan Garrido Jurado, University of Córdoba (Spain) – MIT License
+How to cite: see CITATION.cff at https://github.com/juangarridojurado/classical-control
+
+This file is generated from the sources in src/ (see DEVELOPERS.md in the repository).
+It includes the Geist font (© The Geist Project Authors, SIL Open Font License 1.1)
+and a QR code generator by Kazuhiko Arase (MIT License).
+-->
 <html lang="es">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Margen de fase y respuesta temporal</title>
-<meta name="claude:search" content="Herramienta interactiva que relaciona el margen de fase y la frecuencia de cruce de ganancia del lazo abierto con la respuesta al escalón en lazo cerrado: sobrepico, tiempo de subida y de establecimiento medidos frente a las fórmulas aproximadas (ξ ≈ MF/100, tr ≈ π/(2ωc), ts ≈ 8/(ωc·tan MF)), efecto de la ganancia y de un retardo añadido, pico de resonancia y ancho de banda. Para clases de control automático.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<meta name="description" content="Herramienta interactiva que relaciona el margen de fase y la frecuencia de cruce de ganancia del lazo abierto con la respuesta al escalón en lazo cerrado: sobrepico, tiempo de subida y de establecimiento medidos frente a las fórmulas aproximadas (ξ ≈ MF/100, tr ≈ π/(2ωc), ts ≈ 8/(ωc·tan MF)), efecto de la ganancia y de un retardo añadido, pico de resonancia y ancho de banda. Para clases de control automático.">
 <style>
-:root{color-scheme:light dark;--bg:#e9eaec;--card:#f6f6f7;--ink:#111214;--mute:#5b6069;--line:#c9ccd1;--line2:#dfe1e4;--acc:#ff4f00;--cB:#1f5fbf;--cG:#4b5058;--cS:#111214;--cR:#a9adb4;--cA:#14894a}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#141517;--card:#1d1f22;--ink:#e8e9eb;--mute:#9aa0a8;--line:#33363b;--line2:#26282c;--cB:#6aa4ff;--cG:#b8bdc5;--cS:#e8e9eb;--cR:#5d6168;--cA:#4cc483}}
-:root[data-theme=dark]{--bg:#141517;--card:#1d1f22;--ink:#e8e9eb;--mute:#9aa0a8;--line:#33363b;--line2:#26282c;--cB:#6aa4ff;--cG:#b8bdc5;--cS:#e8e9eb;--cR:#5d6168;--cA:#4cc483}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Geist,system-ui,sans-serif;overflow-x:clip}
-h1{font-weight:600;font-size:20px;line-height:1.2;margin:0}
-button,input,select{font:inherit;color:inherit}
-:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-
+/* Colours: light-dark(light theme, dark theme). The build script turns them into rules that old browsers understand. */
+:root { --bg: #e9eaec; --card: #f6f6f7; --ink: #111214; --mute: #5b6069; --line: #c9ccd1; --line2: #dfe1e4; --acc: #ff4f00; --cB: #1f5fbf; --cG: #4b5058; --cS: #111214; --cR: #a9adb4; --cA: #14894a; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) { --bg: #141517; --card: #1d1f22; --ink: #e8e9eb; --mute: #9aa0a8; --line: #33363b; --line2: #26282c; --cB: #6aa4ff; --cG: #b8bdc5; --cS: #e8e9eb; --cR: #5d6168; --cA: #4cc483; } }
+:root[data-theme=dark] { --bg: #141517; --card: #1d1f22; --ink: #e8e9eb; --mute: #9aa0a8; --line: #33363b; --line2: #26282c; --cB: #6aa4ff; --cG: #b8bdc5; --cS: #e8e9eb; --cR: #5d6168; --cA: #4cc483; }
+:root { color-scheme: light dark; }
+:root[data-theme='light'] { color-scheme: light; }
+:root[data-theme='dark'] { color-scheme: dark; }
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 Geist, system-ui, sans-serif; overflow-x: clip; }
+h1 { font-weight: 600; font-size: 20px; line-height: 1.2; margin: 0; }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+/* language buttons and page footer */
 .lang{margin-left:auto;display:flex;gap:6px;align-self:center}
 .lang button{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:3px;line-height:0;cursor:pointer;opacity:.55}
 .lang button svg{display:block;border-radius:2px}
@@ -29,7 +41,7 @@ button,input,select{font:inherit;color:inherit}
 .ft-logos{display:flex;align-items:center;gap:14px;background:#fff;border-radius:8px;padding:4px 10px}
 .ft-logos img{height:46px;width:auto;display:block}
 .ft-lic{margin-left:auto}
-
+/* help panel */
 .hbtn{margin-left:auto;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600;font-size:16px;line-height:1;color:var(--ink);flex:none;align-self:center}
 .hbtn[aria-expanded=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .hbtn+.lang{margin-left:8px}
@@ -40,6 +52,7 @@ button,input,select{font:inherit;color:inherit}
 .hlp figure.bd{grid-column:1/-1;margin:2px 0 8px;max-width:760px}.hlp figure.bd svg{width:100%;height:auto;display:block}
 .hlp p,.hlp ol,.hlp ul{margin:0 0 6px}.hlp ol,.hlp ul{padding-left:18px}.hlp li{margin:2px 0}
 
+/* share panel */
 .sbtn{margin-left:auto;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--card);cursor:pointer;color:var(--ink);flex:none;align-self:center;display:grid;place-items:center;padding:0}
 .sbtn svg{width:17px;height:17px}
 .sbtn[aria-expanded=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -54,79 +67,270 @@ button,input,select{font:inherit;color:inherit}
 .shr .shq svg{width:100%;height:100%;display:block}
 @media(max-width:600px){.shr>div{grid-template-columns:1fr}.shr .shq{justify-self:center}}
 
-@media(max-width:760px){main{display:flex!important;flex-direction:column;gap:12px}main>:nth-child(1),main>:nth-child(1)>:nth-child(1),main>:nth-child(2){display:contents!important}main>:nth-child(1)>:nth-child(1)>:nth-child(1){order:20}main>:nth-child(1)>:nth-child(1)>:nth-child(2){order:30}main>:nth-child(1)>:nth-child(2){order:40}main>:nth-child(2)>:nth-child(1){order:10}main>:nth-child(2)>:nth-child(2){order:11}main>:nth-child(2)>:nth-child(3){order:11}}
+/* styles of this tool */
+header {
+  padding: 10px 16px 4px;
+  max-width: 1300px;
+  margin: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 20px;
+}
+header p {
+  margin: 0;
+  color: var(--mute);
+  font-size: 14px;
+  flex: 1 1 400px;
+}
+main {
+  max-width: 1300px;
+  margin: auto;
+  padding: 6px 16px 20px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 330px;
+  gap: 12px;
+}
+@media (max-width: 900px) {
+  main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.panel {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+.left {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+}
+.duo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+}
+@media (max-width: 760px) {
+  .duo {
+    grid-template-columns: 1fr;
+  }
+}
+canvas {
+  width: 100%;
+  display: block;
+}
+#cm,
+#cf {
+  height: clamp(150px, calc(33vh - 70px), 250px);
+}
+#cy {
+  height: clamp(304px, calc(66vh - 136px), 504px);
+}
+h2 {
+  font-size: 14px;
+  font-weight: 600;
+  margin: 0 0 4px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+h2 small {
+  font-weight: 400;
+}
+aside {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+.row {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) 86px;
+  gap: 6px;
+  align-items: center;
+  margin-top: 4px;
+}
+.row b {
+  font-weight: 600;
+  font-size: 14px;
+  text-align: right;
+}
+input[type='range'] {
+  width: 100%;
+  accent-color: var(--acc);
+  min-height: 26px;
+}
+input[type='number'],
+#gin {
+  width: 100%;
+  font-size: 15px;
+  padding: 4px 6px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--bg);
+}
+.ej {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+  margin-top: 6px;
+}
+.ej button,
+.btn {
+  border: 1px solid var(--line);
+  background: var(--bg);
+  border-radius: 7px;
+  padding: 3px 6px;
+  min-height: 32px;
+  cursor: pointer;
+  font-size: 12.5px;
+  line-height: 1.2;
+}
+.ej button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--bg);
+  border-color: var(--ink);
+}
+.btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.chk {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 13px;
+  color: var(--mute);
+  cursor: pointer;
+  margin-top: 6px;
+}
+.chk input {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+small {
+  color: var(--mute);
+  font-size: 12px;
+}
+.leg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  font-size: 12.5px;
+  color: var(--mute);
+  align-items: center;
+}
+.leg span {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+.sw {
+  width: 20px;
+  border-top: 3px solid;
+}
+.big {
+  font-size: 16px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+table.t {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.t th {
+  font-weight: 600;
+  color: var(--mute);
+  font-size: 12.5px;
+  text-align: right;
+  padding: 3px 8px;
+}
+.t th:first-child,
+.t td:first-child {
+  text-align: left;
+}
+.t td {
+  padding: 4px 8px;
+  text-align: right;
+  border-top: 1px solid var(--line2);
+}
+.t td small {
+  display: block;
+}
+.warn {
+  color: var(--acc);
+  font-weight: 600;
+  font-size: 14px;
+  margin-top: 6px;
+}
+.err {
+  color: var(--acc);
+  font-size: 12.5px;
+}
+/* order of the blocks on phones */
+@media (max-width: 760px) {
+  main {
+    display: flex !important;
+    flex-direction: column;
+    gap: 12px;
+  }
+  main > :nth-child(1),
+  main > :nth-child(1) > :nth-child(1),
+  main > :nth-child(2) {
+    display: contents !important;
+  }
+  main > :nth-child(1) > :nth-child(1) > :nth-child(1) {
+    order: 20;
+  }
+  main > :nth-child(1) > :nth-child(1) > :nth-child(2) {
+    order: 30;
+  }
+  main > :nth-child(1) > :nth-child(2) {
+    order: 40;
+  }
+  main > :nth-child(2) > :nth-child(1) {
+    order: 10;
+  }
+  main > :nth-child(2) > :nth-child(2) {
+    order: 11;
+  }
+  main > :nth-child(2) > :nth-child(3) {
+    order: 11;
+  }
+}
+
+/* font */
+@font-face { font-family: Geist; font-weight: 400; src: url(data:font/woff2;base64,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) format('woff2'); }
+@font-face { font-family: Geist; font-weight: 600; src: url(data:font/woff2;base64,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) format('woff2'); }
 </style>
-<script>
-var I18N={es:{ft_uni:'Universidad de Córdoba',ft_lic:'Código bajo licencia MIT'},en:{ft_uni:'University of Córdoba',ft_lic:'Code under the MIT license'},zh:{ft_uni:'科尔多瓦大学（西班牙）',ft_lic:'代码采用 MIT 许可证'}};
-var LANG=(function(){try{var q=new URLSearchParams(location.search).get('lang');if(q==='es'||q==='en'||q==='zh')return q;var s=localStorage.getItem('ra-lang');if(s==='es'||s==='en'||s==='zh')return s}catch(e){}return 'es'})();
-function t(k){var d=I18N[LANG]||{};if(d[k]!=null)return d[k];if(LANG==='zh'&&I18N.en[k]!=null)return I18N.en[k];return I18N.es[k]!=null?I18N.es[k]:k}
-var tr=t;
-function applyI18n(){document.documentElement.lang=LANG;
-  document.querySelectorAll('[data-i18n]').forEach(function(e){e.innerHTML=t(e.getAttribute('data-i18n'))});
-  document.querySelectorAll('[data-i18n-title]').forEach(function(e){e.title=t(e.getAttribute('data-i18n-title'))});
-  document.querySelectorAll('[data-i18n-aria]').forEach(function(e){e.setAttribute('aria-label',t(e.getAttribute('data-i18n-aria')))});
-  if(I18N.es.title)document.title=t('title');
-  document.querySelectorAll('.lang button').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-lang')===LANG)})}
-function setLang(l){LANG=l;try{localStorage.setItem('ra-lang',l)}catch(e){}applyI18n();if(window.onLang)window.onLang()}
-document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.lang button');if(b)setLang(b.getAttribute('data-lang'))});
-</script>
 </head>
 <body>
-<style>
-header{padding:10px 16px 4px;max-width:1300px;margin:auto;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 20px}
-header p{margin:0;color:var(--mute);font-size:14px;flex:1 1 400px}
-main{max-width:1300px;margin:auto;padding:6px 16px 20px;display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:12px}
-@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
-.left{display:grid;gap:10px;align-content:start}
-.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
-@media(max-width:760px){.duo{grid-template-columns:1fr}}
-canvas{width:100%;display:block}
-#cm,#cf{height:clamp(150px,calc(33vh - 70px),250px)}
-#cy{height:clamp(304px,calc(66vh - 136px),504px)}
-h2{font-size:14px;font-weight:600;margin:0 0 4px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-h2 small{font-weight:400}
-aside{display:grid;gap:8px;align-content:start}
-.row{display:grid;grid-template-columns:34px minmax(0,1fr) 86px;gap:6px;align-items:center;margin-top:4px}
-.row b{font-weight:600;font-size:14px;text-align:right}
-input[type=range]{width:100%;accent-color:var(--acc);min-height:26px}
-input[type=number],#gin{width:100%;font-size:15px;padding:4px 6px;border:1px solid var(--line);border-radius:7px;background:var(--bg)}
-.ej{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:6px}
-.ej button,.btn{border:1px solid var(--line);background:var(--bg);border-radius:7px;padding:3px 6px;min-height:32px;cursor:pointer;font-size:12.5px;line-height:1.2}
-.ej button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.btn:disabled{opacity:.45;cursor:default}
-.chk{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--mute);cursor:pointer;margin-top:6px}
-.chk input{width:18px;height:18px;flex:none}
-small{color:var(--mute);font-size:12px}
-.leg{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:12.5px;color:var(--mute);align-items:center}
-.leg span{display:flex;gap:5px;align-items:center}
-.sw{width:20px;border-top:3px solid}
-.big{font-size:16px;font-weight:600;font-variant-numeric:tabular-nums}
-table.t{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
-.t th{font-weight:600;color:var(--mute);font-size:12.5px;text-align:right;padding:3px 8px}
-.t th:first-child,.t td:first-child{text-align:left}
-.t td{padding:4px 8px;text-align:right;border-top:1px solid var(--line2)}
-.t td small{display:block}
-.warn{color:var(--acc);font-weight:600;font-size:14px;margin-top:6px}
-.err{color:var(--acc);font-size:12.5px}
-</style>
 <header>
 <h1 data-i18n="h1">Margen de fase y respuesta temporal</h1>
 <p data-i18n="sub">El margen de fase y la frecuencia de cruce del lazo abierto anticipan cómo será la respuesta al escalón en lazo cerrado. Cambia K o añade retardo y compara lo que se mide con las reglas aproximadas.</p>
-<button type="button" class="sbtn" id="sbtn" aria-expanded="false" aria-controls="shr" data-i18n-title="shT" data-i18n-aria="shT"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></button><button type="button" class="hbtn" id="hbtn" aria-expanded="false" aria-controls="hlp" data-i18n-title="hlpT" data-i18n-aria="hlpT">?</button><div class="lang" role="group" aria-label="Idioma / Language"><button type="button" data-lang="es" title="Español" aria-label="Español"><svg viewBox="0 0 30 20" width="27" height="18" aria-hidden="true"><rect width="30" height="20" fill="#c60b1e"/><rect y="5" width="30" height="10" fill="#ffc400"/></svg></button><button type="button" data-lang="en" title="English" aria-label="English"><svg viewBox="0 0 60 30" width="27" height="18" preserveAspectRatio="none" aria-hidden="true"><clipPath id="ukc"><path d="M30,15h30v15zv15h-30zh-30v-15zv-15h30z"/></clipPath><path d="M0,0v30h60v-30z" fill="#012169"/><path d="M0,0L60,30M60,0L0,30" stroke="#fff" stroke-width="6"/><path d="M0,0L60,30M60,0L0,30" clip-path="url(#ukc)" stroke="#C8102E" stroke-width="4"/><path d="M30,0v30M0,15h60" stroke="#fff" stroke-width="10"/><path d="M30,0v30M0,15h60" stroke="#C8102E" stroke-width="6"/></svg></button><button type="button" data-lang="zh" title="中文" aria-label="中文"><svg viewBox="0 0 30 20" width="27" height="18" aria-hidden="true"><rect width="30" height="20" fill="#de2910"/><polygon points="5.00,2.00 5.67,4.07 7.85,4.07 6.09,5.35 6.76,7.43 5.00,6.15 3.24,7.43 3.91,5.35 2.15,4.07 4.33,4.07" fill="#ffde00"/><polygon points="10.39,1.08 10.33,1.80 11.00,2.09 10.29,2.25 10.22,2.97 9.85,2.35 9.14,2.52 9.62,1.97 9.25,1.34 9.91,1.63" fill="#ffde00"/><polygon points="12.71,3.29 12.38,3.94 12.89,4.45 12.17,4.34 11.84,4.99 11.73,4.27 11.01,4.16 11.66,3.83 11.55,3.11 12.06,3.62" fill="#ffde00"/><polygon points="12.94,6.66 12.37,7.11 12.62,7.79 12.01,7.38 11.44,7.83 11.64,7.13 11.04,6.72 11.76,6.70 11.97,6.00 12.21,6.68" fill="#ffde00"/><polygon points="10.34,8.06 10.32,8.79 11.00,9.03 10.30,9.24 10.28,9.96 9.87,9.36 9.17,9.56 9.62,8.99 9.21,8.38 9.89,8.63" fill="#ffde00"/></svg></button></div>
+<button type="button" class="sbtn" id="sbtn" aria-expanded="false" aria-controls="shr" data-i18n-title="shT" data-i18n-aria="shT"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></button>
+<button type="button" class="hbtn" id="hbtn" aria-expanded="false" aria-controls="hlp" data-i18n-title="hlpT" data-i18n-aria="hlpT">?</button>
+<div class="lang" role="group" aria-label="Idioma / Language"><button type="button" data-lang="es" title="Español" aria-label="Español"><svg viewBox="0 0 30 20" width="27" height="18" aria-hidden="true"><rect width="30" height="20" fill="#c60b1e"/><rect y="5" width="30" height="10" fill="#ffc400"/></svg></button><button type="button" data-lang="en" title="English" aria-label="English"><svg viewBox="0 0 60 30" width="27" height="18" preserveAspectRatio="none" aria-hidden="true"><clipPath id="ukc"><path d="M30,15h30v15zv15h-30zh-30v-15zv-15h30z"/></clipPath><path d="M0,0v30h60v-30z" fill="#012169"/><path d="M0,0L60,30M60,0L0,30" stroke="#fff" stroke-width="6"/><path d="M0,0L60,30M60,0L0,30" clip-path="url(#ukc)" stroke="#C8102E" stroke-width="4"/><path d="M30,0v30M0,15h60" stroke="#fff" stroke-width="10"/><path d="M30,0v30M0,15h60" stroke="#C8102E" stroke-width="6"/></svg></button><button type="button" data-lang="zh" title="中文" aria-label="中文"><svg viewBox="0 0 30 20" width="27" height="18" aria-hidden="true"><rect width="30" height="20" fill="#de2910"/><polygon points="5.00,2.00 5.67,4.07 7.85,4.07 6.09,5.35 6.76,7.43 5.00,6.15 3.24,7.43 3.91,5.35 2.15,4.07 4.33,4.07" fill="#ffde00"/><polygon points="10.39,1.08 10.33,1.80 11.00,2.09 10.29,2.25 10.22,2.97 9.85,2.35 9.14,2.52 9.62,1.97 9.25,1.34 9.91,1.63" fill="#ffde00"/><polygon points="12.71,3.29 12.38,3.94 12.89,4.45 12.17,4.34 11.84,4.99 11.73,4.27 11.01,4.16 11.66,3.83 11.55,3.11 12.06,3.62" fill="#ffde00"/><polygon points="12.94,6.66 12.37,7.11 12.62,7.79 12.01,7.38 11.44,7.83 11.64,7.13 11.04,6.72 11.76,6.70 11.97,6.00 12.21,6.68" fill="#ffde00"/><polygon points="10.34,8.06 10.32,8.79 11.00,9.03 10.30,9.24 10.28,9.96 9.87,9.36 9.17,9.56 9.62,8.99 9.21,8.38 9.89,8.63" fill="#ffde00"/></svg></button></div>
 </header>
-<section class="shr" id="shr" hidden><div><div><p data-i18n="shI"></p><input id="shu" readonly aria-label="URL"><div class="shb"><button type="button" id="shc" data-i18n="shC"></button><button type="button" id="shp" data-i18n="shP"></button><button type="button" id="shs" data-i18n="shS"></button></div><small data-i18n="shN"></small></div><div class="shq" id="shq"></div></div></section><section class="hlp" id="hlp" hidden><div data-i18n="help"></div></section>
+<section class="shr" id="shr" hidden><div><div><p data-i18n="shI">Este enlace abre la herramienta con los valores que tienes ahora. Pégalo en tus transparencias o apuntes, o descarga el QR.</p><input id="shu" readonly aria-label="URL"><div class="shb"><button type="button" id="shc" data-i18n="shC">Copiar enlace</button><button type="button" id="shp" data-i18n="shP">Descargar QR (PNG)</button><button type="button" id="shs" data-i18n="shS">Descargar QR (SVG)</button></div><small data-i18n="shN">Se guardan los valores de los controles: casillas, cursores, listas y botones. Lo que se arrastra con el ratón solo se guarda si queda reflejado en algún control.</small></div><div class="shq" id="shq"></div></div></section>
+<section class="hlp" id="hlp" hidden><div data-i18n="help"></div></section>
 <main>
 <div class="left">
 <div class="duo">
 <section class="panel">
-  <h2><span>Bode <small data-i18n="ofL">de K·G(s)</small></span><span class="leg" id="lb"></span></h2>
-  <canvas id="cm" aria-label="" data-i18n-aria="ma"></canvas>
-  <canvas id="cf" aria-label="" data-i18n-aria="fa" style="margin-top:4px"></canvas>
+  <h2><span>Bode <small data-i18n="ofL">de K·G(s)·e<sup>−Ls</sup></small></span><span class="leg" id="lb"></span></h2>
+  <canvas id="cm" data-i18n-aria="ma"></canvas>
+  <canvas id="cf" data-i18n-aria="fa" style="margin-top:4px"></canvas>
 </section>
 <section class="panel">
   <h2><span data-i18n="stT">Respuesta al escalón en lazo cerrado</span><span class="leg" id="ly"></span></h2>
-  <canvas id="cy" aria-label="" data-i18n-aria="stT"></canvas>
+  <canvas id="cy" data-i18n-aria="stT"></canvas>
 </section>
 </div>
 <section class="panel">
@@ -155,233 +359,1146 @@ table.t{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:
   </div>
 </aside>
 </main>
-<footer class="ft"><div class="ft-in"><span class="ft-logos"><img src="data:image/jpeg;base64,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" alt="Universidad de Córdoba"><img src="data:image/jpeg;base64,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" alt="GID54-UCO"></span><span>© 2027 <b>Juan Garrido Jurado</b> · <span data-i18n="ft_uni">Universidad de Córdoba</span></span><span class="ft-lic" data-i18n="ft_lic">Código bajo licencia MIT</span></div></footer>
+<footer class="ft"><div class="ft-in">
+<span class="ft-logos"><img src="data:image/jpeg;base64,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" alt="Universidad de Córdoba"><img src="data:image/jpeg;base64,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" alt="GID54-UCO"></span>
+<span>© 2027 <b>Juan Garrido Jurado</b> · <span data-i18n="ft_uni">Universidad de Córdoba</span></span>
+<span class="ft-lic" data-i18n="ft_lic">Código bajo licencia MIT</span>
+</div></footer>
 <script>
-I18N.es.title='Margen de fase y respuesta temporal';I18N.en.title='Phase margin and time response';
-Object.assign(I18N.es,{h1:'Margen de fase y respuesta temporal',
- sub:'El margen de fase y la frecuencia de cruce del lazo abierto anticipan cómo será la respuesta al escalón en lazo cerrado. Cambia K o añade retardo y compara lo que se mide con las reglas aproximadas.',
- ofL:'de K·G(s)·e<sup>−Ls</sup>',ma:'Bode de módulo',fa:'Bode de fase',stT:'Respuesta al escalón en lazo cerrado',sys:'Sistema',
- loop:'Lazo cerrado con realimentación unitaria y la ganancia K en serie con G(s).',
- kN:'K sube la curva de módulo: cambian ω<sub>c</sub> y el margen de fase.',lN:'Retardo añadido e<sup>−Ls</sup> (s): resta fase sin cambiar el módulo, así que baja el margen de fase con ω<sub>c</sub> fija.',
- fix:'Fijar como referencia',clr:'Borrar referencia',ccl:'Ver el módulo en lazo cerrado (M<sub>r</sub> y ω<sub>BW</sub>)',
- ea:'Segundo orden',eb:'Tres polos',ec:'Con retardo',ed:'Con cero lento',ee:'Resonante',
- lol:'Lazo abierto',lcl:'Lazo cerrado',lref:'Referencia',pmS:'MF',meas:'Medido en la curva',est:'Estimación a partir de MF y ω<sub>c</sub>',ord:'orden de magnitud',
- noWc:'|K·G| no cruza 0 dB: no hay ω<sub>c</sub>',unst:'El lazo cerrado es inestable: no hay valores medidos.',
- eInv:'Expresión no válida',eExp:'Exponente no válido',eInc:'Expresión incompleta',ePar:'Falta un paréntesis',eSym:'Símbolo inesperado: ',eEnd:'Sobra algo al final',eDen:'Denominador nulo',eNum:'Numerador nulo',
- eProp:'G(s) debe ser propia (grado del numerador ≤ grado del denominador)',eOrd:'Como mucho, orden 8',ePole:'G(s) necesita al menos un polo'});
-Object.assign(I18N.en,{h1:'Phase margin and time response',
- sub:'The phase margin and the crossover frequency of the open loop anticipate the closed-loop step response. Change K or add dead time and compare what is measured with the approximate rules.',
- ofL:'of K·G(s)·e<sup>−Ls</sup>',ma:'Bode magnitude plot',fa:'Bode phase plot',stT:'Closed-loop step response',sys:'System',
- loop:'Closed loop with unity feedback and the gain K in series with G(s).',
- kN:'K raises the magnitude curve: both ω<sub>c</sub> and the phase margin change.',lN:'Added dead time e<sup>−Ls</sup> (s): it subtracts phase without changing the magnitude, so the phase margin drops with ω<sub>c</sub> fixed.',
- fix:'Set as reference',clr:'Clear reference',ccl:'Show the closed-loop magnitude (M<sub>r</sub> and ω<sub>BW</sub>)',
- ea:'Second order',eb:'Three poles',ec:'With dead time',ed:'Slow zero',ee:'Resonant',
- lol:'Open loop',lcl:'Closed loop',lref:'Reference',pmS:'PM',meas:'Measured on the curve',est:'Estimate from PM and ω<sub>c</sub>',ord:'order of magnitude',
- noWc:'|K·G| does not cross 0 dB: there is no ω<sub>c</sub>',unst:'The closed loop is unstable: no measured values.',
- eInv:'Invalid expression',eExp:'Invalid exponent',eInc:'Incomplete expression',ePar:'Missing parenthesis',eSym:'Unexpected symbol: ',eEnd:'Unexpected text at the end',eDen:'Zero denominator',eNum:'Zero numerator',
- eProp:'G(s) must be proper (numerator degree ≤ denominator degree)',eOrd:'At most order 8',ePole:'G(s) needs at least one pole'});
-I18N.es.help="<div><h3>Objetivo</h3><p>Ver cómo el margen de fase y la frecuencia de cruce del lazo abierto anticipan el sobrepico y la rapidez de la respuesta al escalón en lazo cerrado.</p></div><div><h3>Cómo se usa</h3><ol><li>Elige un ejemplo o escribe G(s).</li><li>Mueve K: cambian a la vez ω<sub>c</sub> y el margen de fase.</li><li>También puedes arrastrar en el Bode el punto de ω<sub>c</sub> (módulo) o el del margen de fase (fase) a lo largo de la curva: K se ajusta para que esa sea la frecuencia de cruce.</li><li>Añade retardo L: baja el margen de fase sin que cambie ω<sub>c</sub>.</li><li>Compara en la tabla lo medido con las estimaciones ξ ≈ MF/100 y t<sub>r</sub> ≈ π/(2ω<sub>c</sub>).</li></ol></div><div><h3>Prueba esto</h3><ul><li>Fija una respuesta como referencia y añade retardo: con la misma ω<sub>c</sub>, menos margen de fase da más sobrepico.</li><li>Arrastra el punto del margen de fase hasta unos 60°: ¿coincide el sobrepico medido con la estimación ξ ≈ MF/100?</li><li>Compara la regla ξ ≈ MF/100 en los distintos ejemplos. En «Con cero lento» (MF ≈ 61°) y en «Resonante» (MF ≈ 88°) el sobrepico medido es mucho mayor que el estimado: el cero lento hace que el lazo cerrado ya no se parezca a un segundo orden, y los polos resonantes oscilan lejos de ω<sub>c</sub>, donde el margen de fase no los ve.</li><li>Activa el módulo en lazo cerrado: ¿qué relación ves entre el pico de resonancia y el sobrepico?</li></ul></div>";I18N.en.help="<div><h3>Purpose</h3><p>See how the phase margin and the crossover frequency of the open loop anticipate the overshoot and speed of the closed-loop step response.</p></div><div><h3>How to use it</h3><ol><li>Choose an example or type G(s).</li><li>Move K: ω<sub>c</sub> and the phase margin change together.</li><li>You can also drag on the Bode plot the ω<sub>c</sub> point (magnitude) or the phase-margin point (phase) along the curve: K is adjusted so that this becomes the crossover frequency.</li><li>Add dead time L: the phase margin drops while ω<sub>c</sub> stays the same.</li><li>Compare in the table what is measured with the estimates ζ ≈ PM/100 and t<sub>r</sub> ≈ π/(2ω<sub>c</sub>).</li></ol></div><div><h3>Try this</h3><ul><li>Set a response as reference and add dead time: with the same ω<sub>c</sub>, less phase margin gives more overshoot.</li><li>Drag the phase-margin point to about 60°: does the measured overshoot match the estimate ζ ≈ PM/100?</li><li>Compare the rule ζ ≈ PM/100 across the examples. In «Slow zero» (PM ≈ 61°) and «Resonant» (PM ≈ 88°) the measured overshoot is much larger than the estimate: the slow zero makes the closed loop no longer look like a second-order system, and the resonant poles oscillate far from ω<sub>c</sub>, where the phase margin does not see them.</li><li>Turn on the closed-loop magnitude: what relation do you see between the resonance peak and the overshoot?</li></ul></div>";
-Object.assign(I18N.zh,{"eInv": "表达式无效", "eExp": "指数无效", "eInc": "表达式不完整", "ePar": "缺少括号", "eSym": "意外的符号：", "eEnd": "末尾有多余内容", "eDen": "分母为零", "eProp": "G(s) 必须是真有理函数（分子阶次 ≤ 分母阶次）", "eOrd": "最多 8 阶", "ePole": "G(s) 至少需要一个极点", "title": "相位裕度与时间响应", "h1": "相位裕度与时间响应", "sub": "开环的相位裕度和穿越频率预示着闭环阶跃响应。改变 K 或加入纯滞后，把实测值与近似规则进行比较。", "ofL": "（K·G(s)·e<sup>−Ls</sup>）", "ma": "伯德幅频图", "fa": "伯德相频图", "stT": "闭环阶跃响应", "sys": "系统", "loop": "单位反馈闭环，增益 K 与 G(s) 串联。", "kN": "K 使幅频曲线上移：ω<sub>c</sub> 和相位裕度都会改变。", "lN": "附加纯滞后 e<sup>−Ls</sup> (s)：它只减小相位而不改变幅值，因此在 ω<sub>c</sub> 不变的情况下相位裕度下降。", "fix": "设为参考", "clr": "清除参考", "ccl": "显示闭环幅频（M<sub>r</sub> 和 ω<sub>BW</sub>）", "ea": "二阶", "eb": "三个极点", "ec": "带纯滞后", "ed": "慢零点", "ee": "谐振", "lol": "开环", "lcl": "闭环", "lref": "参考", "pmS": "PM", "meas": "曲线实测", "est": "由 PM 和 ω<sub>c</sub> 估计", "ord": "数量级", "noWc": "|K·G| 不穿越 0 dB：不存在 ω<sub>c</sub>", "unst": "闭环不稳定：没有实测值。", "eNum": "分子为零", "help": "<div><h3>目的</h3><p>观察开环的相位裕度和穿越频率如何预示闭环阶跃响应的超调量和快速性。</p></div><div><h3>用法</h3><ol><li>选择一个示例或输入 G(s)。</li><li>移动 K：ω<sub>c</sub> 和相位裕度一起变化。</li><li>也可以在伯德图上沿曲线拖动 ω<sub>c</sub> 点（幅频）或相位裕度点（相频）：K 会自动调整，使该点成为穿越频率。</li><li>加入纯滞后 L：相位裕度下降，而 ω<sub>c</sub> 不变。</li><li>在表中把实测值与估计式 ζ ≈ PM/100 和 t<sub>r</sub> ≈ π/(2ω<sub>c</sub>) 进行比较。</li></ol></div><div><h3>试一试</h3><ul><li>把一个响应设为参考并加入纯滞后：ω<sub>c</sub> 相同时，相位裕度越小，超调越大。</li><li>把相位裕度点拖到约 60°：测得的超调量与估计式 ζ ≈ PM/100 是否一致？</li><li>比较规则 ζ ≈ PM/100 在各示例中的效果。在“慢零点”（PM ≈ 61°）和“谐振”（PM ≈ 88°）中，测得的超调量远大于估计值：慢零点使闭环响应不再像二阶系统；谐振极点在 ω<sub>c</sub> 之外引起振荡，而相位裕度看不到这一点。</li><li>打开闭环幅频：谐振峰值与超调量之间有什么关系？</li></ul></div>"});
-if(I18N.es)I18N.es.help="<figure class=\"bd\" style=\"max-width:546px\"><svg viewBox=\"0 0 520 120\" role=\"img\" aria-hidden=\"true\" style=\"color:var(--ink);font-family:inherit\"><defs><marker id=\"bdA\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0,0L10,5L0,10z\" fill=\"currentColor\"/></marker></defs><text x=\"6\" y=\"37\" text-anchor=\"start\" font-size=\"13\" fill=\"currentColor\">R(s)</text><polyline points=\"6,45 78,45\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/><circle cx=\"90\" cy=\"45\" r=\"10\" fill=\"var(--card)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"75\" y=\"39\" text-anchor=\"middle\" font-size=\"13\" fill=\"currentColor\">+</text><text x=\"77\" y=\"66\" text-anchor=\"middle\" font-size=\"13\" fill=\"currentColor\">−</text><polyline points=\"100,45 140,45\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/><rect x=\"140\" y=\"25\" width=\"50\" height=\"40\" rx=\"6\" fill=\"var(--card)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"165.0\" y=\"50.04\" text-anchor=\"middle\" font-size=\"14\" fill=\"currentColor\">K</text><polyline points=\"190,45 230,45\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/><rect x=\"230\" y=\"23\" width=\"140\" height=\"44\" rx=\"6\" fill=\"var(--card)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"300.0\" y=\"50.04\" text-anchor=\"middle\" font-size=\"14\" fill=\"currentColor\">G(s)·e<tspan dy=\"-6\" font-size=\"10\">−Ls</tspan><tspan dy=\"6\"></tspan></text><polyline points=\"370,45 500,45\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/><text x=\"496\" y=\"37\" text-anchor=\"end\" font-size=\"13\" fill=\"currentColor\">Y(s)</text><circle cx=\"450\" cy=\"45\" r=\"2.6\" fill=\"currentColor\"/><polyline points=\"450,45 450,100 90,100 90,55\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/></svg></figure>"+(I18N.es.help||'');
-if(I18N.en)I18N.en.help="<figure class=\"bd\" style=\"max-width:546px\"><svg viewBox=\"0 0 520 120\" role=\"img\" aria-hidden=\"true\" style=\"color:var(--ink);font-family:inherit\"><defs><marker id=\"bdA\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0,0L10,5L0,10z\" fill=\"currentColor\"/></marker></defs><text x=\"6\" y=\"37\" text-anchor=\"start\" font-size=\"13\" fill=\"currentColor\">R(s)</text><polyline points=\"6,45 78,45\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/><circle cx=\"90\" cy=\"45\" r=\"10\" fill=\"var(--card)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"75\" y=\"39\" text-anchor=\"middle\" font-size=\"13\" fill=\"currentColor\">+</text><text x=\"77\" y=\"66\" text-anchor=\"middle\" font-size=\"13\" fill=\"currentColor\">−</text><polyline points=\"100,45 140,45\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/><rect x=\"140\" y=\"25\" width=\"50\" height=\"40\" rx=\"6\" fill=\"var(--card)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"165.0\" y=\"50.04\" text-anchor=\"middle\" font-size=\"14\" fill=\"currentColor\">K</text><polyline points=\"190,45 230,45\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/><rect x=\"230\" y=\"23\" width=\"140\" height=\"44\" rx=\"6\" fill=\"var(--card)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"300.0\" y=\"50.04\" text-anchor=\"middle\" font-size=\"14\" fill=\"currentColor\">G(s)·e<tspan dy=\"-6\" font-size=\"10\">−Ls</tspan><tspan dy=\"6\"></tspan></text><polyline points=\"370,45 500,45\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/><text x=\"496\" y=\"37\" text-anchor=\"end\" font-size=\"13\" fill=\"currentColor\">Y(s)</text><circle cx=\"450\" cy=\"45\" r=\"2.6\" fill=\"currentColor\"/><polyline points=\"450,45 450,100 90,100 90,55\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/></svg></figure>"+(I18N.en.help||'');
-if(I18N.zh)I18N.zh.help="<figure class=\"bd\" style=\"max-width:546px\"><svg viewBox=\"0 0 520 120\" role=\"img\" aria-hidden=\"true\" style=\"color:var(--ink);font-family:inherit\"><defs><marker id=\"bdA\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0,0L10,5L0,10z\" fill=\"currentColor\"/></marker></defs><text x=\"6\" y=\"37\" text-anchor=\"start\" font-size=\"13\" fill=\"currentColor\">R(s)</text><polyline points=\"6,45 78,45\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/><circle cx=\"90\" cy=\"45\" r=\"10\" fill=\"var(--card)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"75\" y=\"39\" text-anchor=\"middle\" font-size=\"13\" fill=\"currentColor\">+</text><text x=\"77\" y=\"66\" text-anchor=\"middle\" font-size=\"13\" fill=\"currentColor\">−</text><polyline points=\"100,45 140,45\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/><rect x=\"140\" y=\"25\" width=\"50\" height=\"40\" rx=\"6\" fill=\"var(--card)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"165.0\" y=\"50.04\" text-anchor=\"middle\" font-size=\"14\" fill=\"currentColor\">K</text><polyline points=\"190,45 230,45\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/><rect x=\"230\" y=\"23\" width=\"140\" height=\"44\" rx=\"6\" fill=\"var(--card)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"300.0\" y=\"50.04\" text-anchor=\"middle\" font-size=\"14\" fill=\"currentColor\">G(s)·e<tspan dy=\"-6\" font-size=\"10\">−Ls</tspan><tspan dy=\"6\"></tspan></text><polyline points=\"370,45 500,45\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/><text x=\"496\" y=\"37\" text-anchor=\"end\" font-size=\"13\" fill=\"currentColor\">Y(s)</text><circle cx=\"450\" cy=\"45\" r=\"2.6\" fill=\"currentColor\"/><polyline points=\"450,45 450,100 90,100 90,55\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/></svg></figure>"+(I18N.zh.help||'');
-</script>
-<script>
-I18N.es.shT='Compartir este caso: enlace y QR';I18N.en.shT='Share this case: link and QR code';
-I18N.es.shI='Este enlace abre la herramienta con los valores que tienes ahora. Pégalo en tus transparencias o apuntes, o descarga el QR.';
-I18N.en.shI='This link opens the tool with your current values. Paste it into your slides or notes, or download the QR code.';
-I18N.es.shC='Copiar enlace';I18N.en.shC='Copy link';I18N.es.shOk='Copiado ✓';I18N.en.shOk='Copied ✓';
-I18N.es.shP='Descargar QR (PNG)';I18N.en.shP='Download QR (PNG)';I18N.es.shS='Descargar QR (SVG)';I18N.en.shS='Download QR (SVG)';
-I18N.es.shN='Se guardan los valores de los controles: casillas, cursores, listas y botones. Lo que se arrastra con el ratón solo se guarda si queda reflejado en algún control.';
-I18N.en.shN='The values of the controls are saved: boxes, sliders, lists and buttons. Anything dragged with the mouse is only saved if it is reflected in some control.';
-I18N.es.hlpT='Ayuda: objetivo, cómo se usa y qué probar';I18N.en.hlpT='Help: purpose, how to use it and what to try';I18N.zh.hlpT='帮助：目的、用法和可以尝试的内容';
-I18N.zh.shT='分享当前案例：链接和二维码';I18N.zh.shI='此链接会以你当前的参数打开本工具。可以把它粘贴到幻灯片或讲义中，也可以下载二维码。';I18N.zh.shC='复制链接';I18N.zh.shOk='已复制 ✓';I18N.zh.shP='下载二维码 (PNG)';I18N.zh.shS='下载二维码 (SVG)';
-I18N.zh.shN='保存的是各控件的数值：输入框、滑块、下拉列表和按钮。用鼠标拖动的内容只有反映在某个控件上时才会被保存。';
-document.getElementById('hbtn').addEventListener('click',function(){var p=document.getElementById('hlp'),o=p.hidden;p.hidden=!o;this.setAttribute('aria-expanded',o)});
+var I18N = {
+es: {"ft_uni": "Universidad de Córdoba", "ft_lic": "Código bajo licencia MIT", "shT": "Compartir este caso: enlace y QR", "shI": "Este enlace abre la herramienta con los valores que tienes ahora. Pégalo en tus transparencias o apuntes, o descarga el QR.", "shC": "Copiar enlace", "shOk": "Copiado ✓", "shP": "Descargar QR (PNG)", "shS": "Descargar QR (SVG)", "shN": "Se guardan los valores de los controles: casillas, cursores, listas y botones. Lo que se arrastra con el ratón solo se guarda si queda reflejado en algún control.", "hlpT": "Ayuda: objetivo, cómo se usa y qué probar", "eInv": "Expresión no válida", "eExp": "Exponente no válido", "eInc": "Expresión incompleta", "ePar": "Falta un paréntesis", "eSym": "Símbolo inesperado: ", "eEnd": "Sobra algo al final", "eDen": "Denominador nulo", "eNum": "Numerador nulo", "eProp": "G(s) debe ser propia (grado del numerador ≤ grado del denominador)", "eOrd": "Como mucho, orden 8", "ePole": "G(s) necesita al menos un polo", "title": "Margen de fase y respuesta temporal", "h1": "Margen de fase y respuesta temporal", "sub": "El margen de fase y la frecuencia de cruce del lazo abierto anticipan cómo será la respuesta al escalón en lazo cerrado. Cambia K o añade retardo y compara lo que se mide con las reglas aproximadas.", "ofL": "de K·G(s)·e<sup>−Ls</sup>", "ma": "Bode de módulo", "fa": "Bode de fase", "stT": "Respuesta al escalón en lazo cerrado", "sys": "Sistema", "loop": "Lazo cerrado con realimentación unitaria y la ganancia K en serie con G(s).", "kN": "K sube la curva de módulo: cambian ω<sub>c</sub> y el margen de fase.", "lN": "Retardo añadido e<sup>−Ls</sup> (s): resta fase sin cambiar el módulo, así que baja el margen de fase con ω<sub>c</sub> fija.", "fix": "Fijar como referencia", "clr": "Borrar referencia", "ccl": "Ver el módulo en lazo cerrado (M<sub>r</sub> y ω<sub>BW</sub>)", "ea": "Segundo orden", "eb": "Tres polos", "ec": "Con retardo", "ed": "Con cero lento", "ee": "Resonante", "lol": "Lazo abierto", "lcl": "Lazo cerrado", "lref": "Referencia", "pmS": "MF", "meas": "Medido en la curva", "est": "Estimación a partir de MF y ω<sub>c</sub>", "ord": "orden de magnitud", "noWc": "|K·G| no cruza 0 dB: no hay ω<sub>c</sub>", "unst": "El lazo cerrado es inestable: no hay valores medidos.", "help": "<figure class=\"bd\" style=\"max-width:546px\"><svg viewBox=\"0 0 520 120\" role=\"img\" aria-hidden=\"true\" style=\"color:var(--ink);font-family:inherit\"><defs><marker id=\"bdA\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0,0L10,5L0,10z\" fill=\"currentColor\"/></marker></defs><text x=\"6\" y=\"37\" text-anchor=\"start\" font-size=\"13\" fill=\"currentColor\">R(s)</text><polyline points=\"6,45 78,45\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/><circle cx=\"90\" cy=\"45\" r=\"10\" fill=\"var(--card)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"75\" y=\"39\" text-anchor=\"middle\" font-size=\"13\" fill=\"currentColor\">+</text><text x=\"77\" y=\"66\" text-anchor=\"middle\" font-size=\"13\" fill=\"currentColor\">−</text><polyline points=\"100,45 140,45\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/><rect x=\"140\" y=\"25\" width=\"50\" height=\"40\" rx=\"6\" fill=\"var(--card)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"165.0\" y=\"50.04\" text-anchor=\"middle\" font-size=\"14\" fill=\"currentColor\">K</text><polyline points=\"190,45 230,45\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/><rect x=\"230\" y=\"23\" width=\"140\" height=\"44\" rx=\"6\" fill=\"var(--card)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"300.0\" y=\"50.04\" text-anchor=\"middle\" font-size=\"14\" fill=\"currentColor\">G(s)·e<tspan dy=\"-6\" font-size=\"10\">−Ls</tspan><tspan dy=\"6\"></tspan></text><polyline points=\"370,45 500,45\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/><text x=\"496\" y=\"37\" text-anchor=\"end\" font-size=\"13\" fill=\"currentColor\">Y(s)</text><circle cx=\"450\" cy=\"45\" r=\"2.6\" fill=\"currentColor\"/><polyline points=\"450,45 450,100 90,100 90,55\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/></svg></figure><div><h3>Objetivo</h3><p>Ver cómo el margen de fase y la frecuencia de cruce del lazo abierto anticipan el sobrepico y la rapidez de la respuesta al escalón en lazo cerrado.</p></div><div><h3>Cómo se usa</h3><ol><li>Elige un ejemplo o escribe G(s).</li><li>Mueve K: cambian a la vez ω<sub>c</sub> y el margen de fase.</li><li>También puedes arrastrar en el Bode el punto de ω<sub>c</sub> (módulo) o el del margen de fase (fase) a lo largo de la curva: K se ajusta para que esa sea la frecuencia de cruce.</li><li>Añade retardo L: baja el margen de fase sin que cambie ω<sub>c</sub>.</li><li>Compara en la tabla lo medido con las estimaciones ξ ≈ MF/100 y t<sub>r</sub> ≈ π/(2ω<sub>c</sub>).</li></ol></div><div><h3>Prueba esto</h3><ul><li>Fija una respuesta como referencia y añade retardo: con la misma ω<sub>c</sub>, menos margen de fase da más sobrepico.</li><li>Arrastra el punto del margen de fase hasta unos 60°: ¿coincide el sobrepico medido con la estimación ξ ≈ MF/100?</li><li>Compara la regla ξ ≈ MF/100 en los distintos ejemplos. En «Con cero lento» (MF ≈ 61°) y en «Resonante» (MF ≈ 88°) el sobrepico medido es mucho mayor que el estimado: el cero lento hace que el lazo cerrado ya no se parezca a un segundo orden, y los polos resonantes oscilan lejos de ω<sub>c</sub>, donde el margen de fase no los ve.</li><li>Activa el módulo en lazo cerrado: ¿qué relación ves entre el pico de resonancia y el sobrepico?</li></ul></div>"},
+en: {"ft_uni": "University of Córdoba", "ft_lic": "Code under the MIT license", "shT": "Share this case: link and QR code", "shI": "This link opens the tool with your current values. Paste it into your slides or notes, or download the QR code.", "shC": "Copy link", "shOk": "Copied ✓", "shP": "Download QR (PNG)", "shS": "Download QR (SVG)", "shN": "The values of the controls are saved: boxes, sliders, lists and buttons. Anything dragged with the mouse is only saved if it is reflected in some control.", "hlpT": "Help: purpose, how to use it and what to try", "eInv": "Invalid expression", "eExp": "Invalid exponent", "eInc": "Incomplete expression", "ePar": "Missing parenthesis", "eSym": "Unexpected symbol: ", "eEnd": "Unexpected text at the end", "eDen": "Zero denominator", "eNum": "Zero numerator", "eProp": "G(s) must be proper (numerator degree ≤ denominator degree)", "eOrd": "At most order 8", "ePole": "G(s) needs at least one pole", "title": "Phase margin and time response", "h1": "Phase margin and time response", "sub": "The phase margin and the crossover frequency of the open loop anticipate the closed-loop step response. Change K or add dead time and compare what is measured with the approximate rules.", "ofL": "of K·G(s)·e<sup>−Ls</sup>", "ma": "Bode magnitude plot", "fa": "Bode phase plot", "stT": "Closed-loop step response", "sys": "System", "loop": "Closed loop with unity feedback and the gain K in series with G(s).", "kN": "K raises the magnitude curve: both ω<sub>c</sub> and the phase margin change.", "lN": "Added dead time e<sup>−Ls</sup> (s): it subtracts phase without changing the magnitude, so the phase margin drops with ω<sub>c</sub> fixed.", "fix": "Set as reference", "clr": "Clear reference", "ccl": "Show the closed-loop magnitude (M<sub>r</sub> and ω<sub>BW</sub>)", "ea": "Second order", "eb": "Three poles", "ec": "With dead time", "ed": "Slow zero", "ee": "Resonant", "lol": "Open loop", "lcl": "Closed loop", "lref": "Reference", "pmS": "PM", "meas": "Measured on the curve", "est": "Estimate from PM and ω<sub>c</sub>", "ord": "order of magnitude", "noWc": "|K·G| does not cross 0 dB: there is no ω<sub>c</sub>", "unst": "The closed loop is unstable: no measured values.", "help": "<figure class=\"bd\" style=\"max-width:546px\"><svg viewBox=\"0 0 520 120\" role=\"img\" aria-hidden=\"true\" style=\"color:var(--ink);font-family:inherit\"><defs><marker id=\"bdA\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0,0L10,5L0,10z\" fill=\"currentColor\"/></marker></defs><text x=\"6\" y=\"37\" text-anchor=\"start\" font-size=\"13\" fill=\"currentColor\">R(s)</text><polyline points=\"6,45 78,45\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/><circle cx=\"90\" cy=\"45\" r=\"10\" fill=\"var(--card)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"75\" y=\"39\" text-anchor=\"middle\" font-size=\"13\" fill=\"currentColor\">+</text><text x=\"77\" y=\"66\" text-anchor=\"middle\" font-size=\"13\" fill=\"currentColor\">−</text><polyline points=\"100,45 140,45\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/><rect x=\"140\" y=\"25\" width=\"50\" height=\"40\" rx=\"6\" fill=\"var(--card)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"165.0\" y=\"50.04\" text-anchor=\"middle\" font-size=\"14\" fill=\"currentColor\">K</text><polyline points=\"190,45 230,45\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/><rect x=\"230\" y=\"23\" width=\"140\" height=\"44\" rx=\"6\" fill=\"var(--card)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"300.0\" y=\"50.04\" text-anchor=\"middle\" font-size=\"14\" fill=\"currentColor\">G(s)·e<tspan dy=\"-6\" font-size=\"10\">−Ls</tspan><tspan dy=\"6\"></tspan></text><polyline points=\"370,45 500,45\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/><text x=\"496\" y=\"37\" text-anchor=\"end\" font-size=\"13\" fill=\"currentColor\">Y(s)</text><circle cx=\"450\" cy=\"45\" r=\"2.6\" fill=\"currentColor\"/><polyline points=\"450,45 450,100 90,100 90,55\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/></svg></figure><div><h3>Purpose</h3><p>See how the phase margin and the crossover frequency of the open loop anticipate the overshoot and speed of the closed-loop step response.</p></div><div><h3>How to use it</h3><ol><li>Choose an example or type G(s).</li><li>Move K: ω<sub>c</sub> and the phase margin change together.</li><li>You can also drag on the Bode plot the ω<sub>c</sub> point (magnitude) or the phase-margin point (phase) along the curve: K is adjusted so that this becomes the crossover frequency.</li><li>Add dead time L: the phase margin drops while ω<sub>c</sub> stays the same.</li><li>Compare in the table what is measured with the estimates ζ ≈ PM/100 and t<sub>r</sub> ≈ π/(2ω<sub>c</sub>).</li></ol></div><div><h3>Try this</h3><ul><li>Set a response as reference and add dead time: with the same ω<sub>c</sub>, less phase margin gives more overshoot.</li><li>Drag the phase-margin point to about 60°: does the measured overshoot match the estimate ζ ≈ PM/100?</li><li>Compare the rule ζ ≈ PM/100 across the examples. In «Slow zero» (PM ≈ 61°) and «Resonant» (PM ≈ 88°) the measured overshoot is much larger than the estimate: the slow zero makes the closed loop no longer look like a second-order system, and the resonant poles oscillate far from ω<sub>c</sub>, where the phase margin does not see them.</li><li>Turn on the closed-loop magnitude: what relation do you see between the resonance peak and the overshoot?</li></ul></div>"},
+zh: {"ft_uni": "科尔多瓦大学（西班牙）", "ft_lic": "代码采用 MIT 许可证", "shT": "分享当前案例：链接和二维码", "shI": "此链接会以你当前的参数打开本工具。可以把它粘贴到幻灯片或讲义中，也可以下载二维码。", "shC": "复制链接", "shOk": "已复制 ✓", "shP": "下载二维码 (PNG)", "shS": "下载二维码 (SVG)", "shN": "保存的是各控件的数值：输入框、滑块、下拉列表和按钮。用鼠标拖动的内容只有反映在某个控件上时才会被保存。", "hlpT": "帮助：目的、用法和可以尝试的内容", "eInv": "表达式无效", "eExp": "指数无效", "eInc": "表达式不完整", "ePar": "缺少括号", "eSym": "意外的符号：", "eEnd": "末尾有多余内容", "eDen": "分母为零", "eNum": "分子为零", "eProp": "G(s) 必须是真有理函数（分子阶次 ≤ 分母阶次）", "eOrd": "最多 8 阶", "ePole": "G(s) 至少需要一个极点", "title": "相位裕度与时间响应", "h1": "相位裕度与时间响应", "sub": "开环的相位裕度和穿越频率预示着闭环阶跃响应。改变 K 或加入纯滞后，把实测值与近似规则进行比较。", "ofL": "（K·G(s)·e<sup>−Ls</sup>）", "ma": "伯德幅频图", "fa": "伯德相频图", "stT": "闭环阶跃响应", "sys": "系统", "loop": "单位反馈闭环，增益 K 与 G(s) 串联。", "kN": "K 使幅频曲线上移：ω<sub>c</sub> 和相位裕度都会改变。", "lN": "附加纯滞后 e<sup>−Ls</sup> (s)：它只减小相位而不改变幅值，因此在 ω<sub>c</sub> 不变的情况下相位裕度下降。", "fix": "设为参考", "clr": "清除参考", "ccl": "显示闭环幅频（M<sub>r</sub> 和 ω<sub>BW</sub>）", "ea": "二阶", "eb": "三个极点", "ec": "带纯滞后", "ed": "慢零点", "ee": "谐振", "lol": "开环", "lcl": "闭环", "lref": "参考", "pmS": "PM", "meas": "曲线实测", "est": "由 PM 和 ω<sub>c</sub> 估计", "ord": "数量级", "noWc": "|K·G| 不穿越 0 dB：不存在 ω<sub>c</sub>", "unst": "闭环不稳定：没有实测值。", "help": "<figure class=\"bd\" style=\"max-width:546px\"><svg viewBox=\"0 0 520 120\" role=\"img\" aria-hidden=\"true\" style=\"color:var(--ink);font-family:inherit\"><defs><marker id=\"bdA\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0,0L10,5L0,10z\" fill=\"currentColor\"/></marker></defs><text x=\"6\" y=\"37\" text-anchor=\"start\" font-size=\"13\" fill=\"currentColor\">R(s)</text><polyline points=\"6,45 78,45\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/><circle cx=\"90\" cy=\"45\" r=\"10\" fill=\"var(--card)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"75\" y=\"39\" text-anchor=\"middle\" font-size=\"13\" fill=\"currentColor\">+</text><text x=\"77\" y=\"66\" text-anchor=\"middle\" font-size=\"13\" fill=\"currentColor\">−</text><polyline points=\"100,45 140,45\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/><rect x=\"140\" y=\"25\" width=\"50\" height=\"40\" rx=\"6\" fill=\"var(--card)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"165.0\" y=\"50.04\" text-anchor=\"middle\" font-size=\"14\" fill=\"currentColor\">K</text><polyline points=\"190,45 230,45\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/><rect x=\"230\" y=\"23\" width=\"140\" height=\"44\" rx=\"6\" fill=\"var(--card)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"300.0\" y=\"50.04\" text-anchor=\"middle\" font-size=\"14\" fill=\"currentColor\">G(s)·e<tspan dy=\"-6\" font-size=\"10\">−Ls</tspan><tspan dy=\"6\"></tspan></text><polyline points=\"370,45 500,45\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/><text x=\"496\" y=\"37\" text-anchor=\"end\" font-size=\"13\" fill=\"currentColor\">Y(s)</text><circle cx=\"450\" cy=\"45\" r=\"2.6\" fill=\"currentColor\"/><polyline points=\"450,45 450,100 90,100 90,55\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/></svg></figure><div><h3>目的</h3><p>观察开环的相位裕度和穿越频率如何预示闭环阶跃响应的超调量和快速性。</p></div><div><h3>用法</h3><ol><li>选择一个示例或输入 G(s)。</li><li>移动 K：ω<sub>c</sub> 和相位裕度一起变化。</li><li>也可以在伯德图上沿曲线拖动 ω<sub>c</sub> 点（幅频）或相位裕度点（相频）：K 会自动调整，使该点成为穿越频率。</li><li>加入纯滞后 L：相位裕度下降，而 ω<sub>c</sub> 不变。</li><li>在表中把实测值与估计式 ζ ≈ PM/100 和 t<sub>r</sub> ≈ π/(2ω<sub>c</sub>) 进行比较。</li></ol></div><div><h3>试一试</h3><ul><li>把一个响应设为参考并加入纯滞后：ω<sub>c</sub> 相同时，相位裕度越小，超调越大。</li><li>把相位裕度点拖到约 60°：测得的超调量与估计式 ζ ≈ PM/100 是否一致？</li><li>比较规则 ζ ≈ PM/100 在各示例中的效果。在“慢零点”（PM ≈ 61°）和“谐振”（PM ≈ 88°）中，测得的超调量远大于估计值：慢零点使闭环响应不再像二阶系统；谐振极点在 ω<sub>c</sub> 之外引起振荡，而相位裕度看不到这一点。</li><li>打开闭环幅频：谐振峰值与超调量之间有什么关系？</li></ul></div>"}
+};
+// ---------------------------------------------------------------- shared/js/i18n.js
+// Languages. The build script defines I18N = {es: {...}, en: {...}, zh: {...}} before this file.
+
+/** Current language: from the address (?lang=en), else the last one used, else Spanish. */
+var LANG = (function () {
+  try {
+    var fromAddress = new URLSearchParams(location.search).get('lang');
+    if (I18N[fromAddress]) return fromAddress;
+    var saved = localStorage.getItem('ra-lang');
+    if (I18N[saved]) return saved;
+  } catch (e) { /* storage not available */ }
+  return 'es';
+})();
+
+/** Text with the given key in the current language (Chinese falls back to English, and English to Spanish). */
+function tr(key) {
+  var texts = I18N[LANG] || {};
+  if (texts[key] != null) return texts[key];
+  if (LANG === 'zh' && I18N.en[key] != null) return I18N.en[key];
+  return I18N.es[key] != null ? I18N.es[key] : key;
+}
+
+/** Fill the elements with data-i18n (content), data-i18n-title (tooltip) and data-i18n-aria (accessible name). */
+function applyI18n() {
+  document.documentElement.lang = LANG;
+  document.querySelectorAll('[data-i18n]').forEach(function (e) { e.innerHTML = tr(e.getAttribute('data-i18n')); });
+  document.querySelectorAll('[data-i18n-title]').forEach(function (e) { e.title = tr(e.getAttribute('data-i18n-title')); });
+  document.querySelectorAll('[data-i18n-aria]').forEach(function (e) { e.setAttribute('aria-label', tr(e.getAttribute('data-i18n-aria'))); });
+  document.title = tr('title');
+  document.querySelectorAll('.lang button').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-lang') === LANG); });
+}
+
+/** Change the language. A tool can define window.onLang to redraw the texts it writes itself. */
+function setLang(lang) {
+  LANG = lang;
+  try { localStorage.setItem('ra-lang', lang); } catch (e) { /* storage not available */ }
+  applyI18n();
+  if (window.onLang) window.onLang();
+}
+
+document.addEventListener('click', function (event) {
+  var button = event.target.closest && event.target.closest('.lang button');
+  if (button) setLang(button.getAttribute('data-lang'));
+});
+
+// The canvases do not redraw by themselves when the font of the page is ready.
+if (document.fonts) {
+  Promise.all([document.fonts.load('12px Geist'), document.fonts.load('600 12px Geist')]).then(function () {
+    if (window.onLang) window.onLang();
+  });
+}
 </script>
 <script>
 {
-const $=id=>document.getElementById(id);
-// ---------- polinomios (coeficientes en orden ascendente) y analizador de G(s)
-const padd=(a,b)=>{const n=Math.max(a.length,b.length),r=[];for(let i=0;i<n;i++)r.push((a[i]||0)+(b[i]||0));return r};
-const pmul=(a,b)=>{const r=new Array(a.length+b.length-1).fill(0);a.forEach((x,i)=>b.forEach((y,j)=>r[i+j]+=x*y));return r};
-const psc=(a,k)=>a.map(x=>x*k);
-const trim=a=>{a=a.slice();while(a.length>1&&Math.abs(a[a.length-1])<1e-14)a.pop();return a};
-const R=(n,d=[1])=>({n,d});
-const radd=(x,y)=>R(padd(pmul(x.n,y.d),pmul(y.n,x.d)),pmul(x.d,y.d));
-const rneg=x=>R(psc(x.n,-1),x.d);
-const rmul=(x,y)=>R(pmul(x.n,y.n),pmul(x.d,y.d));
-const rdiv=(x,y)=>R(pmul(x.n,y.d),pmul(x.d,y.n));
-function rpow(x,k){let r=R([1]);for(let i=0;i<k;i++)r=rmul(r,x);return r}
-function parse(str){
-  const clean=str.replace(/\s+/g,'').replace(/·/g,'*').replace(/,/g,'.');
-  const t=clean.match(/\d*\.?\d+(?:e[-+]?\d+)?|[s()+\-*/^]/gi);
-  if(!t||t.join('')!==clean)throw Error(tr('eInv'));
-  let i=0;const pk=()=>t[i],nx=()=>t[i++];
-  const isStart=v=>v!==undefined&&(/^[\d.]/.test(v)||v==='s'||v==='S'||v==='(');
-  function expr(){let v=term();while(pk()==='+'||pk()==='-'){const o=nx(),w=term();v=o==='+'?radd(v,w):radd(v,rneg(w))}return v}
-  function term(){let v=unary();for(;;){if(pk()==='*'){nx();v=rmul(v,unary())}else if(pk()==='/'){nx();v=rdiv(v,unary())}else if(isStart(pk()))v=rmul(v,power());else return v}}
-  function unary(){if(pk()==='-'){nx();return rneg(unary())}if(pk()==='+'){nx();return unary()}return power()}
-  function power(){let v=prim();if(pk()==='^'){nx();const e=nx();if(!/^\d+$/.test(e||''))throw Error(tr('eExp'));v=rpow(v,+e)}return v}
-  function prim(){const v=nx();if(v===undefined)throw Error(tr('eInc'));if(v==='('){const r=expr();if(nx()!==')')throw Error(tr('ePar'));return r}if(v==='s'||v==='S')return R([0,1]);if(/^[\d.]/.test(v))return R([parseFloat(v)]);throw Error(tr('eSym')+v)}
-  const r=expr();if(i<t.length)throw Error(tr('eEnd'));
-  const n=trim(r.n),d=trim(r.d);if(d.every(x=>x===0))throw Error(tr('eDen'));if(n.every(x=>x===0))throw Error(tr('eNum'));
-  if(n.length>d.length)throw Error(tr('eProp'));if(d.length<2)throw Error(tr('ePole'));if(d.length>9)throw Error(tr('eOrd'));
-  // normaliza: denominador con coeficiente principal 1
-  const ld=d[d.length-1];return {n:psc(n,1/ld),d:psc(d,1/ld)};
-}
-function roots(a){
-  a=trim(a);let z=0;while(a.length>1&&Math.abs(a[0])<1e-14){a.shift();z++}
-  const n=a.length-1,out=[];for(let k=0;k<z;k++)out.push([0,0]);if(n<1)return out;
-  const c=a.map(x=>x/a[n]);
-  const ev=(re,im)=>{let pr=1,pi=0,sr=0,si=0;for(let k=0;k<=n;k++){sr+=c[k]*pr;si+=c[k]*pi;const t=pr*re-pi*im;pi=pr*im+pi*re;pr=t}return [sr,si]};
-  let r=[];const rad=1+Math.max(...c.slice(0,n).map(Math.abs));for(let k=0;k<n;k++){const th=2*Math.PI*k/n+0.4;r.push([rad*0.9*Math.cos(th),rad*0.9*Math.sin(th)])}
-  for(let it=0;it<800;it++){let mx=0;r=r.map((ri,k)=>{const [fr,fi]=ev(ri[0],ri[1]);let dr=1,di=0;r.forEach((rj,j)=>{if(j!==k){const xr=ri[0]-rj[0],xi=ri[1]-rj[1];const t=dr*xr-di*xi;di=dr*xi+di*xr;dr=t}});const den=dr*dr+di*di||1e-30;const qr=(fr*dr+fi*di)/den,qi=(fi*dr-fr*di)/den;mx=Math.max(mx,Math.hypot(qr,qi));return [ri[0]-qr,ri[1]-qi]});if(mx<1e-13)break}
-  // pule cada raíz con Newton sobre el polinomio original
-  return out.concat(r);
-}
-function niceUp(v){const p=10**Math.floor(Math.log10(v)),f=v/p;for(const k of [1,1.2,1.5,2,2.5,3,4,5,6,8,10])if(f<=k+1e-9)return k*p;return 10*p}
-function makePlant(n,d){d=trim(d);n=trim(n);const N=d.length-1,a=d.map(v=>v/d[N]),b=n.map(v=>v/d[N]);
-  const bb=new Array(N+1).fill(0);b.forEach((v,i)=>bb[i]=v);const D=bb[N],c=[];for(let i=0;i<N;i++)c.push(bb[i]-D*a[i]);
-  return {N,x:new Array(N).fill(0),
-    f(x,u){const dx=new Array(N);for(let i=0;i<N-1;i++)dx[i]=x[i+1];let s=u;for(let i=0;i<N;i++)s-=a[i]*x[i];if(N)dx[N-1]=s;return dx},
-    out(x,u){let y=D*u;for(let i=0;i<N;i++)y+=c[i]*x[i];return y},
-    step(u,dt){const x=this.x,f=this.f.bind(this);if(!N)return;const k1=f(x,u),k2=f(x.map((v,i)=>v+dt/2*k1[i]),u),k3=f(x.map((v,i)=>v+dt/2*k2[i]),u),k4=f(x.map((v,i)=>v+dt*k3[i]),u);
-      for(let i=0;i<N;i++)x[i]+=dt/6*(k1[i]+2*k2[i]+2*k3[i]+k4[i])}}}
+// ---------------------------------------------------------------- shared/js/dom.js
+/** Element with the given id. */
+const $ = id => document.getElementById(id);
 
-const cmul=(a,b)=>[a[0]*b[0]-a[1]*b[1],a[0]*b[1]+a[1]*b[0]],cdiv=(a,b)=>{const d=b[0]*b[0]+b[1]*b[1]||1e-300;return [(a[0]*b[0]+a[1]*b[1])/d,(a[1]*b[0]-a[0]*b[1])/d]};
-const cpoly=(p,s)=>{let r=[0,0];for(let k=p.length-1;k>=0;k--)r=[r[0]*s[0]-r[1]*s[1]+p[k],r[0]*s[1]+r[1]*s[0]];return r};
-// ---------- estado
-const EJ=[['a','1/(s(s+1))',0,1],['b','1/(s(s+1)(0.5s+1))',0,0.5],['c','1/(s(s+1))',0.5,0.5],['d','(s+0.2)/(s^2(s+3))',0,2],['e','1/(s(s^2+0.2s+1))',0,0.15]];
-const S={G:null,L0:0,Ld:0,K:1,ej:'a',ref:null,T:null,YA:null};
-const Ltot=()=>S.L0+S.Ld;
-function Lj(w){let g=cdiv(cpoly(S.G.n,[0,w]),cpoly(S.G.d,[0,w]));const a=-w*Ltot();g=cmul(g,[Math.cos(a),Math.sin(a)]);return [S.K*g[0],S.K*g[1]]}
-function grid(){const rs=roots(S.G.d).concat(roots(S.G.n)).map(([re,im])=>Math.hypot(re,im)).filter(m=>m>1e-9);let lo=rs.length?Math.min(...rs):1,hi=rs.length?Math.max(...rs):1;
-  const w0=10**Math.floor(Math.log10(lo/30)),w1=10**Math.ceil(Math.log10(hi*30));return {w0,w1}}
-// fase continua de L(jω): G sin retardo desenvuelta + (−ωL)
-function phases(W){const out=[];let prev=null,off=0;for(const w of W){const g=cdiv(cpoly(S.G.n,[0,w]),cpoly(S.G.d,[0,w]));let p=Math.atan2(g[1],g[0]);
-  if(prev!==null){while(p+off-prev>Math.PI)off-=2*Math.PI;while(p+off-prev<-Math.PI)off+=2*Math.PI}p+=off;prev=p;out.push(p)}
-  let k=0;if(out[0]>1e-6+Math.PI/2)k=-Math.ceil((out[0]-Math.PI/2)/(2*Math.PI));return out.map((p,i)=>p+2*Math.PI*k-W[i]*Ltot())}
-function analyse(){const {w0,w1}=S.G.gr,N=1000,W=[];for(let i=0;i<=N;i++)W.push(w0*(w1/w0)**(i/N));
-  const ph=phases(W),mag=W.map(w=>{const l=Lj(w);return Math.hypot(l[0],l[1])});
-  let pm=null;for(let i=1;i<=N;i++){if((mag[i-1]-1)*(mag[i]-1)<=0&&mag[i-1]!==mag[i]){let a=W[i-1],b=W[i];for(let j=0;j<60;j++){const m=Math.sqrt(a*b),l=Lj(m);if((Math.hypot(l[0],l[1])-1)*(mag[i-1]-1)>0)a=m;else b=m}
-      const wc=Math.sqrt(a*b),f=(wc-W[i-1])/(W[i]-W[i-1]),p=ph[i-1]+f*(ph[i]-ph[i-1]);const PM=180+p*180/Math.PI;if(!pm||PM<pm.pm)pm={wc,pm:PM}}}
-  // lazo cerrado
-  const T=W.map(w=>{const l=Lj(w);const t=cdiv(l,[1+l[0],l[1]]);return Math.hypot(t[0],t[1])});
-  let Mr=0,wr=0;T.forEach((v,i)=>{if(v>Mr){Mr=v;wr=W[i]}});const T0=T[0];let wbw=null;for(let i=1;i<=N;i++)if(T[i-1]>=T0/Math.SQRT2&&T[i]<T0/Math.SQRT2){wbw=W[i-1]+(W[i]-W[i-1])*(T[i-1]-T0/Math.SQRT2)/(T[i-1]-T[i]);break}
-  return {W,ph,mag,T,pm,Mr:Mr/T0,wr,wbw}}
-// ---------- simulación del lazo cerrado con retardo en la entrada de la planta
-function simulate(Tend){const pl=makePlant(S.G.n,S.G.d),M=3000,dt=Tend/M;const fast=Math.max(1e-6,...roots(S.G.d).map(([re,im])=>Math.hypot(re,im)),S.K*3);
-  const sub=Math.max(1,Math.ceil(dt*fast/0.2)),h=dt/sub,nd=Math.round(Ltot()/h),buf=new Array(nd+1).fill(0);let bi=0;const out=[[0,0]];let y=0;
-  for(let k=1;k<=M;k++){for(let j=0;j<sub;j++){const u=S.K*(1-y);buf[bi]=u;const ud=buf[(bi+1)%(nd+1)];bi=(bi+1)%(nd+1);pl.step(nd?ud:u,h);y=pl.out(pl.x,nd?ud:u)}
-    out.push([k*dt,y]);if(!Number.isFinite(y)||Math.abs(y)>1e6)break}return out}
-function metrics(d){const n=d.length-1;const yf=S.G.fin;let mx=-Infinity,tp=0;for(const [t,y] of d)if(y>mx){mx=y;tp=t}
-  const cross=v=>{for(let i=1;i<d.length;i++)if(d[i][1]>=v&&d[i-1][1]<v){const [t0,y0]=d[i-1],[t1,y1]=d[i];return t0+(v-y0)/(y1-y0)*(t1-t0)}return null};
-  const t100=cross(yf),t10=cross(0.1*yf),t90=cross(0.9*yf);let j=-1;for(let i=n;i>=0;i--)if(Math.abs(d[i][1]-yf)>0.02*Math.abs(yf)){j=i;break}
-  return {Mp:mx>yf*1.0005?(mx/yf-1)*100:0,tp:mx>yf*1.0005?tp:null,tr100:t100,tr1090:(t10!=null&&t90!=null)?t90-t10:null,ts:j<n?(j<0?0:d[j+1][0]):null}}
-// ---------- dibujo
-const num=v=>{if(v==null||!Number.isFinite(v))return '—';if(Math.abs(v)<1e-12)return '0';return String(+v.toPrecision(3)).replace('-','−')};
-const mfmt=v=>String(+v.toPrecision(6)).replace('-','−');
-const probe=document.createElement('i');probe.style.display='none';document.body.appendChild(probe);
-function col(n){probe.style.color=`var(${n})`;return getComputedStyle(probe).color}
-function nice(r){const p=10**Math.floor(Math.log10(r)),f=r/p;return (f<1.5?1:f<3.5?2:f<7.5?5:10)*p}
-function prep(cv){const dpr=devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
-  const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);return [x,W,H]}
-const MAP={},HND={};
-const hdot=(x,X,Y,c)=>{x.fillStyle=c;x.strokeStyle=col('--card');x.lineWidth=2;x.beginPath();x.arc(X,Y,6,0,7);x.fill();x.stroke()};
-function drawB(A){const {w0,w1}=S.G.gr,lw0=Math.log10(w0),lw1=Math.log10(w1),cc=$('cc').checked;
-  const line=col('--line'),line2=col('--line2'),mute=col('--mute'),ink=col('--ink'),acc=col('--acc'),cB=col('--cB'),cA=col('--cA');
-  const db=A.mag.map(m=>20*Math.log10(Math.max(m,1e-300))),dbT=A.T.map(m=>20*Math.log10(Math.max(m,1e-300)));
-  let dmax=Math.max(...db,10),dmin=Math.min(Math.max(Math.min(...db),dmax-120,-80),-20);if(cc){dmax=Math.max(dmax,...dbT)}
-  const s=nice((dmax-dmin)/4),D0=Math.floor(dmin/s)*s,D1=Math.ceil(dmax/s)*s;
-  const phd=A.ph.map(p=>p*180/Math.PI);let p0=Math.max(Math.min(...phd),-360),p1=Math.max(...phd,-90);p0=Math.min(p0,-180);const ps=[45,90,180,360].find(v=>(p1-p0)/v<=5)||720;const F0=Math.floor(p0/ps)*ps,F1=Math.ceil(p1/ps)*ps;
-  const L=46,R=10;
-  const one=(cv,series,lo,hi,stp,lab,ref,mark)=>{const [x,W,H]=prep(cv),Tp=6,B=cv.id==='cf'?22:8;const X=w=>L+(Math.log10(w)-lw0)/(lw1-lw0)*(W-L-R),Y=v=>Tp+(hi-v)/(hi-lo)*(H-Tp-B);MAP[cv.id]={X,Y,iX:px=>10**(lw0+(px-L)/(W-L-R)*(lw1-lw0))};
-    x.font='11.5px Geist,system-ui,sans-serif';
-    for(let e=Math.floor(lw0);e<=lw1;e++){for(let k=1;k<10;k++){const w=k*10**e;if(w<w0||w>w1)continue;x.strokeStyle=k===1?line:line2;x.lineWidth=1;x.beginPath();x.moveTo(X(w),Tp);x.lineTo(X(w),H-B);x.stroke()}
-      if(cv.id==='cf'&&10**e>=w0*0.999){x.fillStyle=mute;x.textAlign='center';x.fillText(mfmt(10**e),X(10**e),H-B+14)}}
-    for(let v=lo;v<=hi+1e-9;v+=stp){x.strokeStyle=line;x.beginPath();x.moveTo(L,Y(v));x.lineTo(W-R,Y(v));x.stroke();x.fillStyle=mute;x.textAlign='right';x.fillText(mfmt(v),L-5,Y(v)+4)}
-    x.save();x.translate(11,Tp+(H-Tp-B)/2);x.rotate(-Math.PI/2);x.textAlign='center';x.fillStyle=mute;x.fillText(lab,0,0);x.restore();
-    if(cv.id==='cf'){x.textAlign='right';x.fillText('ω (rad/s)',W-R,H-1)}
-    x.save();x.beginPath();x.rect(L,Tp,W-L-R,H-Tp-B);x.clip();
-    x.strokeStyle=ink;x.lineWidth=1.2;x.beginPath();x.moveTo(L,Y(ref));x.lineTo(W-R,Y(ref));x.stroke();
-    for(const [v,c,w,dash] of series){x.strokeStyle=c;x.lineWidth=w;x.setLineDash(dash||[]);x.beginPath();A.W.forEach((ww,i)=>{const y=Y(v[i]);i?x.lineTo(X(ww),y):x.moveTo(X(ww),y)});x.stroke();x.setLineDash([])}
-    if(mark)mark(x,X,Y,Tp,H-B);x.restore();const hh=HND[cv.id];if(hh)hdot(x,hh[0],hh[1],cv.id==='cm'?ink:cB)};
-  const pm=A.pm;const vline=(x,X,t,b)=>{if(!pm)return;x.strokeStyle=mute;x.setLineDash([2,3]);x.lineWidth=1;x.beginPath();x.moveTo(X(pm.wc),t);x.lineTo(X(pm.wc),b);x.stroke();x.setLineDash([])};
-  const ref180=pm?-180+360*Math.round(((pm.pm-180)+180)/360):-180;
-  HND.cm=HND.cf=null;
-  one($('cm'),[[db,acc,2.2]].concat(cc?[[dbT,cA,2,[6,3]]]:[]),D0,D1,s,'dB',0,(x,X,Y,t,b)=>{vline(x,X,t,b);if(pm){HND.cm=[X(pm.wc),Y(0)]}if(cc&&A.Mr>1.001){x.fillStyle=cA;x.beginPath();x.arc(X(A.wr),Y(20*Math.log10(A.Mr*A.T[0])),4,0,7);x.fill()}
-    if(cc&&A.wbw){x.fillStyle=cA;x.beginPath();x.arc(X(A.wbw),Y(20*Math.log10(A.T[0]/Math.SQRT2)),4,0,7);x.fill();x.font='11.5px Geist,system-ui,sans-serif';x.textAlign='left';x.fillText('ωBW',X(A.wbw)+6,Y(20*Math.log10(A.T[0]/Math.SQRT2))-6)}
-    if(cc&&pm){const w2=2*pm.wc,l=Lj(w2),t=Math.hypot(l[0],l[1])/Math.hypot(1+l[0],l[1]);if(w2<=w1&&t>0){const yy=Y(20*Math.log10(t));x.strokeStyle=ink;x.fillStyle=col('--card');x.lineWidth=1.5;x.beginPath();x.arc(X(w2),yy,3,0,7);x.fill();x.stroke();x.fillStyle=ink;x.font='10.5px Geist,system-ui,sans-serif';x.textAlign='left';x.fillText('2ωc',X(w2)+5,yy+12)}}});
-  one($('cf'),[[phd,acc,2.2]],F0,F1,ps,'∠ (°)',ref180,(x,X,Y,t,b)=>{vline(x,X,t,b);if(pm){const p=pm.pm-180;x.strokeStyle=cB;x.fillStyle=cB;x.lineWidth=2;x.beginPath();x.moveTo(X(pm.wc),Y(ref180));x.lineTo(X(pm.wc),Y(p));x.stroke();
-    const d=Y(p)>Y(ref180)?1:-1;x.beginPath();x.moveTo(X(pm.wc),Y(p));x.lineTo(X(pm.wc)-4,Y(p)-7*d);x.lineTo(X(pm.wc)+4,Y(p)-7*d);x.closePath();x.fill();x.font='12px Geist,system-ui,sans-serif';x.textAlign='left';x.fillText(tr('pmS'),X(pm.wc)+6,(Y(p)+Y(ref180))/2+4);HND.cf=[X(pm.wc),Y(p)]}});
-  $('lb').innerHTML=`<span><span class="sw" style="border-color:var(--acc)"></span>${tr('lol')}</span>`+(cc?`<span><span class="sw" style="border-color:var(--cA);border-top-style:dashed"></span>${tr('lcl')}</span>`:'')}
-function drawY(d,st){const [x,W,H]=prep($('cy'));const L=44,R=10,Tp=8,B=24,T=S.T;let lo=0,hi=1;for(const z of [d,S.ref&&S.ref.d])if(z)for(const [,y] of z)if(Number.isFinite(y)){lo=Math.min(lo,y);hi=Math.max(hi,y)}
-  hi=Math.min(hi,3);lo=Math.max(lo,-2);let A=S.YA;if(st&&(!A||lo<A[0]||hi>A[1]||(hi-lo)<0.4*(A[1]-A[0]))){const sp=hi-lo;A=S.YA=[lo-0.04*sp,hi+0.12*sp]}if(!A)A=S.YA=[-0.1,1.6];const [a,b]=A;
-  const X=t=>L+t/T*(W-L-R),Y=v=>Tp+(b-v)/(b-a)*(H-Tp-B);const line=col('--line'),mute=col('--mute'),ink=col('--ink'),acc=col('--acc'),cR=col('--cR'),cB=col('--cB');x.font='12px Geist,system-ui,sans-serif';
-  const s=nice(T/8);for(let t=0;t<=T+1e-9;t+=s){x.strokeStyle=line;x.lineWidth=1;x.beginPath();x.moveTo(X(t),Tp);x.lineTo(X(t),H-B);x.stroke();x.fillStyle=mute;x.textAlign='center';x.fillText(mfmt(t),X(t),H-B+15)}
-  const sy=nice((b-a)/6);for(let v=Math.ceil(a/sy)*sy;v<=b+1e-9;v+=sy){x.strokeStyle=line;x.beginPath();x.moveTo(L,Y(v));x.lineTo(W-R,Y(v));x.stroke();x.fillStyle=mute;x.textAlign='right';x.fillText(mfmt(v),L-5,Y(v)+4)}
-  x.textAlign='right';x.fillText('t (s)',W-R,H-2);x.save();x.beginPath();x.rect(L,Tp,W-L-R,H-Tp-B);x.clip();
-  const yf=S.G.fin;x.fillStyle=cB;x.globalAlpha=0.08;x.fillRect(L,Y(yf*1.02),W-L-R,Y(yf*0.98)-Y(yf*1.02));x.globalAlpha=1;
-  x.setLineDash([4,4]);x.strokeStyle=ink;x.lineWidth=1;x.beginPath();x.moveTo(L,Y(yf));x.lineTo(W-R,Y(yf));x.stroke();x.setLineDash([]);
-  const path=(z,c,w,dash)=>{x.strokeStyle=c;x.lineWidth=w;x.setLineDash(dash||[]);x.beginPath();for(let i=0;i<z.length;i++){const [t,y]=z[i],yy=Y(y);i?x.lineTo(X(t),yy):x.moveTo(X(t),yy);if(!(yy>-2*H&&yy<3*H))break}x.stroke();x.setLineDash([])};
-  if(S.ref)path(S.ref.d,cR,2,[6,4]);path(d,st?acc:acc,2.4);x.restore();
-  $('ly').innerHTML=`<span><span class="sw" style="border-color:var(--acc)"></span>y(t)</span>`+(S.ref?`<span><span class="sw" style="border-color:var(--cR);border-top-style:dashed"></span>${tr('lref')} (MF = ${num(S.ref.pm)}°)</span>`:'')}
-function table(A,m,st){const pm=A.pm,xi=pm?pm.pm/100:null,Mpf=xi!=null&&xi>0&&xi<1?100*Math.exp(-Math.PI*xi/Math.sqrt(1-xi*xi)):(xi>=1?0:null),trf=pm?Math.PI/(2*pm.wc):null,cc=$('cc').checked;
-  let h=`<tr><th></th><th data-i18n="meas">${tr('meas')}</th><th>${tr('est')}</th></tr>`;
-  h+=`<tr><td>ξ</td><td>—</td><td>ξ ≈ ${tr('pmS')}/100 = ${num(xi)}</td></tr>`;
-  h+=`<tr><td>M<sub>p</sub></td><td>${st&&m.Mp!=null?num(m.Mp)+' %':'—'}</td><td>e<sup>−πξ/√(1−ξ²)</sup> = ${num(Mpf)} %</td></tr>`;
-  h+=`<tr><td>t<sub>r</sub> (0–100 %)</td><td>${st&&m.tr100!=null?num(m.tr100)+' s':'—'}</td><td rowspan="2" style="vertical-align:middle">π/(2ω<sub>c</sub>) = ${num(trf)} s<small>${tr('ord')}</small></td></tr>`;
-  h+=`<tr><td>t<sub>r</sub> (10–90 %)</td><td>${st&&m.tr1090!=null?num(m.tr1090)+' s':'—'}</td></tr>`;
-  h+=`<tr><td>t<sub>s</sub> (2 %)</td><td>${st&&m.ts!=null?num(m.ts)+' s':'—'}</td><td>—</td></tr>`;
-  if(cc)h+=`<tr><td>M<sub>r</sub></td><td>${num(A.Mr)} (${num(20*Math.log10(A.Mr))} dB)</td><td>—</td></tr><tr><td>ω<sub>BW</sub></td><td>${num(A.wbw)} rad/s</td><td>${A.pm?`ω<sub>c</sub> … 2ω<sub>c</sub> = ${num(A.pm.wc)} … ${num(2*A.pm.wc)} rad/s`:'—'}</td></tr>`;
-  $('tb').innerHTML=h}
-function draw(){if(!S.G)return;const A=analyse(),pm=A.pm;
-  $('mf').innerHTML=pm?`${tr('pmS')} = ${num(pm.pm)}° &nbsp; ω<sub>c</sub> = ${num(pm.wc)} rad/s`:tr('noWc');
-  const cl=padd(S.G.d,psc(S.G.n,S.K));let st=S.Ld+S.L0===0?roots(cl).every(([re,im])=>re<-1e-9*(1+Math.hypot(re,im))):(pm?pm.pm>0:false);
-  // ventana: fija mientras la respuesta quepa
-  if(!S.T){S.T=pm?Math.min(1e4,niceUp(12/pm.wc+3*Ltot())):20}
-  let d=simulate(S.T),m=metrics(d);
-  for(let it=0;it<4&&st&&(m.ts==null||m.ts>0.85*S.T)&&S.T<1e4;it++){S.T=Math.min(1e4,niceUp(1.6*(m.ts||S.T*1.5)));d=simulate(S.T);m=metrics(d)}if(st&&m.ts!=null&&m.ts<0.12*S.T){S.T=niceUp(3*m.ts);d=simulate(S.T);m=metrics(d)}
-  S.cur={d,pm:pm?pm.pm:null};
-  $('wr').textContent=st?'':tr('unst');
-  drawB(A);drawY(d,st);table(A,m,st)}
-// ---------- controles
-function setK(v,from){S.K=v;if(from!=='r')$('rK').value=Math.log10(v);if(from!=='n')$('nK').value=+v.toPrecision(3);draw()}
-function setLd(v,from){S.Ld=v;if(from!=='r')$('rL').value=v;if(from!=='n')$('nL').value=+v.toPrecision(3);draw()}
-function setG(txt,L0,K,ej){try{const g=parse(txt);const n0=lz(g.d),m0=lz(g.n);g.gr=null;S.G=g;S.L0=L0;g.gr=grid();
-    g.fin=n0>m0?1:(K*g.n[m0]/g.d[n0])/(1+K*g.n[m0]/g.d[n0]);S.ej=ej||null;$('gin').value=txt;$('err').textContent='';
-    for(const b of $('ej').children)b.setAttribute('aria-pressed',b.dataset.k===S.ej);S.T=null;S.YA=null;S.ref=null;$('cl').disabled=true;
-    S.K=1;const l0=Lj(S.G.gr.w0*1.3);const kf=1/Math.hypot(l0[0],l0[1]);$('rK').min=Math.log10(Math.min(K,Math.max(K/100,isFinite(kf)?kf:0)));$('rK').max=Math.log10(K*100);S.K=K;const A=analyse();const wc=A.pm?A.pm.wc:1;const lm=niceUp(1.6/wc);$('rL').max=lm;$('rL').step=lm/400;$('nL').step=Math.min(0.1,nice(lm/20));
-    S.Ld=0;$('rL').value=0;$('nL').value=0;setK(K)}catch(e){$('err').textContent=e.message}}
-const lz=p=>{let k=0;while(k<p.length-1&&Math.abs(p[k])<1e-12)k++;return k};
-$('ej').innerHTML=EJ.map(e=>`<button type="button" data-k="${e[0]}" data-i18n="e${e[0]}"></button>`).join('');
-$('ej').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=EJ.find(x=>x[0]===b.dataset.k);setG(k[1],k[2],k[3],k[0])});
-$('gin').addEventListener('change',()=>setG($('gin').value,0,S.K));
-$('rK').addEventListener('input',()=>{const v=+(10**+$('rK').value).toPrecision(3);S.G.fin=finFor(v);setK(v,'r')});
-$('nK').addEventListener('change',()=>{const v=parseFloat($('nK').value);if(v>0){S.G.fin=finFor(v);setK(v,'n')}else $('nK').value=S.K});
-function finFor(K){const g=S.G,n0=lz(g.d),m0=lz(g.n);return n0>m0?1:(K*g.n[m0]/g.d[n0])/(1+K*g.n[m0]/g.d[n0])}
-$('rL').addEventListener('input',()=>setLd(+$('rL').value,'r'));
-$('nL').addEventListener('change',()=>{const v=parseFloat($('nL').value);if(Number.isFinite(v)&&v>=0)setLd(v,'n');else $('nL').value=S.Ld});
-$('cc').addEventListener('change',draw);
-// arrastre de ω_c (módulo) y del punto del margen de fase (fase): K = 1/|G(jω)e^{-jωL}|
-let DRG=null;
-const hHit=(cv,e)=>{const h=HND[cv.id];if(!h)return false;const r=cv.getBoundingClientRect();return Math.hypot(e.clientX-r.left-h[0],e.clientY-r.top-h[1])<=(e.pointerType==='mouse'?10:20)};
-function dragTo(cv,e){const r=cv.getBoundingClientRect(),m=MAP[cv.id];if(!m)return;const {w0,w1}=S.G.gr;const w=Math.min(w1,Math.max(w0,m.iX(e.clientX-r.left)));
-  const K0=S.K;S.K=1;const l=Lj(w);S.K=K0;const g=Math.hypot(l[0],l[1]);if(!(g>0))return;
-  const kmin=10**+$('rK').min,kmax=10**+$('rK').max;const v=+Math.min(kmax,Math.max(kmin,1/g)).toPrecision(4);S.G.fin=finFor(v);setK(v)}
-for(const cv of [$('cm'),$('cf')]){
-  cv.addEventListener('touchstart',e=>{const t=e.touches[0];if(e.touches.length===1&&hHit(cv,{clientX:t.clientX,clientY:t.clientY,pointerType:'touch'}))e.preventDefault()},{passive:false});
-  cv.addEventListener('pointerdown',e=>{if(!hHit(cv,e))return;DRG=cv;cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing';e.preventDefault()});
-  cv.addEventListener('pointermove',e=>{if(DRG===cv){dragTo(cv,e);return}if(e.pointerType==='mouse')cv.style.cursor=hHit(cv,e)?'grab':''});
-  const end=()=>{if(DRG===cv){DRG=null;cv.style.cursor=''}};cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end)}
-$('fx').addEventListener('click',()=>{if(S.cur){S.ref=S.cur;$('cl').disabled=false;draw()}});
-$('cl').addEventListener('click',()=>{S.ref=null;$('cl').disabled=true;draw()});
-window.onLang=()=>draw();
-applyI18n();
-setG(EJ[0][1],EJ[0][2],EJ[0][3],'a');
-const ro=new ResizeObserver(((f,r=0)=>()=>{cancelAnimationFrame(r);r=requestAnimationFrame(()=>f())})(()=>draw()));ro.observe($('cy'));ro.observe($('cm'));
+// Hidden element used to turn a CSS variable into a colour that a canvas understands.
+const colorProbe = document.createElement('i');
+colorProbe.style.display = 'none';
+document.body.appendChild(colorProbe);
+
+/** Current value of a CSS colour variable, e.g. cssColor('--ink') -> 'rgb(20, 20, 20)'. */
+function cssColor(name) {
+  colorProbe.style.color = `var(${name})`;
+  return getComputedStyle(colorProbe).color;
 }
+
+/** Call redraw() once per frame when any of the elements changes size. */
+function redrawOnResize(elements, redraw) {
+  let frame = 0;
+  // Drawing in the next frame avoids the "ResizeObserver loop" warning of the browsers.
+  const observer = new ResizeObserver(() => {
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(() => redraw());
+  });
+  elements.forEach(element => observer.observe(element));
+}
+// ---------------------------------------------------------------- shared/js/examples.js
+/** Mark as pressed the button of a group whose data-<key> equals value. */
+function markPressed(group, key, value) {
+  for (const button of group.children) button.setAttribute('aria-pressed', button.dataset[key] === value);
+}
+
+/**
+ * Create the example buttons (element #ej). Each example is an array whose first item is its key:
+ * the text of the button is the translation 'e' + key. choose(example) is called on click.
+ */
+function exampleButtons(examples, choose) {
+  $('ej').innerHTML = examples.map(e => `<button type="button" data-k="${e[0]}" data-i18n="e${e[0]}"></button>`).join('');
+  $('ej').addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (button) choose(examples.find(e => e[0] === button.dataset.k));
+  });
+}
+// ---------------------------------------------------------------- shared/js/format.js
+/**
+ * Number as text, with a true minus sign.
+ * digits: significant digits; missing: text for null; infinite: text for non-finite values;
+ * zero: absolute values below it are written as 0.
+ */
+function formatNumber(value, digits, { missing = '∞', infinite = '∞', zero = 1e-12 } = {}) {
+  if (value == null) return missing;
+  if (!Number.isFinite(value)) return infinite;
+  if (Math.abs(value) < zero) return '0';
+  return String(+value.toPrecision(digits)).replace('-', '−');
+}
+
+/** Text of an axis tick. */
+const tickLabel = value => String(+value.toPrecision(6)).replace('-', '−');
+
+/** Integer written with superscript digits: superscript(-2) -> '⁻²'. */
+function superscript(n) {
+  const digits = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+  return (n < 0 ? '⁻' : '') + String(Math.abs(n)).split('').map(c => digits[+c]).join('');
+}
+// ---------------------------------------------------------------- shared/js/canvas.js
+/** Round step (1, 2, 5 or 10 times a power of ten) close to the given one, for axis ticks. */
+function niceStep(step) {
+  const power = 10 ** Math.floor(Math.log10(step)), f = step / power;
+  return (f < 1.5 ? 1 : f < 3.5 ? 2 : f < 7.5 ? 5 : 10) * power;
+}
+
+/** Smallest "round" number not below value, for time windows and axis limits. */
+function roundUp(value) {
+  const power = 10 ** Math.floor(Math.log10(value)), f = value / power;
+  for (const k of [1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10]) if (f <= k + 1e-9) return k * power;
+  return 10 * power;
+}
+
+/**
+ * Fit the canvas to its size on the page (sharp on high-density screens) and clear it.
+ * Returns [context, width, height], in CSS pixels.
+ */
+function prepareCanvas(canvas) {
+  const ratio = devicePixelRatio || 1, W = canvas.clientWidth, H = canvas.clientHeight;
+  if (canvas.width !== Math.round(W * ratio) || canvas.height !== Math.round(H * ratio)) {
+    canvas.width = Math.round(W * ratio);
+    canvas.height = Math.round(H * ratio);
+  }
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  return [ctx, W, H];
+}
+// ---------------------------------------------------------------- shared/js/pointer.js
+/** Position [x, y] inside the canvas of a mouse, pen or touch event (or of one touch). */
+function canvasPoint(canvas, event) {
+  const box = canvas.getBoundingClientRect();
+  return [event.clientX - box.left, event.clientY - box.top];
+}
+
+/**
+ * On touch screens the page keeps scrolling over a plot unless the finger starts on something
+ * that can be dragged. isDraggable(x, y, touch) receives the position inside the canvas.
+ */
+function keepScrollUnless(canvas, isDraggable) {
+  canvas.addEventListener('touchstart', event => {
+    const touch = event.touches[0];
+    if (event.touches.length === 1 && isDraggable(...canvasPoint(canvas, touch), touch)) event.preventDefault();
+  }, { passive: false });
+}
+// ---------------------------------------------------------------- shared/js/polynomial.js
+// A polynomial is an array of coefficients in ascending order: [c0, c1, c2] = c0 + c1·s + c2·s².
+
+/** Sum of two polynomials. */
+function polyAdd(a, b) {
+  const n = Math.max(a.length, b.length), r = [];
+  for (let i = 0; i < n; i++) r.push((a[i] || 0) + (b[i] || 0));
+  return r;
+}
+
+/** Product of two polynomials. */
+function polyMul(a, b) {
+  const r = new Array(a.length + b.length - 1).fill(0);
+  a.forEach((x, i) => b.forEach((y, j) => r[i + j] += x * y));
+  return r;
+}
+
+/** Polynomial multiplied by a number. */
+const polyScale = (a, k) => a.map(x => x * k);
+
+/** Copy without the zero coefficients of highest degree. */
+function polyTrim(a) {
+  a = a.slice();
+  while (a.length > 1 && Math.abs(a[a.length - 1]) < 1e-14) a.pop();
+  return a;
+}
+
+/** Number of roots at the origin (index of the first non-zero coefficient). */
+function lowestPower(a) {
+  let k = 0;
+  while (k < a.length - 1 && Math.abs(a[k]) < 1e-12) k++;
+  return k;
+}
+
+/** Roots of a polynomial, as a list of [real, imaginary], with the Durand-Kerner method. */
+function polyRoots(a) {
+  a = polyTrim(a);
+  let zeros = 0;                                       // roots at the origin are taken out first
+  while (a.length > 1 && Math.abs(a[0]) < 1e-14) { a.shift(); zeros++; }
+  const n = a.length - 1, atOrigin = [];
+  for (let k = 0; k < zeros; k++) atOrigin.push([0, 0]);
+  if (n < 1) return atOrigin;
+  const c = a.map(x => x / a[n]);
+  const evaluate = (re, im) => {
+    let pr = 1, pi = 0, sr = 0, si = 0;
+    for (let k = 0; k <= n; k++) {
+      sr += c[k] * pr;
+      si += c[k] * pi;
+      const t = pr * re - pi * im;
+      pi = pr * im + pi * re;
+      pr = t;
+    }
+    return [sr, si];
+  };
+  // initial guesses on a circle that contains all the roots
+  let r = [];
+  const radius = 1 + Math.max(...c.slice(0, n).map(Math.abs));
+  for (let k = 0; k < n; k++) {
+    const angle = 2 * Math.PI * k / n + 0.4;
+    r.push([radius * 0.9 * Math.cos(angle), radius * 0.9 * Math.sin(angle)]);
+  }
+  for (let iteration = 0; iteration < 800; iteration++) {
+    let largestStep = 0;
+    r = r.map((ri, k) => {
+      const [fr, fi] = evaluate(ri[0], ri[1]);
+      let dr = 1, di = 0;                              // product of the distances to the other roots
+      r.forEach((rj, j) => {
+        if (j !== k) {
+          const xr = ri[0] - rj[0], xi = ri[1] - rj[1];
+          const t = dr * xr - di * xi;
+          di = dr * xi + di * xr;
+          dr = t;
+        }
+      });
+      const den = dr * dr + di * di || 1e-30;
+      const qr = (fr * dr + fi * di) / den, qi = (fi * dr - fr * di) / den;
+      largestStep = Math.max(largestStep, Math.hypot(qr, qi));
+      return [ri[0] - qr, ri[1] - qi];
+    });
+    if (largestStep < 1e-13) break;
+  }
+  return atOrigin.concat(r);
+}
+// ---------------------------------------------------------------- shared/js/complex.js
+// A complex number is a pair [real, imaginary].
+
+/** Product of two complex numbers. */
+const complexMul = (a, b) => [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]];
+
+/** Quotient of two complex numbers. */
+function complexDiv(a, b) {
+  const d = b[0] * b[0] + b[1] * b[1] || 1e-300;
+  return [(a[0] * b[0] + a[1] * b[1]) / d, (a[1] * b[0] - a[0] * b[1]) / d];
+}
+
+/** Value of a polynomial (ascending coefficients) at the complex number s. */
+function polyEval(p, s) {
+  let r = [0, 0];
+  for (let k = p.length - 1; k >= 0; k--) r = [r[0] * s[0] - r[1] * s[1] + p[k], r[0] * s[1] + r[1] * s[0]];
+  return r;
+}
+// ---------------------------------------------------------------- shared/js/transfer-function.js
+// A rational function is {n, d}: numerator and denominator polynomials. Needs polynomial.js.
+
+const rational = (n, d = [1]) => ({ n, d });
+const rationalAdd = (x, y) => rational(polyAdd(polyMul(x.n, y.d), polyMul(y.n, x.d)), polyMul(x.d, y.d));
+const rationalNeg = x => rational(polyScale(x.n, -1), x.d);
+const rationalMul = (x, y) => rational(polyMul(x.n, y.n), polyMul(x.d, y.d));
+const rationalDiv = (x, y) => rational(polyMul(x.n, y.d), polyMul(x.d, y.n));
+function rationalPow(x, k) {
+  let r = rational([1]);
+  for (let i = 0; i < k; i++) r = rationalMul(r, x);
+  return r;
+}
+
+/**
+ * Read an expression in s, such as '10/(s(0.5s+1))' or '(s+2)^2/(s^2+0.4s+1)', and return {n, d}.
+ * The product sign may be omitted and the decimal comma is accepted.
+ * Throws an Error with the translated message (texts eInv, eExp, eInc, ePar, eSym, eEnd, eDen).
+ */
+function parseRational(text) {
+  const clean = text.replace(/\s+/g, '').replace(/·/g, '*').replace(/,/g, '.');
+  const tokens = clean.match(/\d*\.?\d+(?:e[-+]?\d+)?|[s()+\-*/^]/gi);
+  if (!tokens || tokens.join('') !== clean) throw Error(tr('eInv'));
+  let i = 0;
+  const peek = () => tokens[i], next = () => tokens[i++];
+  const startsFactor = v => v !== undefined && (/^[\d.]/.test(v) || v === 's' || v === 'S' || v === '(');
+
+  // recursive descent: sum > product > sign > power > number, s or parenthesis
+  function sum() {
+    let v = product();
+    while (peek() === '+' || peek() === '-') {
+      const operator = next(), w = product();
+      v = operator === '+' ? rationalAdd(v, w) : rationalAdd(v, rationalNeg(w));
+    }
+    return v;
+  }
+  function product() {
+    let v = signed();
+    for (;;) {
+      if (peek() === '*') { next(); v = rationalMul(v, signed()); }
+      else if (peek() === '/') { next(); v = rationalDiv(v, signed()); }
+      else if (startsFactor(peek())) v = rationalMul(v, power());
+      else return v;
+    }
+  }
+  function signed() {
+    if (peek() === '-') { next(); return rationalNeg(signed()); }
+    if (peek() === '+') { next(); return signed(); }
+    return power();
+  }
+  function power() {
+    let v = primary();
+    if (peek() === '^') {
+      next();
+      const exponent = next();
+      if (!/^\d+$/.test(exponent || '')) throw Error(tr('eExp'));
+      v = rationalPow(v, +exponent);
+    }
+    return v;
+  }
+  function primary() {
+    const v = next();
+    if (v === undefined) throw Error(tr('eInc'));
+    if (v === '(') {
+      const r = sum();
+      if (next() !== ')') throw Error(tr('ePar'));
+      return r;
+    }
+    if (v === 's' || v === 'S') return rational([0, 1]);
+    if (/^[\d.]/.test(v)) return rational([parseFloat(v)]);
+    throw Error(tr('eSym') + v);
+  }
+
+  const result = sum();
+  if (i < tokens.length) throw Error(tr('eEnd'));
+  const n = polyTrim(result.n), d = polyTrim(result.d);
+  if (d.every(x => x === 0)) throw Error(tr('eDen'));
+  return { n, d };
+}
+
+/**
+ * Like parseRational, but it also checks that the result is a usable transfer function (non-zero,
+ * order 8 at most, proper and with some pole) and divides it by the leading denominator coefficient.
+ * With controller = true it may be improper or have no poles.
+ */
+function parseTransferFunction(text, { controller = false } = {}) {
+  const { n, d } = parseRational(text);
+  if (n.every(x => x === 0)) throw Error(tr('eNum'));
+  if (!controller) {
+    if (n.length > d.length) throw Error(tr('eProp'));
+    if (d.length < 2) throw Error(tr('ePole'));
+  }
+  if (d.length > 9 || n.length > 9) throw Error(tr('eOrd'));
+  const leading = d[d.length - 1];
+  return { n: polyScale(n, 1 / leading), d: polyScale(d, 1 / leading) };
+}
+// ---------------------------------------------------------------- shared/js/plant.js
+// Simulation of a transfer function n/d without dead time. Needs polynomial.js.
+
+/**
+ * State-space model (controllable canonical form) of n/d, starting at rest.
+ * plant.step(u, dt) advances the state with constant input u (4th-order Runge-Kutta);
+ * plant.out(plant.x, u) is the output. With checkProper = true an improper n/d throws an Error.
+ */
+function makePlant(n, d, checkProper = false) {
+  d = polyTrim(d);
+  n = polyTrim(n);
+  const N = d.length - 1, a = d.map(v => v / d[N]), b = n.map(v => v / d[N]);
+  if (checkProper && b.length > N + 1) throw Error(tr('eProp'));
+  const bFull = new Array(N + 1).fill(0);
+  b.forEach((v, i) => bFull[i] = v);
+  const D = bFull[N], c = [];                          // direct feedthrough and output row
+  for (let i = 0; i < N; i++) c.push(bFull[i] - D * a[i]);
+  return {
+    N, a, c, D, x: new Array(N).fill(0),
+    f(x, u) {                                          // state derivative
+      const dx = new Array(N);
+      for (let i = 0; i < N - 1; i++) dx[i] = x[i + 1];
+      let s = u;
+      for (let i = 0; i < N; i++) s -= a[i] * x[i];
+      if (N) dx[N - 1] = s;
+      return dx;
+    },
+    out(x, u) {
+      let y = D * u;
+      for (let i = 0; i < N; i++) y += c[i] * x[i];
+      return y;
+    },
+    step(u, dt) {
+      const x = this.x, f = this.f.bind(this);
+      if (!N) return;
+      const k1 = f(x, u);
+      const k2 = f(x.map((v, i) => v + dt / 2 * k1[i]), u);
+      const k3 = f(x.map((v, i) => v + dt / 2 * k2[i]), u);
+      const k4 = f(x.map((v, i) => v + dt * k3[i]), u);
+      for (let i = 0; i < N; i++) x[i] += dt / 6 * (k1[i] + 2 * k2[i] + 2 * k3[i] + k4[i]);
+    }
+  };
+}
+
+// ---------- state
+/** Examples: [key, G(s), dead time, initial K]. */
+const EXAMPLES = [
+  ['a', '1/(s(s+1))', 0, 1],
+  ['b', '1/(s(s+1)(0.5s+1))', 0, 0.5],
+  ['c', '1/(s(s+1))', 0.5, 0.5],
+  ['d', '(s+0.2)/(s^2(s+3))', 0, 2],
+  ['e', '1/(s(s^2+0.2s+1))', 0, 0.15]
+];
+
+/**
+ * Current state. G: transfer function {n, d, gr: frequency range, fin: final value of the step response}; L0: dead
+ * time of the example; Ld: added dead time; K: gain; ej: example; ref: stored reference response; T: time window; YA:
+ * axis limits of the output; cur: last response.
+ */
+const state = { G: null, L0: 0, Ld: 0, K: 1, ej: 'a', ref: null, T: null, YA: null };
+
+/** Total dead time. */
+const totalDelay = () => state.L0 + state.Ld;
+
+/** Open loop K·G(jω)·e^(−jωL), as [real, imaginary]. */
+function loopResponse(w) {
+  let g = complexDiv(polyEval(state.G.n, [0, w]), polyEval(state.G.d, [0, w]));
+  const a = -w * totalDelay();
+  g = complexMul(g, [Math.cos(a), Math.sin(a)]);
+  return [state.K * g[0], state.K * g[1]];
+}
+
+/** Frequency range of the Bode plot, from the poles and zeros. */
+function frequencyRange() {
+  const rs = polyRoots(state.G.d)
+    .concat(polyRoots(state.G.n))
+    .map(([re, im]) => Math.hypot(re, im))
+    .filter(m => m > 1e-9);
+  let lo = rs.length ? Math.min(...rs) : 1,
+    hi = rs.length ? Math.max(...rs) : 1;
+  const w0 = 10 ** Math.floor(Math.log10(lo / 30)),
+    w1 = 10 ** Math.ceil(Math.log10(hi * 30));
+  return { w0, w1 };
+}
+
+/** Continuous phase of the open loop at the frequencies W: unwrapped phase of G plus −ωL. */
+function continuousPhase(W) {
+  const out = [];
+  let prev = null,
+    off = 0;
+  for (const w of W) {
+    const g = complexDiv(polyEval(state.G.n, [0, w]), polyEval(state.G.d, [0, w]));
+    let p = Math.atan2(g[1], g[0]);
+    if (prev !== null) {
+      while (p + off - prev > Math.PI) off -= 2 * Math.PI;
+      while (p + off - prev < -Math.PI) off += 2 * Math.PI;
+    }
+    p += off;
+    prev = p;
+    out.push(p);
+  }
+  let k = 0;
+  if (out[0] > 1e-6 + Math.PI / 2) k = -Math.ceil((out[0] - Math.PI / 2) / (2 * Math.PI));
+  return out.map((p, i) => p + 2 * Math.PI * k - W[i] * totalDelay());
+}
+
+/**
+ * Frequency analysis: grid W, phase ph, magnitude mag, closed loop T, phase margin pm, resonance Mr at wr and
+ * bandwidth wbw.
+ */
+function analyseLoop() {
+  const { w0, w1 } = state.G.gr,
+    N = 1000,
+    W = [];
+  for (let i = 0; i <= N; i++) W.push(w0 * (w1 / w0) ** (i / N));
+  const ph = continuousPhase(W),
+    mag = W.map(w => {
+      const l = loopResponse(w);
+      return Math.hypot(l[0], l[1]);
+    });
+  let pm = null;
+  for (let i = 1; i <= N; i++) {
+    if ((mag[i - 1] - 1) * (mag[i] - 1) <= 0 && mag[i - 1] !== mag[i]) {
+      let a = W[i - 1],
+        b = W[i];
+      for (let j = 0; j < 60; j++) {
+        const m = Math.sqrt(a * b),
+          l = loopResponse(m);
+        if ((Math.hypot(l[0], l[1]) - 1) * (mag[i - 1] - 1) > 0) a = m;
+        else b = m;
+      }
+      const wc = Math.sqrt(a * b),
+        f = (wc - W[i - 1]) / (W[i] - W[i - 1]),
+        p = ph[i - 1] + f * (ph[i] - ph[i - 1]);
+      const PM = 180 + (p * 180) / Math.PI;
+      if (!pm || PM < pm.pm) pm = { wc, pm: PM };
+    }
+  }
+  // closed loop
+  const T = W.map(w => {
+    const l = loopResponse(w);
+    const t = complexDiv(l, [1 + l[0], l[1]]);
+    return Math.hypot(t[0], t[1]);
+  });
+  let Mr = 0,
+    wr = 0;
+  T.forEach((v, i) => {
+    if (v > Mr) {
+      Mr = v;
+      wr = W[i];
+    }
+  });
+  const T0 = T[0];
+  let wbw = null;
+  for (let i = 1; i <= N; i++)
+    if (T[i - 1] >= T0 / Math.SQRT2 && T[i] < T0 / Math.SQRT2) {
+      wbw = W[i - 1] + ((W[i] - W[i - 1]) * (T[i - 1] - T0 / Math.SQRT2)) / (T[i - 1] - T[i]);
+      break;
+    }
+  return { W, ph, mag, T, pm, Mr: Mr / T0, wr, wbw };
+}
+
+// ---------- simulation
+/** Closed-loop step response in [0, Tend], with the dead time at the plant input: rows [t, y]. */
+function simulate(Tend) {
+  const pl = makePlant(state.G.n, state.G.d),
+    M = 3000,
+    dt = Tend / M;
+  const fast = Math.max(1e-6, ...polyRoots(state.G.d).map(([re, im]) => Math.hypot(re, im)), state.K * 3);
+  const sub = Math.max(1, Math.ceil((dt * fast) / 0.2)),
+    h = dt / sub,
+    nd = Math.round(totalDelay() / h),
+    buf = new Array(nd + 1).fill(0);
+  let bi = 0;
+  const out = [[0, 0]];
+  let y = 0;
+  for (let k = 1; k <= M; k++) {
+    for (let j = 0; j < sub; j++) {
+      const u = state.K * (1 - y);
+      buf[bi] = u;
+      const ud = buf[(bi + 1) % (nd + 1)];
+      bi = (bi + 1) % (nd + 1);
+      pl.step(nd ? ud : u, h);
+      y = pl.out(pl.x, nd ? ud : u);
+    }
+    out.push([k * dt, y]);
+    if (!Number.isFinite(y) || Math.abs(y) > 1e6) break;
+  }
+  return out;
+}
+
+/** Overshoot, peak, rise and settling times of a step response. */
+function stepMetrics(d) {
+  const n = d.length - 1;
+  const yf = state.G.fin;
+  let mx = -Infinity,
+    tp = 0;
+  for (const [t, y] of d)
+    if (y > mx) {
+      mx = y;
+      tp = t;
+    }
+  const cross = v => {
+    for (let i = 1; i < d.length; i++)
+      if (d[i][1] >= v && d[i - 1][1] < v) {
+        const [t0, y0] = d[i - 1],
+          [t1, y1] = d[i];
+        return t0 + ((v - y0) / (y1 - y0)) * (t1 - t0);
+      }
+    return null;
+  };
+  const t100 = cross(yf),
+    t10 = cross(0.1 * yf),
+    t90 = cross(0.9 * yf);
+  let j = -1;
+  for (let i = n; i >= 0; i--)
+    if (Math.abs(d[i][1] - yf) > 0.02 * Math.abs(yf)) {
+      j = i;
+      break;
+    }
+  return {
+    Mp: mx > yf * 1.0005 ? (mx / yf - 1) * 100 : 0,
+    tp: mx > yf * 1.0005 ? tp : null,
+    tr100: t100,
+    tr1090: t10 != null && t90 != null ? t90 - t10 : null,
+    ts: j < n ? (j < 0 ? 0 : d[j + 1][0]) : null
+  };
+}
+
+// ---------- drawing
+/** Number as shown in the texts of this tool. */
+const formatValue = v => formatNumber(v, 3, { missing: '—', infinite: '—' });
+
+/**
+ * bodeScales: Scales of the last Bode plots, by canvas id.
+ * handles: Positions of the draggable elements in the last drawing, in canvas pixels.
+ */
+const bodeScales = {},
+  handles = {};
+
+/** Draw a draggable dot. */
+const drawHandle = (x, X, Y, c) => {
+  x.fillStyle = c;
+  x.strokeStyle = cssColor('--card');
+  x.lineWidth = 2;
+  x.beginPath();
+  x.arc(X, Y, 6, 0, 7);
+  x.fill();
+  x.stroke();
+};
+
+/** Draw the magnitude and phase plots with the crossover and the phase margin. */
+function drawBode(A) {
+  const { w0, w1 } = state.G.gr,
+    lw0 = Math.log10(w0),
+    lw1 = Math.log10(w1),
+    cc = $('cc').checked;
+  const line = cssColor('--line'),
+    line2 = cssColor('--line2'),
+    mute = cssColor('--mute'),
+    ink = cssColor('--ink'),
+    acc = cssColor('--acc'),
+    cB = cssColor('--cB'),
+    cA = cssColor('--cA');
+  const db = A.mag.map(m => 20 * Math.log10(Math.max(m, 1e-300))),
+    dbT = A.T.map(m => 20 * Math.log10(Math.max(m, 1e-300)));
+  let dmax = Math.max(...db, 10),
+    dmin = Math.min(Math.max(Math.min(...db), dmax - 120, -80), -20);
+  if (cc) {
+    dmax = Math.max(dmax, ...dbT);
+  }
+  const s = niceStep((dmax - dmin) / 4),
+    D0 = Math.floor(dmin / s) * s,
+    D1 = Math.ceil(dmax / s) * s;
+  const phd = A.ph.map(p => (p * 180) / Math.PI);
+  let p0 = Math.max(Math.min(...phd), -360),
+    p1 = Math.max(...phd, -90);
+  p0 = Math.min(p0, -180);
+  const ps = [45, 90, 180, 360].find(v => (p1 - p0) / v <= 5) || 720;
+  const F0 = Math.floor(p0 / ps) * ps,
+    F1 = Math.ceil(p1 / ps) * ps;
+  const L = 46,
+    R = 10;
+  const one = (cv, series, lo, hi, stp, lab, ref, mark) => {
+    const [x, W, H] = prepareCanvas(cv),
+      Tp = 6,
+      B = cv.id === 'cf' ? 22 : 8;
+    const X = w => L + ((Math.log10(w) - lw0) / (lw1 - lw0)) * (W - L - R),
+      Y = v => Tp + ((hi - v) / (hi - lo)) * (H - Tp - B);
+    bodeScales[cv.id] = { X, Y, iX: px => 10 ** (lw0 + ((px - L) / (W - L - R)) * (lw1 - lw0)) };
+    x.font = '11.5px Geist,system-ui,sans-serif';
+    for (let e = Math.floor(lw0); e <= lw1; e++) {
+      for (let k = 1; k < 10; k++) {
+        const w = k * 10 ** e;
+        if (w < w0 || w > w1) continue;
+        x.strokeStyle = k === 1 ? line : line2;
+        x.lineWidth = 1;
+        x.beginPath();
+        x.moveTo(X(w), Tp);
+        x.lineTo(X(w), H - B);
+        x.stroke();
+      }
+      if (cv.id === 'cf' && 10 ** e >= w0 * 0.999) {
+        x.fillStyle = mute;
+        x.textAlign = 'center';
+        x.fillText(tickLabel(10 ** e), X(10 ** e), H - B + 14);
+      }
+    }
+    for (let v = lo; v <= hi + 1e-9; v += stp) {
+      x.strokeStyle = line;
+      x.beginPath();
+      x.moveTo(L, Y(v));
+      x.lineTo(W - R, Y(v));
+      x.stroke();
+      x.fillStyle = mute;
+      x.textAlign = 'right';
+      x.fillText(tickLabel(v), L - 5, Y(v) + 4);
+    }
+    x.save();
+    x.translate(11, Tp + (H - Tp - B) / 2);
+    x.rotate(-Math.PI / 2);
+    x.textAlign = 'center';
+    x.fillStyle = mute;
+    x.fillText(lab, 0, 0);
+    x.restore();
+    if (cv.id === 'cf') {
+      x.textAlign = 'right';
+      x.fillText('ω (rad/s)', W - R, H - 1);
+    }
+    x.save();
+    x.beginPath();
+    x.rect(L, Tp, W - L - R, H - Tp - B);
+    x.clip();
+    x.strokeStyle = ink;
+    x.lineWidth = 1.2;
+    x.beginPath();
+    x.moveTo(L, Y(ref));
+    x.lineTo(W - R, Y(ref));
+    x.stroke();
+    for (const [v, c, w, dash] of series) {
+      x.strokeStyle = c;
+      x.lineWidth = w;
+      x.setLineDash(dash || []);
+      x.beginPath();
+      A.W.forEach((ww, i) => {
+        const y = Y(v[i]);
+        i ? x.lineTo(X(ww), y) : x.moveTo(X(ww), y);
+      });
+      x.stroke();
+      x.setLineDash([]);
+    }
+    if (mark) mark(x, X, Y, Tp, H - B);
+    x.restore();
+    const hh = handles[cv.id];
+    if (hh) drawHandle(x, hh[0], hh[1], cv.id === 'cm' ? ink : cB);
+  };
+  const pm = A.pm;
+  const vline = (x, X, t, b) => {
+    if (!pm) return;
+    x.strokeStyle = mute;
+    x.setLineDash([2, 3]);
+    x.lineWidth = 1;
+    x.beginPath();
+    x.moveTo(X(pm.wc), t);
+    x.lineTo(X(pm.wc), b);
+    x.stroke();
+    x.setLineDash([]);
+  };
+  const ref180 = pm ? -180 + 360 * Math.round((pm.pm - 180 + 180) / 360) : -180;
+  handles.cm = handles.cf = null;
+  one($('cm'), [[db, acc, 2.2]].concat(cc ? [[dbT, cA, 2, [6, 3]]] : []), D0, D1, s, 'dB', 0, (x, X, Y, t, b) => {
+    vline(x, X, t, b);
+    if (pm) {
+      handles.cm = [X(pm.wc), Y(0)];
+    }
+    if (cc && A.Mr > 1.001) {
+      x.fillStyle = cA;
+      x.beginPath();
+      x.arc(X(A.wr), Y(20 * Math.log10(A.Mr * A.T[0])), 4, 0, 7);
+      x.fill();
+    }
+    if (cc && A.wbw) {
+      x.fillStyle = cA;
+      x.beginPath();
+      x.arc(X(A.wbw), Y(20 * Math.log10(A.T[0] / Math.SQRT2)), 4, 0, 7);
+      x.fill();
+      x.font = '11.5px Geist,system-ui,sans-serif';
+      x.textAlign = 'left';
+      x.fillText('ωBW', X(A.wbw) + 6, Y(20 * Math.log10(A.T[0] / Math.SQRT2)) - 6);
+    }
+    if (cc && pm) {
+      const w2 = 2 * pm.wc,
+        l = loopResponse(w2),
+        t = Math.hypot(l[0], l[1]) / Math.hypot(1 + l[0], l[1]);
+      if (w2 <= w1 && t > 0) {
+        const yy = Y(20 * Math.log10(t));
+        x.strokeStyle = ink;
+        x.fillStyle = cssColor('--card');
+        x.lineWidth = 1.5;
+        x.beginPath();
+        x.arc(X(w2), yy, 3, 0, 7);
+        x.fill();
+        x.stroke();
+        x.fillStyle = ink;
+        x.font = '10.5px Geist,system-ui,sans-serif';
+        x.textAlign = 'left';
+        x.fillText('2ωc', X(w2) + 5, yy + 12);
+      }
+    }
+  });
+  one($('cf'), [[phd, acc, 2.2]], F0, F1, ps, '∠ (°)', ref180, (x, X, Y, t, b) => {
+    vline(x, X, t, b);
+    if (pm) {
+      const p = pm.pm - 180;
+      x.strokeStyle = cB;
+      x.fillStyle = cB;
+      x.lineWidth = 2;
+      x.beginPath();
+      x.moveTo(X(pm.wc), Y(ref180));
+      x.lineTo(X(pm.wc), Y(p));
+      x.stroke();
+      const d = Y(p) > Y(ref180) ? 1 : -1;
+      x.beginPath();
+      x.moveTo(X(pm.wc), Y(p));
+      x.lineTo(X(pm.wc) - 4, Y(p) - 7 * d);
+      x.lineTo(X(pm.wc) + 4, Y(p) - 7 * d);
+      x.closePath();
+      x.fill();
+      x.font = '12px Geist,system-ui,sans-serif';
+      x.textAlign = 'left';
+      x.fillText(tr('pmS'), X(pm.wc) + 6, (Y(p) + Y(ref180)) / 2 + 4);
+      handles.cf = [X(pm.wc), Y(p)];
+    }
+  });
+  $('lb').innerHTML =
+    `<span><span class="sw" style="border-color:var(--acc)"></span>${tr('lol')}</span>` +
+    (cc
+      ? `<span><span class="sw" style="border-color:var(--cA);border-top-style:dashed"></span>${tr('lcl')}</span>`
+      : '');
+}
+
+/** Draw the step response d. st: the closed loop is stable. */
+function drawStep(d, st) {
+  const [x, W, H] = prepareCanvas($('cy'));
+  const L = 44,
+    R = 10,
+    Tp = 8,
+    B = 24,
+    T = state.T;
+  let lo = 0,
+    hi = 1;
+  for (const z of [d, state.ref && state.ref.d])
+    if (z)
+      for (const [, y] of z)
+        if (Number.isFinite(y)) {
+          lo = Math.min(lo, y);
+          hi = Math.max(hi, y);
+        }
+  hi = Math.min(hi, 3);
+  lo = Math.max(lo, -2);
+  let A = state.YA;
+  if (st && (!A || lo < A[0] || hi > A[1] || hi - lo < 0.4 * (A[1] - A[0]))) {
+    const sp = hi - lo;
+    A = state.YA = [lo - 0.04 * sp, hi + 0.12 * sp];
+  }
+  if (!A) A = state.YA = [-0.1, 1.6];
+  const [a, b] = A;
+  const X = t => L + (t / T) * (W - L - R),
+    Y = v => Tp + ((b - v) / (b - a)) * (H - Tp - B);
+  const line = cssColor('--line'),
+    mute = cssColor('--mute'),
+    ink = cssColor('--ink'),
+    acc = cssColor('--acc'),
+    cR = cssColor('--cR'),
+    cB = cssColor('--cB');
+  x.font = '12px Geist,system-ui,sans-serif';
+  const s = niceStep(T / 8);
+  for (let t = 0; t <= T + 1e-9; t += s) {
+    x.strokeStyle = line;
+    x.lineWidth = 1;
+    x.beginPath();
+    x.moveTo(X(t), Tp);
+    x.lineTo(X(t), H - B);
+    x.stroke();
+    x.fillStyle = mute;
+    x.textAlign = 'center';
+    x.fillText(tickLabel(t), X(t), H - B + 15);
+  }
+  const sy = niceStep((b - a) / 6);
+  for (let v = Math.ceil(a / sy) * sy; v <= b + 1e-9; v += sy) {
+    x.strokeStyle = line;
+    x.beginPath();
+    x.moveTo(L, Y(v));
+    x.lineTo(W - R, Y(v));
+    x.stroke();
+    x.fillStyle = mute;
+    x.textAlign = 'right';
+    x.fillText(tickLabel(v), L - 5, Y(v) + 4);
+  }
+  x.textAlign = 'right';
+  x.fillText('t (s)', W - R, H - 2);
+  x.save();
+  x.beginPath();
+  x.rect(L, Tp, W - L - R, H - Tp - B);
+  x.clip();
+  const yf = state.G.fin;
+  x.fillStyle = cB;
+  x.globalAlpha = 0.08;
+  x.fillRect(L, Y(yf * 1.02), W - L - R, Y(yf * 0.98) - Y(yf * 1.02));
+  x.globalAlpha = 1;
+  x.setLineDash([4, 4]);
+  x.strokeStyle = ink;
+  x.lineWidth = 1;
+  x.beginPath();
+  x.moveTo(L, Y(yf));
+  x.lineTo(W - R, Y(yf));
+  x.stroke();
+  x.setLineDash([]);
+  const path = (z, c, w, dash) => {
+    x.strokeStyle = c;
+    x.lineWidth = w;
+    x.setLineDash(dash || []);
+    x.beginPath();
+    for (let i = 0; i < z.length; i++) {
+      const [t, y] = z[i],
+        yy = Y(y);
+      i ? x.lineTo(X(t), yy) : x.moveTo(X(t), yy);
+      if (!(yy > -2 * H && yy < 3 * H)) break;
+    }
+    x.stroke();
+    x.setLineDash([]);
+  };
+  if (state.ref) path(state.ref.d, cR, 2, [6, 4]);
+  path(d, st ? acc : acc, 2.4);
+  x.restore();
+  $('ly').innerHTML =
+    `<span><span class="sw" style="border-color:var(--acc)"></span>y(t)</span>` +
+    (state.ref
+      ? `<span><span class="sw" style="border-color:var(--cR);border-top-style:dashed"></span>${tr('lref')} (MF = ${formatValue(state.ref.pm)}°)</span>`
+      : '');
+}
+
+/** Table of measured values and estimates from the phase margin. */
+function updateTable(A, m, st) {
+  const pm = A.pm,
+    xi = pm ? pm.pm / 100 : null,
+    Mpf =
+      xi != null && xi > 0 && xi < 1 ? 100 * Math.exp((-Math.PI * xi) / Math.sqrt(1 - xi * xi)) : xi >= 1 ? 0 : null,
+    trf = pm ? Math.PI / (2 * pm.wc) : null,
+    cc = $('cc').checked;
+  let h = `<tr><th></th><th data-i18n="meas">${tr('meas')}</th><th>${tr('est')}</th></tr>`;
+  h += `<tr><td>ξ</td><td>—</td><td>ξ ≈ ${tr('pmS')}/100 = ${formatValue(xi)}</td></tr>`;
+  h += `<tr><td>M<sub>p</sub></td><td>${st && m.Mp != null ? formatValue(m.Mp) + ' %' : '—'}</td><td>e<sup>−πξ/√(1−ξ²)</sup> = ${formatValue(Mpf)} %</td></tr>`;
+  h += `<tr><td>t<sub>r</sub> (0–100 %)</td><td>${st && m.tr100 != null ? formatValue(m.tr100) + ' s' : '—'}</td><td rowspan="2" style="vertical-align:middle">π/(2ω<sub>c</sub>) = ${formatValue(trf)} s<small>${tr('ord')}</small></td></tr>`;
+  h += `<tr><td>t<sub>r</sub> (10–90 %)</td><td>${st && m.tr1090 != null ? formatValue(m.tr1090) + ' s' : '—'}</td></tr>`;
+  h += `<tr><td>t<sub>s</sub> (2 %)</td><td>${st && m.ts != null ? formatValue(m.ts) + ' s' : '—'}</td><td>—</td></tr>`;
+  if (cc)
+    h += `<tr><td>M<sub>r</sub></td><td>${formatValue(A.Mr)} (${formatValue(20 * Math.log10(A.Mr))} dB)</td><td>—</td></tr><tr><td>ω<sub>BW</sub></td><td>${formatValue(A.wbw)} rad/s</td><td>${A.pm ? `ω<sub>c</sub> … 2ω<sub>c</sub> = ${formatValue(A.pm.wc)} … ${formatValue(2 * A.pm.wc)} rad/s` : '—'}</td></tr>`;
+  $('tb').innerHTML = h;
+}
+
+/** Recalculate and redraw everything. */
+function draw() {
+  if (!state.G) return;
+  const A = analyseLoop(),
+    pm = A.pm;
+  $('mf').innerHTML = pm
+    ? `${tr('pmS')} = ${formatValue(pm.pm)}° &nbsp; ω<sub>c</sub> = ${formatValue(pm.wc)} rad/s`
+    : tr('noWc');
+  const cl = polyAdd(state.G.d, polyScale(state.G.n, state.K));
+  let st =
+    state.Ld + state.L0 === 0
+      ? polyRoots(cl).every(([re, im]) => re < -1e-9 * (1 + Math.hypot(re, im)))
+      : pm
+        ? pm.pm > 0
+        : false;
+  // time window: fixed while the response fits
+  if (!state.T) {
+    state.T = pm ? Math.min(1e4, roundUp(12 / pm.wc + 3 * totalDelay())) : 20;
+  }
+  let d = simulate(state.T),
+    m = stepMetrics(d);
+  for (let it = 0; it < 4 && st && (m.ts == null || m.ts > 0.85 * state.T) && state.T < 1e4; it++) {
+    state.T = Math.min(1e4, roundUp(1.6 * (m.ts || state.T * 1.5)));
+    d = simulate(state.T);
+    m = stepMetrics(d);
+  }
+  if (st && m.ts != null && m.ts < 0.12 * state.T) {
+    state.T = roundUp(3 * m.ts);
+    d = simulate(state.T);
+    m = stepMetrics(d);
+  }
+  state.cur = { d, pm: pm ? pm.pm : null };
+  $('wr').textContent = st ? '' : tr('unst');
+  drawBode(A);
+  drawStep(d, st);
+  updateTable(A, m, st);
+}
+
+// ---------- controls
+/** Change the gain. from: control that made the change ('r' slider, 'n' number box), which is not rewritten. */
+function setK(v, from) {
+  state.K = v;
+  if (from !== 'r') $('rK').value = Math.log10(v);
+  if (from !== 'n') $('nK').value = +v.toPrecision(3);
+  draw();
+}
+
+/** Change the added dead time. */
+function setDelay(v, from) {
+  state.Ld = v;
+  if (from !== 'r') $('rL').value = v;
+  if (from !== 'n') $('nL').value = +v.toPrecision(3);
+  draw();
+}
+
+/** Read a new G(s) with dead time L0 and gain K. ej: key of the example, if it is one. */
+function setG(txt, L0, K, ej) {
+  try {
+    const g = parseTransferFunction(txt);
+    const n0 = lowestPower(g.d),
+      m0 = lowestPower(g.n);
+    g.gr = null;
+    state.G = g;
+    state.L0 = L0;
+    g.gr = frequencyRange();
+    g.fin = n0 > m0 ? 1 : (K * g.n[m0]) / g.d[n0] / (1 + (K * g.n[m0]) / g.d[n0]);
+    state.ej = ej || null;
+    $('gin').value = txt;
+    $('err').textContent = '';
+    markPressed($('ej'), 'k', state.ej);
+    state.T = null;
+    state.YA = null;
+    state.ref = null;
+    $('cl').disabled = true;
+    state.K = 1;
+    const l0 = loopResponse(state.G.gr.w0 * 1.3);
+    const kf = 1 / Math.hypot(l0[0], l0[1]);
+    $('rK').min = Math.log10(Math.min(K, Math.max(K / 100, isFinite(kf) ? kf : 0)));
+    $('rK').max = Math.log10(K * 100);
+    state.K = K;
+    const A = analyseLoop();
+    const wc = A.pm ? A.pm.wc : 1;
+    const lm = roundUp(1.6 / wc);
+    $('rL').max = lm;
+    $('rL').step = lm / 400;
+    $('nL').step = Math.min(0.1, niceStep(lm / 20));
+    state.Ld = 0;
+    $('rL').value = 0;
+    $('nL').value = 0;
+    setK(K);
+  } catch (e) {
+    $('err').textContent = e.message;
+  }
+}
+exampleButtons(EXAMPLES, e => setG(e[1], e[2], e[3], e[0]));
+$('gin').addEventListener('change', () => setG($('gin').value, 0, state.K));
+$('rK').addEventListener('input', () => {
+  const v = +(10 ** +$('rK').value).toPrecision(3);
+  state.G.fin = finalValue(v);
+  setK(v, 'r');
+});
+$('nK').addEventListener('change', () => {
+  const v = parseFloat($('nK').value);
+  if (v > 0) {
+    state.G.fin = finalValue(v);
+    setK(v, 'n');
+  } else $('nK').value = state.K;
+});
+
+/** Final value of the closed-loop step response with gain K. */
+function finalValue(K) {
+  const g = state.G,
+    n0 = lowestPower(g.d),
+    m0 = lowestPower(g.n);
+  return n0 > m0 ? 1 : (K * g.n[m0]) / g.d[n0] / (1 + (K * g.n[m0]) / g.d[n0]);
+}
+$('rL').addEventListener('input', () => setDelay(+$('rL').value, 'r'));
+$('nL').addEventListener('change', () => {
+  const v = parseFloat($('nL').value);
+  if (Number.isFinite(v) && v >= 0) setDelay(v, 'n');
+  else $('nL').value = state.Ld;
+});
+$('cc').addEventListener('change', draw);
+// drag of ω_c (magnitude plot) and of the phase margin dot (phase plot)
+
+/** Canvas where a drag is in progress. */
+let dragged = null;
+
+/** True if the pointer is on the draggable dot of the canvas. */
+const isOnHandle = (cv, e) => {
+  const h = handles[cv.id];
+  if (!h) return false;
+  const r = cv.getBoundingClientRect();
+  return Math.hypot(e.clientX - r.left - h[0], e.clientY - r.top - h[1]) <= (e.pointerType === 'mouse' ? 10 : 20);
+};
+
+/** Take the crossover frequency to the pointer: K = 1/|G(jω)·e^(−jωL)|. */
+function dragCrossover(cv, e) {
+  const r = cv.getBoundingClientRect(),
+    m = bodeScales[cv.id];
+  if (!m) return;
+  const { w0, w1 } = state.G.gr;
+  const w = Math.min(w1, Math.max(w0, m.iX(e.clientX - r.left)));
+  const K0 = state.K;
+  state.K = 1;
+  const l = loopResponse(w);
+  state.K = K0;
+  const g = Math.hypot(l[0], l[1]);
+  if (!(g > 0)) return;
+  const kmin = 10 ** +$('rK').min,
+    kmax = 10 ** +$('rK').max;
+  const v = +Math.min(kmax, Math.max(kmin, 1 / g)).toPrecision(4);
+  state.G.fin = finalValue(v);
+  setK(v);
+}
+for (const cv of [$('cm'), $('cf')]) {
+  keepScrollUnless(cv, (px, py, touch) =>
+    isOnHandle(cv, { clientX: touch.clientX, clientY: touch.clientY, pointerType: 'touch' })
+  );
+  cv.addEventListener('pointerdown', e => {
+    if (!isOnHandle(cv, e)) return;
+    dragged = cv;
+    cv.setPointerCapture(e.pointerId);
+    cv.style.cursor = 'grabbing';
+    e.preventDefault();
+  });
+  cv.addEventListener('pointermove', e => {
+    if (dragged === cv) {
+      dragCrossover(cv, e);
+      return;
+    }
+    if (e.pointerType === 'mouse') cv.style.cursor = isOnHandle(cv, e) ? 'grab' : '';
+  });
+  const end = () => {
+    if (dragged === cv) {
+      dragged = null;
+      cv.style.cursor = '';
+    }
+  };
+  cv.addEventListener('pointerup', end);
+  cv.addEventListener('pointercancel', end);
+}
+$('fx').addEventListener('click', () => {
+  if (state.cur) {
+    state.ref = state.cur;
+    $('cl').disabled = false;
+    draw();
+  }
+});
+$('cl').addEventListener('click', () => {
+  state.ref = null;
+  $('cl').disabled = true;
+  draw();
+});
+window.onLang = () => draw();
+applyI18n();
+setG(EXAMPLES[0][1], EXAMPLES[0][2], EXAMPLES[0][3], 'a');
+redrawOnResize([$('cy'), $('cm')], draw);
+}
+</script>
+<script>
+// ---------------------------------------------------------------- shared/js/help.js
+// Button «?»: show or hide the help panel.
+document.getElementById('hbtn').addEventListener('click', function () {
+  var panel = document.getElementById('hlp'), open = panel.hidden;
+  panel.hidden = !open;
+  this.setAttribute('aria-expanded', open);
+});
 </script>
 <script>
 /* QR Code generator — Copyright (c) 2009 Kazuhiko Arase, MIT license (http://www.d-project.com/). "QR Code" is a registered trademark of DENSO WAVE INCORPORATED. */
@@ -1283,43 +2400,156 @@ return data;
 module.exports = QRCode;
 };
 return {QRCode:req('index'),EC:req('QRErrorCorrectLevel')}})();
-(function(){
-var main=document.querySelector('main'),DEF={};
-function ctrls(){return [].slice.call(main.querySelectorAll('input[id],select[id],textarea[id]')).filter(function(e){return e.type!=='file'&&e.type!=='button'&&e.type!=='submit'})}
-function paired(e){return e.type==='range'&&e.parentElement&&!!e.parentElement.querySelector('input[type=number]')}
-function val(e){return (e.type==='checkbox'||e.type==='radio')?(e.checked?'1':'0'):e.value}
-function pressed(){var o={};[].forEach.call(main.querySelectorAll('[aria-pressed="true"]'),function(b){var p=b.parentElement;if(p&&p.id)o['@'+p.id]=String([].indexOf.call(p.children,b))});return o}
-function snap(){var o={};ctrls().forEach(function(e){if(!paired(e))o[e.id]=val(e)});var p=pressed();for(var k in p)o[k]=p[k];return o}
-function state(){var q=new URLSearchParams(),o=snap();for(var k in o)if(DEF[k]!==o[k])q.set(k,o[k]);var l=new URLSearchParams(location.search).get('lang');return q}
-function url(){var q=state().toString();return location.href.split('#')[0].split('?')[0]+(q?'?'+q:'')}
-function fire(e,t){e.dispatchEvent(new Event(t,{bubbles:true}))}
-function apply(q){var kv=[];q.forEach(function(v,k){if(k!=='lang')kv.push([k,v])});if(!kv.length)return;
-  var g=function(k){return document.getElementById(k)};
-  var each=function(test,fn){kv.forEach(function(p){if(p[0].charAt(0)==='@')return;var e=g(p[0]);if(e&&test(e))fn(e,p[1])})};
-  var isTxt=function(e){return e.tagName==='TEXTAREA'||(e.tagName==='INPUT'&&(e.type==='text'||e.type==='search'))};
-  each(function(e){return isTxt(e)||e.type==='number'},function(e,v){e.value=v});
-  each(isTxt,function(e,v){e.value=v;fire(e,'input');fire(e,'change')});
-  each(function(e){return e.tagName==='SELECT'},function(e,v){if(e.value!==v){e.value=v;fire(e,'change')}});
-  kv.forEach(function(p){if(p[0].charAt(0)!=='@')return;var c=g(p[0].slice(1));var b=c&&c.children[+p[1]];if(b&&b.getAttribute('aria-pressed')!=='true')b.click()});
-  each(function(e){return e.type==='checkbox'||e.type==='radio'},function(e,v){if(e.checked!==(v==='1'))e.click()});
-  each(function(e){return e.type==='number'},function(e,v){e.value=v;fire(e,'input');fire(e,'change')});
-  each(function(e){return e.type==='range'},function(e,v){e.value=v;fire(e,'input');fire(e,'change')});
-}
-function qr(text){var q=new QRLIB.QRCode(-1,QRLIB.EC.M);q.addData(text);q.make();return q}
-function qrSVG(q,px){var n=q.getModuleCount(),m=4,N=n+2*m,d='';for(var r=0;r<n;r++)for(var c=0;c<n;c++)if(q.isDark(r,c))d+='M'+(c+m)+','+(r+m)+'h1v1h-1z';
-  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+N+' '+N+'"'+(px?' width="'+px+'" height="'+px+'"':'')+' shape-rendering="crispEdges"><rect width="'+N+'" height="'+N+'" fill="#fff"/><path d="'+d+'" fill="#000"/></svg>'}
-function name(){var f=location.pathname.split('/').pop().replace(/\.html?$/,'')||'tool';return 'qr-'+f}
-function dl(href,fn){var a=document.createElement('a');a.href=href;a.download=fn;document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},100)}
-function refresh(){var u=url();document.getElementById('shu').value=u;document.getElementById('shq').innerHTML=qrSVG(qr(u))}
-document.getElementById('sbtn').addEventListener('click',function(){var p=document.getElementById('shr'),o=p.hidden;p.hidden=!o;this.setAttribute('aria-expanded',o);if(o)refresh()});
-main.addEventListener('change',function(){if(!document.getElementById('shr').hidden)setTimeout(refresh,30)});
-main.addEventListener('click',function(){if(!document.getElementById('shr').hidden)setTimeout(refresh,30)});
-document.getElementById('shc').addEventListener('click',function(){var i=document.getElementById('shu'),b=this,done=function(){b.textContent=t('shOk');setTimeout(function(){b.textContent=t('shC')},1500)};
-  if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(i.value).then(done,function(){i.select();document.execCommand('copy');done()});else{i.focus();i.select();try{document.execCommand('copy')}catch(e){}done()}});
-document.getElementById('shs').addEventListener('click',function(){dl(URL.createObjectURL(new Blob([qrSVG(qr(url()),600)],{type:'image/svg+xml'})),name()+'.svg')});
-document.getElementById('shp').addEventListener('click',function(){var q=qr(url()),n=q.getModuleCount(),m=4,s=12,cv=document.createElement('canvas');cv.width=cv.height=(n+2*m)*s;var x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);x.fillStyle='#000';
-  for(var r=0;r<n;r++)for(var c=0;c<n;c++)if(q.isDark(r,c))x.fillRect((c+m)*s,(r+m)*s,s,s);dl(cv.toDataURL('image/png'),name()+'.png')});
-window.addEventListener('load',function(){setTimeout(function(){DEF=snap();try{apply(new URLSearchParams(location.search))}catch(e){console.error(e)}},60)});
+// ---------------------------------------------------------------- shared/js/share.js
+// Button «Share»: a link and a QR code that reopen the tool with the same settings. The address
+// holds the controls that differ from their initial value (?id=value). In a group of buttons with
+// aria-pressed, '@id of the group' is the index of the pressed one. For this reason the ids of the
+// controls must not change: the links already shared would stop working.
+(function () {
+  const main = document.querySelector('main');
+  let initial = {};                                    // values of the controls when the page opens
+  const byId = id => document.getElementById(id);
+
+  const controls = () => [...main.querySelectorAll('input[id],select[id],textarea[id]')]
+    .filter(e => e.type !== 'file' && e.type !== 'button' && e.type !== 'submit');
+  // a slider next to a number box shows the same value: only the box is saved
+  const hasNumberBox = e => e.type === 'range' && e.parentElement && !!e.parentElement.querySelector('input[type=number]');
+  const isToggle = e => e.type === 'checkbox' || e.type === 'radio';
+  const isText = e => e.tagName === 'TEXTAREA' || (e.tagName === 'INPUT' && (e.type === 'text' || e.type === 'search'));
+  const valueOf = e => isToggle(e) ? (e.checked ? '1' : '0') : e.value;
+
+  /** Current values of all the controls: {id: value, '@group': index}. */
+  function readControls() {
+    const values = {};
+    controls().forEach(e => { if (!hasNumberBox(e)) values[e.id] = valueOf(e); });
+    main.querySelectorAll('[aria-pressed="true"]').forEach(button => {
+      const group = button.parentElement;
+      if (group && group.id) values['@' + group.id] = String([].indexOf.call(group.children, button));
+    });
+    return values;
+  }
+
+  /** Address of the page with the current settings. */
+  function currentUrl() {
+    const query = new URLSearchParams(), values = readControls();
+    for (const key in values) if (initial[key] !== values[key]) query.set(key, values[key]);
+    const text = query.toString();
+    return location.href.split('#')[0].split('?')[0] + (text ? '?' + text : '');
+  }
+
+  const fire = (e, type) => e.dispatchEvent(new Event(type, { bubbles: true }));
+
+  /** Set the controls from the address. The order matters: choosing an example changes other controls. */
+  function applyQuery(query) {
+    const pairs = [];
+    query.forEach((value, key) => { if (key !== 'lang') pairs.push([key, value]); });
+    if (!pairs.length) return;
+    const each = (test, action) => pairs.forEach(([key, value]) => {
+      if (key.charAt(0) === '@') return;
+      const e = byId(key);
+      if (e && test(e)) action(e, value);
+    });
+    const setAndFire = (e, value) => { e.value = value; fire(e, 'input'); fire(e, 'change'); };
+    each(e => isText(e) || e.type === 'number', (e, value) => { e.value = value; });
+    each(isText, setAndFire);
+    each(e => e.tagName === 'SELECT', (e, value) => { if (e.value !== value) { e.value = value; fire(e, 'change'); } });
+    pairs.forEach(([key, value]) => {
+      if (key.charAt(0) !== '@') return;
+      const group = byId(key.slice(1)), button = group && group.children[+value];
+      if (button && button.getAttribute('aria-pressed') !== 'true') button.click();
+    });
+    each(isToggle, (e, value) => { if (e.checked !== (value === '1')) e.click(); });
+    each(e => e.type === 'number', setAndFire);
+    each(e => e.type === 'range', setAndFire);
+  }
+
+  function makeQr(text) {
+    const qr = new QRLIB.QRCode(-1, QRLIB.EC.M);
+    qr.addData(text);
+    qr.make();
+    return qr;
+  }
+
+  const MARGIN = 4;                                    // white border of the QR code, in modules
+
+  function qrToSvg(qr, size) {
+    const n = qr.getModuleCount(), total = n + 2 * MARGIN;
+    let path = '';
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.isDark(r, c)) path += 'M' + (c + MARGIN) + ',' + (r + MARGIN) + 'h1v1h-1z';
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + total + ' ' + total + '"' +
+      (size ? ' width="' + size + '" height="' + size + '"' : '') + ' shape-rendering="crispEdges">' +
+      '<rect width="' + total + '" height="' + total + '" fill="#fff"/><path d="' + path + '" fill="#000"/></svg>';
+  }
+
+  function qrToPng(qr) {
+    const n = qr.getModuleCount(), scale = 12, canvas = document.createElement('canvas');
+    canvas.width = canvas.height = (n + 2 * MARGIN) * scale;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#000';
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.isDark(r, c)) ctx.fillRect((c + MARGIN) * scale, (r + MARGIN) * scale, scale, scale);
+    return canvas.toDataURL('image/png');
+  }
+
+  const fileName = () => 'qr-' + (location.pathname.split('/').pop().replace(/\.html?$/, '') || 'tool');
+
+  function download(href, name) {
+    const link = document.createElement('a');
+    link.href = href;
+    link.download = name;
+    document.body.appendChild(link);
+    link.click();
+    setTimeout(() => link.remove(), 100);
+  }
+
+  /** Update the link and the QR code of the panel. */
+  function refresh() {
+    const url = currentUrl();
+    byId('shu').value = url;
+    byId('shq').innerHTML = qrToSvg(makeQr(url));
+  }
+
+  byId('sbtn').addEventListener('click', function () {
+    const panel = byId('shr'), open = panel.hidden;
+    panel.hidden = !open;
+    this.setAttribute('aria-expanded', open);
+    if (open) refresh();
+  });
+  for (const type of ['change', 'click']) main.addEventListener(type, () => { if (!byId('shr').hidden) setTimeout(refresh, 30); });
+
+  byId('shc').addEventListener('click', function () {
+    const box = byId('shu'), button = this;
+    const done = () => { button.textContent = tr('shOk'); setTimeout(() => { button.textContent = tr('shC'); }, 1500); };
+    const copySelection = () => { box.focus(); box.select(); try { document.execCommand('copy'); } catch (e) { /* not allowed */ } done(); };
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(box.value).then(done, copySelection);
+    else copySelection();
+  });
+  byId('shs').addEventListener('click', () => {
+    const svg = new Blob([qrToSvg(makeQr(currentUrl()), 600)], { type: 'image/svg+xml' });
+    download(URL.createObjectURL(svg), fileName() + '.svg');
+  });
+  byId('shp').addEventListener('click', () => download(qrToPng(makeQr(currentUrl())), fileName() + '.png'));
+
+  window.addEventListener('load', () => setTimeout(() => {
+    initial = readControls();
+    try { applyQuery(new URLSearchParams(location.search)); } catch (e) { console.error(e); }
+  }, 60));
 })();
 </script>
+<script>
+// ---------------------------------------------------------------- shared/js/stats.js
+// Usage statistics (GoatCounter, without cookies). They are only active on the public website:
+// nothing is sent from a downloaded copy or from another server.
+if (location.hostname === 'juangarridojurado.github.io') {
+  // count each page once, whatever the settings of a shared link (?...)
+  window.goatcounter = { path: function (path) { return path.split('?')[0].replace(/index\.html$/, ''); } };
+  var statsScript = document.createElement('script');
+  statsScript.async = true;
+  statsScript.setAttribute('data-goatcounter', 'https://ucontrol.goatcounter.com/count');
+  statsScript.src = 'https://gc.zgo.at/count.js';
+  document.head.appendChild(statsScript);
+}
+</script>
 </body>
+</html>

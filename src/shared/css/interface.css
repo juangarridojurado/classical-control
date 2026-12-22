@@ -1,0 +1,11 @@
+/* language buttons and page footer */
+.lang{margin-left:auto;display:flex;gap:6px;align-self:center}
+.lang button{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:3px;line-height:0;cursor:pointer;opacity:.55}
+.lang button svg{display:block;border-radius:2px}
+.lang button[aria-pressed=true]{opacity:1;border-color:var(--acc)}
+.ft{max-width:1300px;margin:0 auto;padding:4px 16px 18px}
+.ft-in{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;border-top:1px solid var(--line);padding-top:10px;font-size:13px;color:var(--mute)}
+.ft-in b{color:var(--ink);font-weight:600}
+.ft-logos{display:flex;align-items:center;gap:14px;background:#fff;border-radius:8px;padding:4px 10px}
+.ft-logos img{height:46px;width:auto;display:block}
+.ft-lic{margin-left:auto}

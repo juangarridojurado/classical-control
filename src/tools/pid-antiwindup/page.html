@@ -1,0 +1,50 @@
+<header>
+<h1 data-i18n="h1"></h1>
+<p data-i18n="sub"></p>
+</header>
+<main>
+<section class="panel plots">
+  <div class="leg" id="leg"></div>
+  <canvas id="c1" data-i18n-aria="c1a"></canvas>
+  <canvas id="c2" data-i18n-aria="c2a"></canvas>
+</section>
+<aside>
+  <div class="panel">
+    <h2 data-i18n="proc"></h2>
+    <div style="display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:6px;align-items:end">
+      <label style="display:grid;gap:2px;font-size:13px;color:var(--mute)"><span>G(s)</span><input id="gin" spellcheck="false" style="font-size:15px;padding:4px 6px;border:1px solid var(--line);border-radius:7px;background:var(--bg);width:100%"></label>
+      <label style="display:grid;gap:2px;font-size:13px;color:var(--mute)"><span data-i18n="delay"></span><input type="number" id="nLd" min="0" step="0.1"></label>
+    </div>
+    <div id="err" style="color:var(--acc);font-size:12.5px"></div>
+    <div class="ej" id="ej"></div>
+    <small id="pinfo" style="display:block;margin-top:4px"></small>
+  </div>
+  <div class="panel">
+    <h2 data-i18n="ctrl"></h2>
+    <div class="row"><b>K<sub>P</sub></b><input type="range" id="rK" min="-2" max="2" step="0.01"><input type="number" id="nK" step="0.1" min="0"></div>
+    <div class="row"><b id="lTI">T<sub>I</sub></b><input type="range" id="rI" min="-1" max="2" step="0.01"><input type="number" id="nI" step="0.1" min="0"></div>
+    <div class="row"><b id="lTD">T<sub>D</sub></b><input type="range" id="rD" min="0" max="2" step="0.01"><input type="number" id="nD" step="0.01" min="0"></div>
+    <small style="display:block;margin-top:2px" data-i18n="dnote"></small>
+  </div>
+  <div class="panel">
+    <h2 data-i18n="lims"></h2>
+    <div class="row"><b data-i18n="opmax"></b><input type="range" id="rMx" min="50" max="100" step="0.5"><input type="number" id="nMx" min="50" max="100" step="1"></div>
+    <div class="row"><b data-i18n="opmin"></b><input type="range" id="rMn" min="0" max="50" step="0.5"><input type="number" id="nMn" min="0" max="50" step="1"></div>
+    <label class="chk" style="margin-top:4px"><input type="checkbox" id="rate"><span id="lrate"></span></label>
+    <div class="row" id="rowRt"><b data-i18n="rmax"></b><input type="range" id="rRt" min="-1" max="3" step="0.01"><input type="number" id="nRt" min="0" step="any"></div>
+  </div>
+  <div class="panel">
+    <h2><span data-i18n="aw"></span><button type="button" class="btn" id="awOn" aria-pressed="false"></button></h2>
+    <div class="seg" id="awM"><button type="button" data-m="clamp" data-i18n="mClamp"></button><button type="button" data-m="bc" data-i18n="mBC"></button></div>
+    <small id="awdesc" style="display:block;margin-top:4px"></small>
+    <div class="row" id="rowTt"><b id="lTt">T<sub>t</sub></b><input type="range" id="rTt" min="-2" max="2.7" step="0.01"><input type="number" id="nTt" min="0" step="any"></div>
+    <small id="ttnote" style="display:block"></small>
+  </div>
+  <div class="panel">
+    <h2 data-i18n="test"></h2>
+    <div class="row"><b data-i18n="spS"></b><input type="range" id="rS" min="-50" max="50" step="0.5"><input type="number" id="nS" min="-50" max="50" step="1"></div>
+    <div class="row"><b id="lTb">t<sub>vuelta</sub></b><input type="range" id="rTb" min="0.15" max="0.85" step="0.01"><input type="number" id="nTb" min="0" step="any"></div>
+    <small style="display:block;margin-top:2px" id="tnote"></small>
+  </div>
+</aside>
+</main>

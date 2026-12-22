@@ -1,0 +1,28 @@
+{
+  "ft_uni": "University of Córdoba",
+  "ft_lic": "Code under the MIT license",
+  "shT": "Share this case: link and QR code",
+  "shI": "This link opens the tool with your current values. Paste it into your slides or notes, or download the QR code.",
+  "shC": "Copy link",
+  "shOk": "Copied ✓",
+  "shP": "Download QR (PNG)",
+  "shS": "Download QR (SVG)",
+  "shN": "The values of the controls are saved: boxes, sliders, lists and buttons. Anything dragged with the mouse is only saved if it is reflected in some control.",
+  "hlpT": "Help: purpose, how to use it and what to try",
+  "eInv": "Invalid expression",
+  "eExp": "Invalid exponent",
+  "eInc": "Incomplete expression",
+  "ePar": "Missing parenthesis",
+  "eSym": "Unexpected symbol: ",
+  "eEnd": "Unexpected text at the end",
+  "eDen": "Zero denominator",
+  "eNum": "Zero numerator",
+  "eProp": "G(s) must be proper (numerator degree ≤ denominator degree)",
+  "eOrd": "At most order 8",
+  "ePole": "G(s) needs at least one pole",
+  "helpTitles": [
+    "Purpose",
+    "How to use it",
+    "Try this"
+  ]
+}

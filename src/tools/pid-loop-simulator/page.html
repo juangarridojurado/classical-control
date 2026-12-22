@@ -1,0 +1,44 @@
+<header>
+<h1 data-i18n="h1"></h1>
+<p data-i18n="sub"></p>
+</header>
+<main>
+<section class="panel plots">
+  <div style="display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:space-between"><div class="read" id="read"></div><div class="btns"><span id="tnow" style="color:var(--mute);font-size:13px;align-self:center"></span><button type="button" class="btn" id="play">Pausa</button><button type="button" class="btn" id="reset" data-i18n="reset"></button><select id="spd" class="btn" aria-label="Velocidad" data-i18n-aria="speed" title="×1: un minuto de proceso por segundo"><option value="0.25" data-i18n="s025"></option><option value="0.5" data-i18n="s05"></option><option value="1" selected>×1</option><option value="2">×2</option><option value="4">×4</option></select><select id="win" class="btn" aria-label="Ventana de tiempo" data-i18n-aria="win"><option value="20">20 min</option><option value="40" selected>40 min</option><option value="80">80 min</option></select></div></div>
+  <div class="leg" id="leg"></div>
+  <canvas id="c1" aria-label="Consigna y variable controlada" data-i18n-aria="c1aria"></canvas>
+  <canvas id="c2" aria-label="Salida del controlador" data-i18n-aria="c2aria"></canvas>
+</section>
+<aside>
+  <div class="panel">
+    <h2><span data-i18n="proc"></span> <select id="proc" style="font-size:13px;padding:3px;border:1px solid var(--line);border-radius:6px;background:var(--bg)"><option value="h" data-i18n="ph"></option><option value="f" data-i18n="pf"></option><option value="t" data-i18n="pt"></option><option value="c" data-i18n="pc"></option></select></h2>
+    <small id="pdesc" style="display:block;margin-bottom:6px"></small><div id="cust" class="cust" hidden><label class="cg"><span>G(s)</span><input id="cg" value="1.3/(55s+1)" spellcheck="false"></label><label><span data-i18n="cL"></span><input type="number" id="cL" value="18" min="0" step="any"></label><label><span data-i18n="cU"></span><select id="cU"><option value="s" data-i18n="us"></option><option value="min" data-i18n="umin"></option></select></label><label><span>OP₀ (%)</span><input type="number" id="cOP" value="50" min="0" max="100" step="any"></label><label><span>PV₀ (%)</span><input type="number" id="cPV" value="50" step="any"></label><button type="button" class="btn" id="cAp" data-i18n="cAp"></button><p id="cErr" class="cerr"></p></div>
+    <div class="seg" id="mode"><button type="button" data-m="man" data-i18n="man"></button><button type="button" data-m="auto" data-i18n="auto"></button></div>
+    <div class="row"><b>SP (%)</b><input type="range" id="rSP" min="0" max="100" step="0.5"><input type="number" id="nSP" min="0" max="100" step="1"></div>
+    <div class="row" id="opRow"><b>OP (%)</b><input type="range" id="rOP" min="0" max="100" step="0.5"><input type="number" id="nOP" min="0" max="100" step="1"></div>
+  </div>
+  <div class="panel">
+    <h2 data-i18n="ctrl"></h2>
+    <div class="two">
+      <div class="seg" id="act"><button type="button" data-a="inv" data-i18n="inv"></button><button type="button" data-a="dir" data-i18n="dir"></button></div>
+      <div class="seg" id="str"><button type="button" data-s="std" title="Todas las acciones sobre el error" data-i18n-title="tStd">PID</button><button type="button" data-s="pid" title="Derivada solo sobre la medida" data-i18n-title="tPID">PI-D</button></div>
+    </div>
+    <div class="row"><b id="lK">K<sub>P</sub></b><input type="range" id="rK" min="-2" max="2" step="0.01"><input type="number" id="nK" step="0.1" min="0"></div>
+    <label class="chk" style="margin:2px 0 0 68px"><input type="checkbox" id="bp"><span data-i18n="useBP"></span></label>
+    <div class="row"><b>T<sub>I</sub> (<span class="tu">min</span>)</b><input type="range" id="rI" min="-1" max="2" step="0.01"><input type="number" id="nI" step="0.1" min="0"></div>
+    <label class="chk" style="margin:2px 0 0 68px"><input type="checkbox" id="noI"><span data-i18n="noI"></span></label>
+    <div class="row" id="rowB"><b>Reset (%)</b><input type="range" id="rB" min="0" max="100" step="0.5"><input type="number" id="nB" min="0" max="100" step="1"></div>
+    <div class="row"><b>T<sub>D</sub> (<span class="tu">min</span>)</b><input type="range" id="rD" min="0" max="2" step="0.01"><input type="number" id="nD" step="0.01" min="0"></div>
+    <div class="two" style="margin-top:4px;align-items:center">
+      <label class="chk"><input type="checkbox" id="filt"><span data-i18n="filt"></span></label>
+      <div class="row" id="rowN" style="grid-template-columns:24px minmax(0,1fr);margin:0"><b>N</b><input type="number" id="nN" min="1" step="1" value="10"></div>
+    </div>
+  </div>
+  <div class="panel">
+    <h2 data-i18n="dist"></h2>
+    <div class="row"><b data-i18n="load"></b><input type="range" id="rL" min="-30" max="30" step="0.5"><input type="number" id="nL" min="-30" max="30" step="1"></div>
+    <div class="row"><b data-i18n="noise"></b><input type="range" id="rR" min="0" max="1" step="0.01"><input type="number" id="nR" min="0" max="5" step="0.01"></div>
+    <small data-i18n="note"></small>
+  </div>
+</aside>
+</main>

@@ -1,0 +1,26 @@
+/* Colours: light-dark(light theme, dark theme). The build script turns them into rules that old browsers understand. */
+:root {
+  --bg: light-dark(#e9eaec, #141517);
+  --card: light-dark(#f6f6f7, #1d1f22);
+  --ink: light-dark(#111214, #e8e9eb);
+  --mute: light-dark(#5b6069, #9aa0a8);
+  --line: light-dark(#c9ccd1, #33363b);
+  --line2: light-dark(#dfe1e4, #26282c);
+  --acc: #ff4f00;
+  --cB: light-dark(#1f5fbf, #6aa4ff);
+  --cG: light-dark(#4b5058, #b8bdc5);
+  --cS: light-dark(#111214, #e8e9eb);
+  --cR: light-dark(#a9adb4, #5d6168);
+  --cA: light-dark(#14894a, #4cc483);
+}
+:root { color-scheme: light dark; }
+:root[data-theme='light'] { color-scheme: light; }
+:root[data-theme='dark'] { color-scheme: dark; }
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 Geist, system-ui, sans-serif; overflow-x: clip; }
+h1 { font-weight: 600; font-size: 20px; line-height: 1.2; margin: 0; }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

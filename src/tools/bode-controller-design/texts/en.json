@@ -1,0 +1,44 @@
+{
+  "title": "Controller design on the Bode plot",
+  "h1": "Controller design on the Bode plot",
+  "sub": "Enter G(s), choose the controller and move the sliders. Asymptotic plots as solid lines and exact plots as dashed lines, for the process <i>G</i>, the controller <i>C</i> and the open loop <i>L</i> = <i>C·G</i>.",
+  "cma": "Magnitude plot",
+  "cfa": "Phase plot",
+  "proc": "Process",
+  "eg": "e.g. 10/(s(0.5s+1))",
+  "xi": "Phase of complex factors according to ξ: from ω<sub>n</sub>·10<sup>−ξ</sup> to ω<sub>n</sub>·10<sup>ξ</sup>",
+  "ctrl": "Controller",
+  "mag": "Magnitude (dB)",
+  "ph": "Phase (°)",
+  "ser": "series",
+  "asy": "asymptotic",
+  "re": "exact",
+  "PM": "PM",
+  "GM": "GM",
+  "at": "at",
+  "L": "L",
+  "noCross": "does not cross 0 dB",
+  "std": "Equivalent standard (industrial) PID: ",
+  "lG": "Process G",
+  "lC": "Controller C",
+  "lL": "Open loop L = C·G",
+  "lA": "Asymptotic",
+  "lR": "Exact",
+  "tipRe": "exact",
+  "mixd": "asymptotic process + exact controller",
+  "help": {
+    "purpose": "Design series P, PI, PD and PID controllers on the Bode plot and see how they change the loop curve and the margins, on both the asymptotic and the exact Bode plots.",
+    "steps": [
+      "Type the process transfer function G(s).",
+      "Choose the controller type and adjust its gain and time constants with the sliders or directly on the Bode plot: drag the gain label (K<sub>p</sub> or K<sub>c</sub> ↕) up and down and the corner points (1/T<sub>i</sub>, 1/T<sub>d</sub> ↔) left and right, on the magnitude or the phase plot.",
+      "Look at the Bode plots of the process, the controller and the loop (asymptotic and exact).",
+      "Read below the crossover frequency, the phase and gain margins and the equivalent standard PID parameters."
+    ],
+    "tasks": [
+      "With G = 40/((s+1)(s+5)(s+20)) and a P: adjust K<sub>p</sub> for an exact phase margin of 45°. What margin does the asymptotic plot give with that K<sub>p</sub>?",
+      "With G = 40/((s+1)(s+5)(s+20)) and a PI: achieve ω<sub>c</sub> = 4 rad/s and an exact phase margin ≥ 45°. Hint: place the zero one decade below ω<sub>c</sub>.",
+      "With G = 4/(s(s+2)) and a P, at ω<sub>c</sub> = 5 rad/s the margin is only 22°. With a PD, achieve ≥ 45° without moving ω<sub>c</sub>.",
+      "With G = 2/((5s+1)(s+1)(0.2s+1)) and a PID: achieve ω<sub>c</sub> = 2 rad/s and an exact phase margin ≥ 45°."
+    ]
+  }
+}

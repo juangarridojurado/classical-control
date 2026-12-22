@@ -1,0 +1,57 @@
+<header>
+<h1 data-i18n="h1"></h1>
+<p data-i18n="sub"></p>
+</header>
+<main>
+<div class="left">
+<section class="panel plots">
+  <h2><span data-i18n="s1"></span> <span class="hov" id="hov"></span></h2>
+  <p class="hint" data-i18n="hint1"></p>
+  <canvas id="c1" data-i18n-aria="c1a"></canvas>
+  <canvas id="c1b" data-i18n-aria="c1ba"></canvas>
+</section>
+<section class="panel plots">
+  <h2><span data-i18n="s2"></span>
+    <span class="ctl"><label><span data-i18n="dsp"></span> <input type="number" id="dsp" step="1"></label><label><span data-i18n="ld"></span> <input type="number" id="ld" step="1"></label></span></h2>
+  <p class="hint" data-i18n="hint2"></p>
+  <div class="leg" id="leg2"></div>
+  <canvas id="c2" data-i18n-aria="c2a"></canvas>
+  <canvas id="c2b" data-i18n-aria="c2ba"></canvas>
+  <table id="idx" style="width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums;margin-top:8px"></table>
+  <p class="hint" id="idxN" style="margin-top:4px"></p>
+</section>
+</div>
+<aside>
+  <div class="panel">
+    <h2><span data-i18n="proc"></span> <select id="proc"><option value="h" data-i18n="ph"></option><option value="i" data-i18n="pi"></option><option value="f" data-i18n="pf"></option></select></h2>
+    <small id="pdesc"></small>
+    <div class="three" style="margin-top:6px">
+      <label><span data-i18n="u0" style="font-weight:600;color:inherit;font-size:13px"></span><input type="number" id="u0" min="0" max="100" step="1"></label>
+      <label><span data-i18n="u1" style="font-weight:600;color:inherit;font-size:13px"></span><input type="number" id="u1" min="0" max="100" step="1"></label>
+      <label><span data-i18n="nz" style="font-weight:600;color:inherit;font-size:13px"></span><input type="number" id="nz" min="0" max="2" step="0.05"></label>
+    </div>
+    <div style="display:flex;gap:6px;margin-top:6px"><button type="button" class="btn" id="rerun" style="flex:1" data-i18n="rerun"></button><button type="button" class="btn" id="resetG" style="flex:1" data-i18n="resetG"></button></div>
+  </div>
+  <div class="panel">
+    <h2><span data-i18n="model"></span></h2>
+    <small data-i18n="write"></small>
+    <div class="three" style="margin-top:4px">
+      <label>K (%/%)<input type="number" id="mK" step="0.01"></label>
+      <label>L (min)<input type="number" id="mL" step="0.1" min="0"></label>
+      <label>τ (min)<input type="number" id="mT" step="0.1" min="0"></label>
+    </div>
+    <label class="chk"><input type="checkbox" id="showM" checked><span data-i18n="showM"></span></label>
+    <label class="chk"><input type="checkbox" id="showS"><span data-i18n="showS"></span></label>
+    <div class="sol" id="sol"></div>
+  </div>
+  <div class="panel">
+    <h2 data-i18n="tun"></h2>
+    <table>
+      <thead><tr><th data-i18n="rule"></th><th>K<sub>P</sub></th><th>T<sub>I</sub></th><th>T<sub>D</sub></th></tr></thead>
+      <tbody id="tb"></tbody>
+    </table>
+    <small data-i18n="tnote"></small>
+    <details><summary data-i18n="fmlT"></summary><div data-i18n="fml"></div></details>
+  </div>
+</aside>
+</main>

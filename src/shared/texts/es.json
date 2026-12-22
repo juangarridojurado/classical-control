@@ -1,0 +1,28 @@
+{
+  "ft_uni": "Universidad de Córdoba",
+  "ft_lic": "Código bajo licencia MIT",
+  "shT": "Compartir este caso: enlace y QR",
+  "shI": "Este enlace abre la herramienta con los valores que tienes ahora. Pégalo en tus transparencias o apuntes, o descarga el QR.",
+  "shC": "Copiar enlace",
+  "shOk": "Copiado ✓",
+  "shP": "Descargar QR (PNG)",
+  "shS": "Descargar QR (SVG)",
+  "shN": "Se guardan los valores de los controles: casillas, cursores, listas y botones. Lo que se arrastra con el ratón solo se guarda si queda reflejado en algún control.",
+  "hlpT": "Ayuda: objetivo, cómo se usa y qué probar",
+  "eInv": "Expresión no válida",
+  "eExp": "Exponente no válido",
+  "eInc": "Expresión incompleta",
+  "ePar": "Falta un paréntesis",
+  "eSym": "Símbolo inesperado: ",
+  "eEnd": "Sobra algo al final",
+  "eDen": "Denominador nulo",
+  "eNum": "Numerador nulo",
+  "eProp": "G(s) debe ser propia (grado del numerador ≤ grado del denominador)",
+  "eOrd": "Como mucho, orden 8",
+  "ePole": "G(s) necesita al menos un polo",
+  "helpTitles": [
+    "Objetivo",
+    "Cómo se usa",
+    "Prueba esto"
+  ]
+}

@@ -1,0 +1,46 @@
+<header>
+<h1 data-i18n="h1"></h1>
+<p data-i18n="sub"></p>
+</header>
+<main>
+<div class="left">
+<div class="duo">
+<section class="panel">
+  <h2><span>Nyquist</span><small data-i18n="clk2"></small></h2>
+  <canvas id="cn" data-i18n-aria="na"></canvas>
+</section>
+<section class="panel">
+  <h2><span>Bode <small data-i18n="ofL"></small></span><small data-i18n="clk"></small></h2>
+  <canvas id="cm" data-i18n-aria="ma"></canvas>
+  <canvas id="cf" data-i18n-aria="fa" style="margin-top:4px"></canvas>
+</section>
+</div>
+</div>
+<aside>
+  <div class="panel">
+    <h2 data-i18n="sys"></h2>
+    <div style="display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:6px;align-items:end">
+      <label style="display:grid;gap:2px;font-size:13px;color:var(--mute)"><span>G(s)</span><input id="gin" spellcheck="false"></label>
+      <label style="display:grid;gap:2px;font-size:13px;color:var(--mute)"><span data-i18n="dl"></span><input type="number" id="nL" min="0" step="0.1"></label>
+    </div>
+    <div class="err" id="err"></div>
+    <div class="ej" id="ej"></div>
+    <small data-i18n="loop" style="display:block;margin-top:6px"></small>
+  </div>
+  <div class="panel">
+    <div class="row"><b>K</b><input type="range" id="rK" step="0.001"><input type="number" id="nK" step="any" min="0"></div>
+    <label class="chk"><input type="checkbox" id="mv"><span data-i18n="mv"></span></label>
+  </div>
+  <div class="panel">
+    <div class="nz" id="nz"></div>
+    <div class="verd" id="vd"></div>
+    <div id="nn"></div>
+  </div>
+  <div class="panel">
+    <h2 data-i18n="mg"></h2>
+    <table class="kt" id="mt"></table>
+    <label class="chk"><input type="checkbox" id="sm" checked><span data-i18n="smg"></span></label>
+    <label class="chk"><input type="checkbox" id="ss" checked><span data-i18n="sms"></span></label>
+  </div>
+</aside>
+</main>

@@ -1,0 +1,45 @@
+{
+  "title": "|G(s)| surface over the s-plane",
+  "h1": "|G(s)| surface over the s-plane",
+  "sub": "Poles are peaks and zeros are pits. The cut of the surface along the imaginary axis, s = jω, is the Bode magnitude plot.",
+  "v3d": "3D view",
+  "vtop": "Top view",
+  "vfront": "Facing the jω axis",
+  "half": "Cut along the jω axis (σ ≤ 0 only)",
+  "phase": "Colour by phase",
+  "c3a": "Three-dimensional surface of the magnitude of G(s) over the s-plane",
+  "note": "Drag to rotate the surface. Height: 20·log<sub>10</sub>|G(s)| in dB (peaks are clipped). In orange, the cut along s = jω.",
+  "tf": "Transfer function",
+  "splane": "s-plane",
+  "drag": "drag the poles (×) and zeros (○)",
+  "pza": "Pole-zero map",
+  "e1": "First order",
+  "e2": "Two real poles",
+  "e3": "Complex poles",
+  "e4": "With a zero",
+  "e5": "With an integrator",
+  "e6": "Zero at s = +1",
+  "e7": "Zero at s = −1",
+  "eOrd": "Order 6 at most",
+  "phaseL": "phase",
+  "heightL": "height",
+  "logw": "Logarithmic jω axis",
+  "lognote": "Only ω > 0. Real poles and zeros lie at ω = 0, outside the plot; you see them through their effect on the Bode plot.",
+  "help": {
+    "purpose": "See the Laplace transform as a surface |G(s)| over the s-plane: poles are peaks, zeros are pits and the cut along the jω axis is the frequency response.",
+    "steps": [
+      "Choose an example or type G(s).",
+      "Rotate the 3D view by dragging, or use the top view and the view facing the jω axis.",
+      "Drag poles and zeros on the s-plane and see how the surface changes.",
+      "Turn on «Cut along the jω axis» to see only σ ≤ 0 and the profile along the axis.",
+      "Turn on «Logarithmic jω axis» to see only ω > 0 with ω on a logarithmic scale, as in the Bode plot."
+    ],
+    "tasks": [
+      "With «Complex poles», move the poles towards the jω axis: the peak grows and the profile along the axis becomes resonant.",
+      "Compare «Zero at s = +1» with «Zero at s = −1»: the surface along the jω axis has the same magnitude. Turn on phase colouring and compare: the magnitude matches, but the phase does not (non-minimum-phase system).",
+      "Look straight at the jω axis: that profile is the Bode magnitude in dB, but with ω on a linear scale instead of a logarithmic one.",
+      "Turn on phase colouring and follow how the phase turns around a pole.",
+      "Turn on the logarithmic jω axis and look straight at the axis: the orange cut is the Bode magnitude plot. Move the complex poles towards the jω axis and watch the resonance grow."
+    ]
+  }
+}

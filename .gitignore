@@ -1,0 +1,4 @@
+__pycache__/
+*.pyc
+# regression reference: large, and can be recorded again from any version
+tests/reference/

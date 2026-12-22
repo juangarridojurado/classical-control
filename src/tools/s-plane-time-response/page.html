@@ -1,0 +1,56 @@
+<header>
+<h1 data-i18n="h1"></h1>
+<p data-i18n="sub"></p>
+</header>
+<main>
+<div class="left">
+<div class="duo">
+<section class="panel">
+  <h2><span data-i18n="splane"></span><small data-i18n="drag"></small></h2>
+  <div class="lock" id="lockRow"><span data-i18n="lkL"></span><div class="seg" id="lock"><button type="button" data-l="free" aria-pressed="true" data-i18n="lkF"></button><button type="button" data-l="sig" aria-pressed="false" data-i18n="lkS"></button><button type="button" data-l="xi" aria-pressed="false" data-i18n="lkX"></button><button type="button" data-l="wn" aria-pressed="false" data-i18n="lkW"></button></div></div>
+  <canvas id="cs" data-i18n-aria="csa"></canvas>
+</section>
+<section class="panel">
+  <h2><span data-i18n="step"></span></h2>
+  <div class="leg" id="leg"></div>
+  <canvas id="ct" data-i18n-aria="cta"></canvas>
+</section>
+</div>
+<section class="panel">
+  <div class="tf" id="tf"></div>
+  <table><thead><tr><th></th><th data-i18n="meas"></th><th data-i18n="form"></th><th data-i18n="spec"></th></tr></thead><tbody id="tb"></tbody></table>
+</section>
+</div>
+<aside>
+  <div class="panel">
+    <div class="seg" id="mode"><button type="button" data-m="1" data-i18n="m1"></button><button type="button" data-m="2" data-i18n="m2"></button></div>
+    <div id="p1">
+      <div class="row"><b>τ (s)</b><input type="range" id="rTau" min="-1.3" max="1.3" step="0.01"><input type="number" id="nTau" min="0.01" step="any"></div>
+    </div>
+    <div id="p2">
+      <div class="row"><b>ξ</b><input type="range" id="rXi" min="0" max="2" step="0.01"><input type="number" id="nXi" min="0" max="5" step="0.01"></div>
+      <div class="row"><b>ω<sub>n</sub></b><input type="range" id="rWn" min="-1" max="1.3" step="0.01"><input type="number" id="nWn" min="0.01" step="any"></div>
+      <small data-i18n="wnU"></small>
+    </div>
+    <div class="row"><b>K</b><input type="range" id="rK" min="-5" max="5" step="0.1"><input type="number" id="nK" step="any"></div>
+    <small data-i18n="kNote"></small>
+  </div>
+  <div class="panel" id="pExtra">
+    <h2 data-i18n="extra"></h2>
+    <label class="chk"><input type="checkbox" id="hasP"><span data-i18n="addP"></span></label>
+    <div class="row" id="rowP"><b>p</b><input type="range" id="rP" min="-1" max="1.7" step="0.01"><input type="number" id="nP" min="0.01" step="any"></div>
+    <label class="chk"><input type="checkbox" id="hasZ"><span data-i18n="addZ"></span></label>
+    <div class="row" id="rowZ"><b>z</b><input type="range" id="rZ" min="-1" max="1" step="0.0025"><input type="number" id="nZ" step="any"></div>
+    <label class="chk" id="lblDec"><input type="checkbox" id="dec"><span data-i18n="dec"></span></label>
+    <small data-i18n="dcNote"></small>
+  </div>
+  <div class="panel">
+    <h2 data-i18n="specs"></h2>
+    <div class="row" style="grid-template-columns:22px 82px minmax(0,1fr)"><input type="checkbox" id="cMp"><b style="text-align:left">M<sub>p</sub> ≤ (%)</b><input type="number" id="sMp" min="0" step="1"></div>
+    <div class="row" style="grid-template-columns:22px 82px minmax(0,1fr)"><input type="checkbox" id="cTp"><b style="text-align:left">t<sub>p</sub> ≤ (s)</b><input type="number" id="sTp" min="0" step="0.1"></div>
+    <div class="row" style="grid-template-columns:22px 82px minmax(0,1fr)"><input type="checkbox" id="cTs"><b style="text-align:left">t<sub>s</sub> ≤ (s)</b><input type="number" id="sTs" min="0" step="0.1"></div>
+    <div class="row" style="grid-template-columns:22px 82px minmax(0,1fr)"><input type="checkbox" id="cTr"><b style="text-align:left">t<sub>r</sub> ≤ (s)</b><input type="number" id="sTr" min="0" step="0.1"></div>
+    <small data-i18n="specNote"></small>
+  </div>
+</aside>
+</main>

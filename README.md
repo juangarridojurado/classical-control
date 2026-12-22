@@ -1,4 +1,4 @@
-# UCOntrol: interactive tools for classical control education
+# UCOntrol: interactive web tools for classical control education
 
 **UCOntrol** is a collection of 15 interactive web tools for teaching and learning classical control engineering: PID control, system modelling, time response, frequency response and root locus. Change a parameter and see at once what happens.
 
@@ -19,16 +19,27 @@
 | Frequency response | [Frequency response](frequency-response.html) · [Nyquist stability](nyquist-stability.html) · [Phase margin and time response](phase-margin-response.html) · [Controller design on the Bode plot](bode-controller-design.html) |
 | Root locus | [Magnitude and angle conditions](angle-magnitude-conditions.html) · [Root locus](root-locus.html) |
 
+## Use without connection
+
+Each tool is a single HTML file with everything it needs. Download the file of the tool, open it with any browser and it works, without installation or connection. To have the whole collection with its portal, keep `index.html` and the 15 HTML files in the same folder; the `src` folder is not needed. (The links and QR codes of the Share button only work for other people from the website.)
+
 ## Repository structure
 
 - `*.html` (root): the ready-to-use tools; `index.html` is the portal.
-- `src/`: source files and build scripts. `common.py` adds the shared interface (languages, help panel, share button, block diagrams); each folder holds one tool.
+- `src/`: sources of the tools and build script.
+- `tests/`: regression tests.
 
-To rebuild all the tools (Python 3, standard library only):
+The HTML files are generated from `src/`. To rebuild them (Python 3, standard library only):
 
 ```
 python3 src/build_all.py
 ```
+
+See [DEVELOPERS.md](DEVELOPERS.md) for the structure of the code and how to add a tool or a language.
+
+## Usage statistics
+
+The website counts visits with [GoatCounter](https://www.goatcounter.com), without cookies: [public statistics](https://ucontrol.goatcounter.com). The downloaded files do not send anything.
 
 ## How to cite
 
@@ -42,4 +53,4 @@ Juan Garrido Jurado ([ORCID 0000-0001-5122-4803](https://orcid.org/0000-0001-512
 
 The code is released under the [MIT License](LICENSE).
 
-The QR code generator embedded in the tools is by Kazuhiko Arase (MIT License). The Universidad de Córdoba and GID54-UCO logos are the property of their owners and are not covered by the MIT License.
+The QR code generator embedded in the tools is by Kazuhiko Arase (MIT License). The embedded [Geist](https://github.com/vercel/geist-font) font is distributed under the SIL Open Font License 1.1 (`src/shared/fonts/OFL.txt`). The Universidad de Córdoba and GID54-UCO logos are the property of their owners and are not covered by the MIT License.

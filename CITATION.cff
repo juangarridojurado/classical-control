@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
 type: software
-title: "UCOntrol: interactive tools for classical control education"
+title: "UCOntrol: interactive web tools for classical control education"
 abstract: "Interactive web tools for teaching and learning classical control engineering: PID control, system modelling, time response, frequency response and root locus. Available in Spanish, English and Chinese."
 authors:
   - family-names: "Garrido Jurado"
@@ -11,6 +11,8 @@ authors:
 repository-code: "https://github.com/juangarridojurado/classical-control"
 url: "https://juangarridojurado.github.io/classical-control/"
 license: MIT
+version: 1.0.0
+date-released: 2026-12-23
 keywords:
   - control engineering
   - classical control

@@ -1,0 +1,48 @@
+<header>
+<h1 data-i18n="h1"></h1>
+<p data-i18n="sub"></p>
+</header>
+<main>
+<section class="panel plots">
+  <div class="top"><div class="met" id="met"></div><div class="btns"><button type="button" class="btn" id="fix" data-i18n="fix"></button><button type="button" class="btn" id="clr" data-i18n="clr" disabled></button></div></div>
+  <div class="leg" id="leg"></div>
+  <canvas id="c1" data-i18n-aria="c1a"></canvas>
+  <canvas id="c2" data-i18n-aria="c2a"></canvas>
+</section>
+<aside>
+  <div class="panel">
+    <h2 data-i18n="proc"></h2>
+    <div style="display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:6px;align-items:end">
+      <label style="display:grid;gap:2px;font-size:13px;color:var(--mute)"><span>G(s)</span><input id="gin" spellcheck="false" style="font-size:15px;padding:4px 6px;border:1px solid var(--line);border-radius:7px;background:var(--bg);width:100%"></label>
+      <label style="display:grid;gap:2px;font-size:13px;color:var(--mute)"><span data-i18n="delay"></span><input type="number" id="nLd" min="0" step="0.1"></label>
+    </div>
+    <div id="err" style="color:var(--acc);font-size:12.5px"></div>
+    <div class="ej" id="ej"></div>
+    <small id="pinfo" style="display:block;margin-top:4px"></small>
+  </div>
+  <div class="panel">
+    <h2 data-i18n="ctrl"></h2>
+    <div class="seg" id="str"><button type="button" data-s="pid" data-i18n-title="tPID">PID</button><button type="button" data-s="pi_d" data-i18n-title="tPI_D">PI-D</button><button type="button" data-s="i_pd" data-i18n-title="tI_PD">I-PD</button></div>
+    <small id="sdesc" style="display:block;margin-top:4px"></small>
+    <div class="row"><b id="lK">K<sub>P</sub></b><input type="range" id="rK" min="-2" max="2" step="0.01"><input type="number" id="nK" step="0.1" min="0"></div>
+    <label class="chk" style="margin:2px 0 0 68px"><input type="checkbox" id="bp"><span data-i18n="useBP"></span></label>
+    <div class="row" id="rowI"><b>T<sub>I</sub> (min)</b><input type="range" id="rI" min="-1" max="2" step="0.01"><input type="number" id="nI" step="0.1" min="0"></div>
+    <label class="chk" style="margin:2px 0 0 68px"><input type="checkbox" id="noI"><span data-i18n="noI"></span></label>
+    <div class="row"><b id="lTD">T<sub>D</sub> (min)</b><input type="range" id="rD" min="0" max="2" step="0.01"><input type="number" id="nD" step="0.01" min="0"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:4px;align-items:center">
+      <label class="chk"><input type="checkbox" id="filt"><span data-i18n="filt"></span></label>
+      <div class="row" id="rowN" style="grid-template-columns:24px minmax(0,1fr);margin:0"><b>N</b><input type="number" id="nN" min="1" step="1" value="10"></div>
+    </div>
+  </div>
+  <div class="panel">
+    <h2 data-i18n="test"></h2>
+    <div class="row"><b data-i18n="spS"></b><input type="range" id="rS" min="-40" max="40" step="0.5"><input type="number" id="nS" min="-50" max="50" step="1"></div>
+    <div class="row"><b data-i18n="load"></b><input type="range" id="rL" min="-30" max="30" step="0.5"><input type="number" id="nL" min="-50" max="50" step="1"></div>
+    <div class="row"><b id="lTl">t<sub>carga</sub></b><input type="range" id="rT" min="0.1" max="0.9" step="0.01"><input type="number" id="nT" min="0" step="any"></div>
+    <div class="row"><b data-i18n="noise"></b><input type="range" id="rR" min="0" max="1" step="0.01"><input type="number" id="nR" min="0" max="5" step="0.01"></div>
+    <div class="row" style="grid-template-columns:62px minmax(0,1fr)"><b data-i18n="win"></b><div class="seg" id="wsc"><button type="button" data-w="0.5">×0,5</button><button type="button" data-w="1">×1</button><button type="button" data-w="2">×2</button></div></div>
+    <label class="chk" style="margin-top:4px"><input type="checkbox" id="raw" checked><span data-i18n="raw"></span></label>
+    <small style="display:block;margin-top:4px" id="tnote"></small>
+  </div>
+</aside>
+</main>

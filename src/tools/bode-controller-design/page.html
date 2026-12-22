@@ -1,0 +1,28 @@
+<header>
+<h1 data-i18n="h1"></h1>
+<p data-i18n="sub"></p>
+</header>
+<main>
+<section class="plots panel">
+  <div class="leg" id="leg"></div>
+  <canvas id="cm" data-i18n-aria="cma"></canvas>
+  <canvas id="cf" data-i18n-aria="cfa"></canvas>
+  <div id="tip" style="font-size:13px;color:var(--mute);min-height:20px"></div>
+</section>
+<aside>
+  <div class="panel">
+    <h2 data-i18n="proc"></h2>
+    <label class="f"><span>G(s) &nbsp;<small data-i18n="eg"></small></span><input id="gin" type="text" value="40/((s+1)*(s+5)*(s+20))" spellcheck="false"></label>
+    <label id="xirow" class="f" style="display:none;grid-template-columns:auto 1fr;align-items:start;gap:8px"><input id="xir" type="checkbox" style="width:20px;height:20px;margin-top:2px"><span style="font-size:14px" data-i18n="xi"></span></label>
+    <div id="err"></div>
+    <div class="ex" id="ex"></div>
+  </div>
+  <div class="panel">
+    <h2 data-i18n="ctrl"></h2>
+    <div class="seg" id="seg"></div>
+    <div id="cform" style="margin-top:6px;font-size:15px"></div>
+    <div id="pars"></div>
+  </div>
+  <div class="panel out" id="out"></div>
+</aside>
+</main>

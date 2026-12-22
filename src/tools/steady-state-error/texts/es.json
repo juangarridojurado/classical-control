@@ -1,0 +1,48 @@
+{
+  "title": "Errores en régimen permanente",
+  "description": "Herramienta interactiva de errores en régimen permanente de un lazo con realimentación unitaria: tipo del sistema, constantes de error de posición, velocidad y aceleración (Kp, Kv, Ka), respuesta y error ante escalón, rampa y parábola, y tabla clásica tipo por entrada con el error medido frente a la fórmula. Para clases de control automático.",
+  "h1": "Errores en régimen permanente",
+  "sub": "Elige la entrada de referencia y el tipo del sistema y mira cuánto error queda cuando la respuesta se asienta. Compara lo que se mide en la simulación con las constantes de error K<sub>p</sub>, K<sub>v</sub> y K<sub>a</sub>.",
+  "c1a": "Referencia y salida",
+  "eT": "Error e(t) = r(t) − y(t)",
+  "tabT": "Error en régimen permanente ante la referencia, según el tipo y la entrada",
+  "sys": "Sistema",
+  "loop": "Lazo cerrado con realimentación unitaria y la ganancia K en serie con G(s).",
+  "inp": "Entrada",
+  "i0": "Escalón",
+  "i1": "Rampa",
+  "i2": "Parábola",
+  "kT": "Constantes de error",
+  "et0": "Tipo 0",
+  "et1": "Tipo 1",
+  "et2": "Tipo 2",
+  "typ": "Tipo",
+  "oneInt": "un integrador",
+  "noInt": "sin integradores",
+  "lim": "lím",
+  "nInt": "{n} integradores",
+  "typNeg": "Tipo negativo: G(s) tiene más ceros que polos en s = 0",
+  "unst": "El lazo cerrado es inestable con este K: el error en régimen permanente no tiene sentido.",
+  "lr": "Referencia r(t)",
+  "ly": "Salida y(t)",
+  "mFin": "Medido en la simulación: e({t} s) = {v}",
+  "mGrow": "Medido en la simulación: e({t} s) = {v}; el error crece sin límite",
+  "mUnst": "Sin valor medido: la respuesta diverge.",
+  "eTyp": "Como mucho, tipo 3",
+  "zoom": "Ampliación: t de {a} a {b} s",
+  "help": {
+    "purpose": "Ver cuánto error queda en régimen permanente ante escalón, rampa y parábola según el tipo del sistema, y relacionarlo con las constantes K<sub>p</sub>, K<sub>v</sub> y K<sub>a</sub>. Solo trata el error ante cambios en la referencia. Ante una perturbación (por ejemplo, una carga en escalón), el error no depende del tipo del lazo, sino de dónde entra la perturbación y de los integradores que haya antes de ese punto, en el controlador. Puedes verlo en «Respuesta de un lazo PID».",
+    "steps": [
+      "Elige un sistema de tipo 0, 1 o 2, o escribe G(s).",
+      "Elige la entrada (escalón, rampa o parábola) y su amplitud A.",
+      "Mueve K y mira la salida, el error y su valor final.",
+      "Compara la fórmula con el error medido y busca la casilla en la tabla tipo × entrada."
+    ],
+    "tasks": [
+      "Con tipo 0 y escalón, sube K: el error baja, pero nunca llega a cero.",
+      "Con tipo 0 y rampa, el error crece sin límite; pasa a tipo 1 y se queda en un valor finito.",
+      "Con tipo 2 y parábola, mira en la lupa la separación constante entre referencia y salida.",
+      "Sube mucho K en un sistema con tres polos: ¿qué pasa con el error cuando el lazo se hace inestable?"
+    ]
+  }
+}

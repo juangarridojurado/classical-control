@@ -1,0 +1,42 @@
+{
+  "title": "Respuesta en frecuencia",
+  "description": "Herramienta interactiva que enlaza la respuesta senoidal en régimen permanente con los diagramas de Bode y de Nyquist: al mover la frecuencia se ve a la vez el cociente de amplitudes, el desfase y el retraso entre picos, el punto en el Bode de módulo y fase y el vector G(jω) en el Nyquist. Con retardo opcional y barrido automático de frecuencia. Para clases de control automático.",
+  "h1": "Respuesta en frecuencia",
+  "sub": "Mete una senoide de frecuencia ω y mira la salida en régimen permanente: su amplitud es |G(jω)| y su desfase es ∠G(jω). Es el mismo número complejo que se ve como punto en el Bode y como vector en el Nyquist.",
+  "tT": "Respuesta a una senoide",
+  "clk": "pulsa o arrastra para cambiar ω",
+  "clk2": "pulsa sobre la curva",
+  "ma": "Bode de módulo",
+  "fa": "Bode de fase",
+  "na": "Diagrama de Nyquist",
+  "sys": "Sistema",
+  "dl": "Retardo L",
+  "wU": "ω en rad/s (escala logarítmica).",
+  "swp": "Barrer ω",
+  "stop": "Parar",
+  "trn": "Ver también el transitorio inicial (entrada aplicada en t = 0)",
+  "ep1": "Primer orden",
+  "ep2": "Resonancia (ξ = 0.2)",
+  "ep3": "Con integrador",
+  "ep4": "Con un cero",
+  "ep5": "Con retardo",
+  "ep6": "Fase no mínima",
+  "lin": "Entrada sen(ωt)",
+  "lout": "Salida",
+  "per": "Periodo 2π/ω",
+  "help": {
+    "purpose": "Entender qué es la respuesta en frecuencia: con una senoide a la entrada, la salida en régimen permanente tiene amplitud |G(jω)| y desfase ∠G(jω), el mismo número complejo que se ve en el Bode y en el Nyquist.",
+    "steps": [
+      "Elige un ejemplo o escribe G(s) y, si quieres, un retardo.",
+      "Mueve ω con el cursor, pulsando en el Bode o sobre la curva de Nyquist.",
+      "Mira a la vez la senoide de salida, el punto en el Bode y el vector en el Nyquist.",
+      "Pulsa «Barrer ω» para recorrer todas las frecuencias."
+    ],
+    "tasks": [
+      "En «Primer orden», mueve ω por debajo y por encima de 1/τ: a frecuencias bajas la salida sigue a la entrada casi sin retraso; a frecuencias altas se atenúa cada vez más y el retraso se acerca a 90°.",
+      "En «Resonancia», aleja ω de la frecuencia de resonancia hacia arriba y hacia abajo: la salida solo es mayor que la entrada en una banda estrecha alrededor del pico.",
+      "Compara «Primer orden» con «Con retardo» (el mismo G(s) con un retardo añadido): el diagrama de módulo del Bode es idéntico, pero el desfase crece sin límite con ω y el Nyquist se enrosca hacia el origen.",
+      "Activa el transitorio con el integrador: la salida tiene una componente continua que no desaparece."
+    ]
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "title": "Frequency response",
+  "h1": "Frequency response",
+  "sub": "Feed a sine wave of frequency ω and look at the steady-state output: its amplitude is |G(jω)| and its phase shift is ∠G(jω). It is the same complex number seen as a point on the Bode plot and as a vector on the Nyquist plot.",
+  "tT": "Response to a sine wave",
+  "clk": "click or drag to change ω",
+  "clk2": "click on the curve",
+  "ma": "Bode magnitude plot",
+  "fa": "Bode phase plot",
+  "na": "Nyquist plot",
+  "sys": "System",
+  "dl": "Dead time L",
+  "wU": "ω in rad/s (logarithmic scale).",
+  "swp": "Sweep ω",
+  "stop": "Stop",
+  "trn": "Also show the initial transient (input applied at t = 0)",
+  "ep1": "First order",
+  "ep2": "Resonance (ζ = 0.2)",
+  "ep3": "With integrator",
+  "ep4": "With a zero",
+  "ep5": "With dead time",
+  "ep6": "Non-minimum phase",
+  "lin": "Input sin(ωt)",
+  "lout": "Output",
+  "per": "Period 2π/ω",
+  "help": {
+    "purpose": "Understand what the frequency response is: with a sine wave at the input, the steady-state output has amplitude |G(jω)| and phase shift ∠G(jω), the same complex number seen on the Bode and Nyquist plots.",
+    "steps": [
+      "Choose an example or type G(s) and, if you wish, a dead time.",
+      "Move ω with the slider, by clicking on the Bode plot or on the Nyquist curve.",
+      "Watch at the same time the output sine wave, the point on the Bode plot and the vector on the Nyquist plot.",
+      "Click «Sweep ω» to go through all frequencies."
+    ],
+    "tasks": [
+      "In «First order», move ω below and above 1/τ: at low frequencies the output follows the input almost without lag; at high frequencies it is attenuated more and more and the lag approaches 90°.",
+      "In «Resonance», move ω away from the resonant frequency, up and down: the output is larger than the input only in a narrow band around the peak.",
+      "Compare «First order» with «With dead time» (the same G(s) with a dead time added): the Bode magnitude plot is identical, but the phase lag grows without bound with ω and the Nyquist plot spirals towards the origin.",
+      "Turn on the transient with the integrator: the output has a DC component that does not vanish."
+    ]
+  }
+}

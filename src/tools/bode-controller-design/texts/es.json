@@ -1,0 +1,45 @@
+{
+  "title": "Diseño de controladores sobre el Bode",
+  "description": "Herramienta interactiva para diseñar un controlador P, PI, PD o PID serie sobre el diagrama de Bode asintótico y real. Se escribe la función de transferencia del proceso, se elige el controlador y se mueven barras para Kp, Ti y Td mientras se ven el Bode del proceso, del controlador y de la FTLA con su margen de fase y de ganancia. Parecida a una función interactiva de MATLAB para clases de control automático.",
+  "h1": "Diseño de controladores sobre el Bode",
+  "sub": "Escribe G(s), elige el controlador y mueve las barras. Asintótico en línea continua y real en discontinua, para el proceso <i>G</i>, el controlador <i>C</i> y la FTLA = <i>C·G</i>.",
+  "cma": "Diagrama de módulo",
+  "cfa": "Diagrama de fase",
+  "proc": "Proceso",
+  "eg": "p. ej. 10/(s(0.5s+1))",
+  "xi": "Fase de los complejos según ξ: de ω<sub>n</sub>·10<sup>−ξ</sup> a ω<sub>n</sub>·10<sup>ξ</sup>",
+  "ctrl": "Controlador",
+  "mag": "Módulo (dB)",
+  "ph": "Fase (°)",
+  "ser": "serie",
+  "asy": "asintótico",
+  "re": "real",
+  "PM": "MF",
+  "GM": "MG",
+  "at": "en",
+  "L": "FTLA",
+  "noCross": "no cruza 0 dB",
+  "std": "Equivalente en PID estándar (industrial): ",
+  "lG": "Proceso G",
+  "lC": "Controlador C",
+  "lL": "FTLA = C·G",
+  "lA": "Asintótico",
+  "lR": "Real",
+  "tipRe": "real",
+  "mixd": "proceso asintótico + controlador exacto",
+  "help": {
+    "purpose": "Diseñar controladores P, PI, PD y PID serie sobre el diagrama de Bode y ver cómo modifican la curva del lazo y los márgenes, tanto en el Bode asintótico como en el real.",
+    "steps": [
+      "Escribe la función de transferencia del proceso G(s).",
+      "Elige el tipo de controlador y ajusta su ganancia y sus constantes de tiempo con las barras o directamente sobre el Bode: arrastra arriba y abajo la etiqueta de la ganancia (K<sub>p</sub> o K<sub>c</sub> ↕) y a izquierda y derecha los puntos de las esquinas (1/T<sub>i</sub>, 1/T<sub>d</sub> ↔), en el módulo o en la fase.",
+      "Mira el Bode del proceso, del controlador y del lazo (asintótico y real).",
+      "Lee abajo la frecuencia de cruce y los márgenes de fase y de ganancia, y los parámetros equivalentes del PID estándar."
+    ],
+    "tasks": [
+      "Con G = 40/((s+1)(s+5)(s+20)) y un P: ajusta K<sub>p</sub> para un margen de fase real de 45°. ¿Qué margen da el asintótico con ese K<sub>p</sub>?",
+      "Con G = 40/((s+1)(s+5)(s+20)) y un PI: consigue ω<sub>c</sub> = 4 rad/s y un margen de fase real ≥ 45°. Pista: pon el cero una década por debajo de ω<sub>c</sub>.",
+      "Con G = 4/(s(s+2)) y un P, en ω<sub>c</sub> = 5 rad/s solo hay 22° de margen. Con un PD, consigue ≥ 45° sin mover ω<sub>c</sub>.",
+      "Con G = 2/((5s+1)(s+1)(0.2s+1)) y un PID: consigue ω<sub>c</sub> = 2 rad/s y un margen de fase real ≥ 45°."
+    ]
+  }
+}

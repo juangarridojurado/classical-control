@@ -1,0 +1,41 @@
+<header>
+<h1 data-i18n="h1"></h1>
+<p data-i18n="sub"></p>
+</header>
+<main>
+<div class="left">
+<section class="panel">
+  <div class="leg" id="leg"></div>
+  <canvas id="c1" data-i18n-aria="c1a"></canvas>
+  <h2 style="margin-top:8px"><span data-i18n="eT"></span></h2>
+  <canvas id="c2" data-i18n-aria="eT"></canvas>
+</section>
+<section class="panel">
+  <h2 data-i18n="tabT"></h2>
+  <table class="tt" id="tt"></table>
+</section>
+</div>
+<aside>
+  <div class="panel">
+    <h2 data-i18n="sys"></h2>
+    <label style="display:grid;gap:2px;font-size:13px;color:var(--mute)"><span>G(s)</span><input id="gin" spellcheck="false"></label>
+    <div class="err" id="err"></div>
+    <div class="ej" id="ej"></div>
+    <small data-i18n="loop" style="display:block;margin-top:6px"></small>
+    <div class="typ" id="typ"></div>
+    <div class="row"><b>K</b><input type="range" id="rK" min="-1" max="2.5" step="0.01"><input type="number" id="nK" step="any" min="0"></div>
+    <div class="warn" id="wr"></div>
+  </div>
+  <div class="panel">
+    <h2 data-i18n="inp"></h2>
+    <div class="seg" id="in"><button type="button" data-i="0" data-i18n="i0"></button><button type="button" data-i="1" data-i18n="i1"></button><button type="button" data-i="2" data-i18n="i2"></button></div>
+    <div class="row"><b>A</b><span id="rf" style="font-size:14px"></span><input type="number" id="nA" step="any" min="0"></div>
+  </div>
+  <div class="panel">
+    <h2 data-i18n="kT"></h2>
+    <table class="kt" id="kt"></table>
+    <div style="margin-top:10px" class="big" id="ess"></div>
+    <div class="eq" id="essM"></div>
+  </div>
+</aside>
+</main>

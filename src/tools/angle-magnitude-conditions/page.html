@@ -1,0 +1,47 @@
+<header>
+<h1 data-i18n="h1"></h1>
+<p data-i18n="sub"></p>
+</header>
+<main>
+<div class="left">
+<section class="panel">
+  <h2><span data-i18n="sp"></span><small data-i18n="drag"></small></h2>
+  <canvas id="cs" data-i18n-aria="csa"></canvas>
+</section>
+<div class="duo">
+  <section class="panel">
+    <h2 data-i18n="specs"></h2>
+    <div class="sp sph"><span></span><small data-i18n="spT"></small><small data-i18n="spS"></small></div>
+    <div class="sp"><input type="checkbox" id="cXi" checked aria-label="Mp / ξ"><label><b>M<sub>p</sub> ≤</b><input type="number" id="vMp" step="1" min="0" max="100"><span>%</span></label><label><b>ξ ≥</b><input type="number" id="vXi" step="0.05" min="0" max="1"><span></span></label></div>
+    <div class="sp"><input type="checkbox" id="cWd" aria-label="tp / ωd"><label><b>t<sub>p</sub> ≤</b><input type="number" id="vTp" step="0.1" min="0"><span>s</span></label><label><b>ω<sub>d</sub> ≥</b><input type="number" id="vWd" step="0.1" min="0"><span></span></label></div>
+    <div class="sp"><input type="checkbox" id="cWn" aria-label="tr / ωn"><label><b>t<sub>r</sub> ≤</b><input type="number" id="vTr" step="0.1" min="0"><span>s</span></label><label><b>ω<sub>n</sub> ≥</b><input type="number" id="vWn" step="0.1" min="0"><span></span></label></div>
+    <div class="sp"><input type="checkbox" id="cSg" aria-label="ts / σ"><label><b>t<sub>s</sub> ≤</b><input type="number" id="vTs" step="0.1" min="0"><span>s</span></label><label><b>σ ≥</b><input type="number" id="vSg" step="0.1" min="0"><span></span></label></div>
+    <small data-i18n="spN"></small>
+  </section>
+  <section class="panel">
+    <h2 data-i18n="spR"></h2>
+    <table class="t" id="st"></table>
+  </section>
+</div>
+</div>
+<aside>
+  <div class="panel">
+    <h2 data-i18n="sys"></h2>
+    <label style="display:grid;gap:2px;font-size:13px;color:var(--mute)"><span>G(s)</span><input id="gin" spellcheck="false"></label>
+    <div class="err" id="err"></div>
+    <div class="ej" id="ej"></div>
+    <label class="chk"><input type="checkbox" id="lr"><span data-i18n="lr"></span></label>
+  </div>
+  <div class="panel">
+    <div class="pt"><b>s₀ = </b><input type="number" id="nS" step="0.1"><span>+ j</span><input type="number" id="nW" step="0.1"></div>
+    <button type="button" class="btn" id="sn" data-i18n="snap" style="width:100%;margin-top:8px"></button>
+  </div>
+  <div class="panel">
+    <table class="t" id="tb"></table>
+    <div class="eq" id="ar"></div>
+    <div class="verd" id="vd"></div>
+    <div class="eq" id="md"></div>
+    <div id="ck"></div>
+  </div>
+</aside>
+</main>
