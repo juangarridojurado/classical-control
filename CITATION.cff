@@ -7,7 +7,7 @@ authors:
   - family-names: "Garrido Jurado"
     given-names: "Juan"
     orcid: "https://orcid.org/0000-0001-5122-4803"
-    affiliation: "Universidad de Córdoba"
+    affiliation: "Universidad de Córdoba, Spain"
 repository-code: "https://github.com/juangarridojurado/classical-control"
 url: "https://juangarridojurado.github.io/classical-control/"
 license: MIT
