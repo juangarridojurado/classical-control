@@ -12,7 +12,7 @@ repository-code: "https://github.com/juangarridojurado/classical-control"
 url: "https://juangarridojurado.github.io/classical-control/"
 license: MIT
 version: 1.0.0
-date-released: 2026-12-23
+date-released: 2026-12-24
 keywords:
   - control engineering
   - classical control
