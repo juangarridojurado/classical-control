@@ -27,7 +27,7 @@
   "rerun": "Repetir el ensayo",
   "resetG": "Recolocar las rectas",
   "model": "Modelo K·e<sup>−Ls</sup>/(τs + 1)",
-  "write": "Escribe los valores que leas en la gráfica.",
+  "write": "Calcula K, L y τ con tus medidas del ensayo y escríbelos aquí.",
   "showM": "Superponer la respuesta del modelo al ensayo",
   "showS": "Mostrar los valores correctos",
   "tun": "Sintonía",
@@ -51,8 +51,9 @@
     "purpose": "Identificar un modelo de primer orden con retardo a partir de un ensayo escalón y comparar las reglas de sintonía en lazo cerrado.",
     "steps": [
       "Elige el proceso y mira el ensayo escalón en lazo abierto.",
-      "Arrastra las rectas (tangente y niveles) sobre la curva para estimar K, L y τ. Si arrastras la propia tangente, se desplaza sin cambiar su pendiente. En una pantalla táctil, toca la gráfica del ensayo para leer t, PV y OP, y arrastra la línea vertical para afinar la lectura.",
-      "Escribe tus valores del modelo; puedes superponer su respuesta al ensayo.",
+      "Mide sobre la curva los puntos característicos. Arrastra las rectas negras a los valores inicial y final de la PV, y los círculos para trazar la tangente de máxima pendiente (si arrastras la propia tangente, se desplaza sin cambiar su pendiente). Anota los cambios de la PV y de la OP, el instante en que la tangente corta el nivel inicial y el instante en que la PV alcanza el 63 % de su cambio. En una pantalla táctil, toca la gráfica para leer t, PV y OP, y arrastra la línea vertical para afinar la lectura.",
+      "Con esas medidas, calcula tú los parámetros K, L y τ del modelo: la herramienta no los calcula a partir de tus rectas. Ten en cuenta que el escalón de la OP no se da en t = 0, sino en t = 5 min.",
+      "Escribe K, L y τ en el panel «Modelo». Su respuesta se superpone al ensayo: si no se parece a la curva, revisa las medidas o los cálculos.",
       "Elige la regla de sintonía (PI o PID) y compara las respuestas en lazo cerrado. Sobre la gráfica puedes arrastrar el escalón de consigna (ΔSP) y el instante y el valor de la carga, y en la leyenda marcar o desmarcar cada curva. Si quieres comparar otra regla o un diseño tuyo, marca «Mi PID» en la tabla y escribe sus K<sub>P</sub>, T<sub>I</sub> y T<sub>D</sub> (forma estándar; T<sub>D</sub> = 0 para un PI)."
     ],
     "tasks": [

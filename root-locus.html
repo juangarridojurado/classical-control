@@ -851,6 +851,38 @@ function makePlant(n, d, checkProper = false) {
     }
   };
 }
+// ---------------------------------------------------------------- shared/js/unstable.js
+// Time window and axis of the step response of an unstable loop. Needs canvas.js (roundUp).
+
+/** Values of an unstable response that are shown: from -UNSTABLE_LIMIT to UNSTABLE_LIMIT. */
+const UNSTABLE_LIMIT = 6;
+
+/**
+ * Time window that shows how an unstable response grows: the curve reaches the limit of the axis in the second half
+ * of the window (or never, if it grows slowly). simulate(T) returns the rows [t, y]; longest: longest window;
+ * previous: current window or null (it is kept if it is still valid, so that the axis does not jump).
+ * Returns {T, d}: window and response.
+ */
+function unstableResponse(simulate, longest, previous) {
+  let T = Math.min(previous || longest, longest), d = simulate(T);
+  for (let i = 0; i < 10; i++) {
+    const out = d.find(row => !(Math.abs(row[1]) <= UNSTABLE_LIMIT));
+    if (out && out[0] > 0 && out[0] < 0.4 * T) T = roundUp(1.1 * out[0]);
+    else if (!out && T < longest) T = Math.min(longest, roundUp(2 * T));
+    else break;
+    d = simulate(T);
+  }
+  return { T, d };
+}
+
+/** Limits [low, high] of the vertical axis for an unstable response; 0 and 1 are always visible. */
+function unstableAxis(d) {
+  let lo = 0, hi = 1;
+  for (const row of d) if (Number.isFinite(row[1])) { lo = Math.min(lo, row[1]); hi = Math.max(hi, row[1]); }
+  lo = Math.max(lo, -UNSTABLE_LIMIT);
+  hi = Math.min(hi, UNSTABLE_LIMIT);
+  return [lo - 0.04 * (hi - lo), hi + 0.06 * (hi - lo)];
+}
 // ---------------------------------------------------------------- shared/js/specs.js
 // Specification panel: each row has a check box (c + key) and two linked boxes (v + key), one for the
 // time response and one for the s-plane: Mp <-> ξ, tp <-> ωd, tr <-> ωn, ts <-> σ. Needs dom.js.
@@ -913,7 +945,7 @@ const EXAMPLES = [
 /**
  * Current state. E: poles and zeros {t: 'p' or 'z', re, im, c}, where im > 0 is a conjugate pair and c marks those of
  * the controller; kg, kc, k0: leading gains of G, of C and of both; K: gain; inv: inverse locus; sel: selected
- * element; dom: visible area of the plane; br: branches; T: time window; YA: axis limits of the output; ej: example;
+ * element; dom: visible area of the plane; br: branches; T: time window; TU: the same if unstable; YA: axis limits of the output; ej: example;
  * drag, cl, pan: drags in progress (element, closed-loop pole and plane); clr: closed-loop poles.
  */
 const state = {
@@ -927,6 +959,7 @@ const state = {
   dom: null,
   br: null,
   T: null,
+  TU: null,
   YA: null,
   ej: 'a',
   drag: null
@@ -1650,8 +1683,16 @@ function drawStep(clr, st) {
     if (!state.T || T0 > state.T || T0 < state.T / 5) state.T = T0;
   }
   if (!state.T) state.T = 10;
-  const T = state.T,
-    d = stepResponse(T, k);
+  let T = state.T,
+    d;
+  if (st) d = stepResponse(T, k);
+  else {
+    // longest window: the dominant exponential multiplied by e^4, with 12 oscillations at most
+    const [re, im] = clr.reduce((a, b) => (b[0] > a[0] ? b : a));
+    const longest = Math.min(4 / Math.max(re, 1e-9), im ? (24 * Math.PI) / Math.abs(im) : Infinity);
+    ({ T, d } = unstableResponse(q => stepResponse(q, k), roundUp(Math.min(longest, 1e4)), state.TU));
+    state.TU = T;
+  }
   let lo = Math.min(0, yf),
     hi = Math.max(1, yf);
   for (const [, y] of d)
@@ -1665,7 +1706,7 @@ function drawStep(clr, st) {
       const sp = hi - lo;
       Ax = state.YA = [lo - 0.04 * sp, hi + 0.1 * sp];
     }
-  } else if (!Ax) Ax = state.YA = [-0.2, 1.6];
+  } else Ax = unstableAxis(d);
   const [a, b] = Ax,
     L = 40,
     R = 8,
@@ -1811,7 +1852,7 @@ function loadProcess(txt, K, ej) {
     $('gin').value = txt;
     state.dom = initialArea();
     growPlane(null);
-    state.T = null;
+    state.T = state.TU = null;
     state.YA = null;
     setSliderRange();
     state.br = rootLocus();
@@ -1858,7 +1899,7 @@ function loadController(txt) {
     $('cerr').textContent = '';
     state.dom = initialArea();
     growPlane(null);
-    state.T = null;
+    state.T = state.TU = null;
     state.YA = null;
     setSliderRange();
     state.br = rootLocus();
@@ -1874,7 +1915,7 @@ function loadController(txt) {
 function controllerChanged() {
   state.dom = initialArea();
   $('cin').value = transferFunctionText(true);
-  state.T = null;
+  state.T = state.TU = null;
   state.YA = null;
   draw(true);
   updateButtons();
@@ -1939,7 +1980,7 @@ $('md').addEventListener('click', e => {
   state.inv = b.dataset.m === '1';
   for (const q of $('md').children) q.setAttribute('aria-pressed', q === b);
   state.dom = initialArea();
-  state.T = null;
+  state.T = state.TU = null;
   state.YA = null;
   draw(true);
   $('nK').value = +(state.inv ? -state.K : state.K).toPrecision(3);

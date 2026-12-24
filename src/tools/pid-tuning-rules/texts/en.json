@@ -26,7 +26,7 @@
   "rerun": "Repeat the test",
   "resetG": "Reset the lines",
   "model": "Model K·e<sup>−Ls</sup>/(τs + 1)",
-  "write": "Enter the values you read on the plot.",
+  "write": "Calculate K, L and τ from your measurements of the test and enter them here.",
   "showM": "Overlay the model response on the test",
   "showS": "Show the correct values",
   "tun": "Tuning",
@@ -50,8 +50,9 @@
     "purpose": "Identify a first-order-plus-dead-time model from a step test and compare the tuning rules in closed loop.",
     "steps": [
       "Choose the process and look at the open-loop step test.",
-      "Drag the lines (tangent and levels) on the curve to estimate K, L and τ. If you drag the tangent itself, it shifts without changing its slope. On a touch screen, tap the plot of the test to read t, PV and OP, and drag the vertical line to fine-tune the reading.",
-      "Type your model values; you can overlay its response on the test.",
+      "Measure the characteristic points on the curve. Drag the black lines to the initial and final values of the PV, and the circles to draw the tangent of maximum slope (if you drag the tangent itself, it shifts without changing its slope). Note the changes of the PV and of the OP, the time when the tangent crosses the initial level and the time when the PV reaches 63 % of its change. On a touch screen, tap the plot to read t, PV and OP, and drag the vertical line to fine-tune the reading.",
+      "With those measurements, calculate the model parameters K, L and τ yourself: the tool does not calculate them from your lines. Bear in mind that the OP step does not take place at t = 0, but at t = 5 min.",
+      "Enter K, L and τ in the «Model» panel. Its response is overlaid on the test: if it does not resemble the curve, check your measurements or calculations.",
       "Choose the tuning rule (PI or PID) and compare the closed-loop responses. On the chart you can drag the set-point step (ΔSP) and the load time and value, and in the legend tick or untick each curve. To compare another rule or your own design, tick «My PID» in the table and enter its K<sub>P</sub>, T<sub>I</sub> and T<sub>D</sub> (standard form; T<sub>D</sub> = 0 for a PI)."
     ],
     "tasks": [

@@ -1,4 +1,4 @@
-/* @include dom examples format canvas pointer polynomial complex transfer-function plant specs */
+/* @include dom examples format canvas pointer polynomial complex transfer-function plant unstable specs */
 
 /** Derivative of a polynomial. */
 const derivative = p => p.slice(1).map((c, i) => c * (i + 1));
@@ -17,7 +17,7 @@ const EXAMPLES = [
 /**
  * Current state. E: poles and zeros {t: 'p' or 'z', re, im, c}, where im > 0 is a conjugate pair and c marks those of
  * the controller; kg, kc, k0: leading gains of G, of C and of both; K: gain; inv: inverse locus; sel: selected
- * element; dom: visible area of the plane; br: branches; T: time window; YA: axis limits of the output; ej: example;
+ * element; dom: visible area of the plane; br: branches; T: time window; TU: the same if unstable; YA: axis limits of the output; ej: example;
  * drag, cl, pan: drags in progress (element, closed-loop pole and plane); clr: closed-loop poles.
  */
 const state = {
@@ -31,6 +31,7 @@ const state = {
   dom: null,
   br: null,
   T: null,
+  TU: null,
   YA: null,
   ej: 'a',
   drag: null
@@ -754,8 +755,16 @@ function drawStep(clr, st) {
     if (!state.T || T0 > state.T || T0 < state.T / 5) state.T = T0;
   }
   if (!state.T) state.T = 10;
-  const T = state.T,
-    d = stepResponse(T, k);
+  let T = state.T,
+    d;
+  if (st) d = stepResponse(T, k);
+  else {
+    // longest window: the dominant exponential multiplied by e^4, with 12 oscillations at most
+    const [re, im] = clr.reduce((a, b) => (b[0] > a[0] ? b : a));
+    const longest = Math.min(4 / Math.max(re, 1e-9), im ? (24 * Math.PI) / Math.abs(im) : Infinity);
+    ({ T, d } = unstableResponse(q => stepResponse(q, k), roundUp(Math.min(longest, 1e4)), state.TU));
+    state.TU = T;
+  }
   let lo = Math.min(0, yf),
     hi = Math.max(1, yf);
   for (const [, y] of d)
@@ -769,7 +778,7 @@ function drawStep(clr, st) {
       const sp = hi - lo;
       Ax = state.YA = [lo - 0.04 * sp, hi + 0.1 * sp];
     }
-  } else if (!Ax) Ax = state.YA = [-0.2, 1.6];
+  } else Ax = unstableAxis(d);
   const [a, b] = Ax,
     L = 40,
     R = 8,
@@ -915,7 +924,7 @@ function loadProcess(txt, K, ej) {
     $('gin').value = txt;
     state.dom = initialArea();
     growPlane(null);
-    state.T = null;
+    state.T = state.TU = null;
     state.YA = null;
     setSliderRange();
     state.br = rootLocus();
@@ -962,7 +971,7 @@ function loadController(txt) {
     $('cerr').textContent = '';
     state.dom = initialArea();
     growPlane(null);
-    state.T = null;
+    state.T = state.TU = null;
     state.YA = null;
     setSliderRange();
     state.br = rootLocus();
@@ -978,7 +987,7 @@ function loadController(txt) {
 function controllerChanged() {
   state.dom = initialArea();
   $('cin').value = transferFunctionText(true);
-  state.T = null;
+  state.T = state.TU = null;
   state.YA = null;
   draw(true);
   updateButtons();
@@ -1043,7 +1052,7 @@ $('md').addEventListener('click', e => {
   state.inv = b.dataset.m === '1';
   for (const q of $('md').children) q.setAttribute('aria-pressed', q === b);
   state.dom = initialArea();
-  state.T = null;
+  state.T = state.TU = null;
   state.YA = null;
   draw(true);
   $('nK').value = +(state.inv ? -state.K : state.K).toPrecision(3);

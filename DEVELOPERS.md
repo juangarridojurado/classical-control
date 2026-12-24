@@ -49,6 +49,7 @@ A file must be listed after those it needs.
 | `polynomial`, `complex` | Polynomials and their roots, complex numbers |
 | `transfer-function` | Parser of expressions in *s* |
 | `plant` | Simulation of a transfer function |
+| `unstable` | Time window and axis of the response of an unstable loop |
 | `process` | Gain sign and time scales of a process |
 | `time-plot` | Axes and curves of a time plot |
 | `specs` | Panel of linked specifications |

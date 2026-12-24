@@ -1,4 +1,4 @@
-/* @include dom examples format canvas pointer polynomial complex transfer-function plant */
+/* @include dom examples format canvas pointer polynomial complex transfer-function plant unstable */
 
 // ---------- state
 /** Examples: [key, G(s), dead time, initial K]. */
@@ -12,10 +12,10 @@ const EXAMPLES = [
 
 /**
  * Current state. G: transfer function {n, d, gr: frequency range, fin: final value of the step response}; L0: dead
- * time of the example; Ld: added dead time; K: gain; ej: example; ref: stored reference response; T: time window; YA:
+ * time of the example; Ld: added dead time; K: gain; ej: example; ref: stored reference response; T: time window; TU: the same if unstable; YA:
  * axis limits of the output; cur: last response.
  */
-const state = { G: null, L0: 0, Ld: 0, K: 1, ej: 'a', ref: null, T: null, YA: null };
+const state = { G: null, L0: 0, Ld: 0, K: 1, ej: 'a', ref: null, T: null, TU: null, YA: null };
 
 /** Total dead time. */
 const totalDelay = () => state.L0 + state.Ld;
@@ -397,14 +397,13 @@ function drawBode(A) {
       : '');
 }
 
-/** Draw the step response d. st: the closed loop is stable. */
-function drawStep(d, st) {
+/** Draw the step response d in the window T. st: the closed loop is stable. */
+function drawStep(d, st, T) {
   const [x, W, H] = prepareCanvas($('cy'));
   const L = 44,
     R = 10,
     Tp = 8,
-    B = 24,
-    T = state.T;
+    B = 24;
   let lo = 0,
     hi = 1;
   for (const z of [d, state.ref && state.ref.d])
@@ -421,7 +420,7 @@ function drawStep(d, st) {
     const sp = hi - lo;
     A = state.YA = [lo - 0.04 * sp, hi + 0.12 * sp];
   }
-  if (!A) A = state.YA = [-0.1, 1.6];
+  if (!st) A = unstableAxis(d);
   const [a, b] = A;
   const X = t => L + (t / T) * (W - L - R),
     Y = v => Tp + ((b - v) / (b - a)) * (H - Tp - B);
@@ -536,8 +535,14 @@ function draw() {
   if (!state.T) {
     state.T = pm ? Math.min(1e4, roundUp(12 / pm.wc + 3 * totalDelay())) : 20;
   }
-  let d = simulate(state.T),
-    m = stepMetrics(d);
+  let d,
+    T = null;
+  if (st) d = simulate(state.T);
+  else {
+    ({ T, d } = unstableResponse(simulate, state.T, state.TU));
+    state.TU = T;
+  }
+  let m = stepMetrics(d);
   for (let it = 0; it < 4 && st && (m.ts == null || m.ts > 0.85 * state.T) && state.T < 1e4; it++) {
     state.T = Math.min(1e4, roundUp(1.6 * (m.ts || state.T * 1.5)));
     d = simulate(state.T);
@@ -551,7 +556,7 @@ function draw() {
   state.cur = { d, pm: pm ? pm.pm : null };
   $('wr').textContent = st ? '' : tr('unst');
   drawBode(A);
-  drawStep(d, st);
+  drawStep(d, st, T || state.T);
   updateTable(A, m, st);
 }
 
@@ -587,7 +592,7 @@ function setG(txt, L0, K, ej) {
     $('gin').value = txt;
     $('err').textContent = '';
     markPressed($('ej'), 'k', state.ej);
-    state.T = null;
+    state.T = state.TU = null;
     state.YA = null;
     state.ref = null;
     $('cl').disabled = true;
