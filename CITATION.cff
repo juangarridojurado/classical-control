@@ -8,11 +8,12 @@ authors:
     given-names: "Juan"
     orcid: "https://orcid.org/0000-0001-5122-4803"
     affiliation: "Universidad de Córdoba, Spain"
+doi: 10.5281/zenodo.25592994
 repository-code: "https://github.com/juangarridojurado/classical-control"
 url: "https://juangarridojurado.github.io/classical-control/"
 license: MIT
-version: 1.0.0
-date-released: 2026-12-24
+version: 1.0.1
+date-released: 2027-01-01
 keywords:
   - control engineering
   - classical control

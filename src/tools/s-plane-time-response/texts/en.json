@@ -9,6 +9,7 @@
   "lkS": "fixed σ",
   "lkX": "fixed ζ",
   "lkW": "fixed ω<sub>n</sub>",
+  "lkD": "fixed ω<sub>d</sub>",
   "csa": "s-plane with poles and zeros",
   "step": "Unit step response",
   "cta": "Unit step response",
@@ -49,6 +50,7 @@
       "Choose «fixed σ» and drag the pole up and down: t<sub>p</sub> and M<sub>p</sub> change, but t<sub>s</sub> stays approximately constant.",
       "Choose «fixed ζ» (or change only ω<sub>n</sub> with its slider): the poles move along a line through the origin; the overshoot does not change, but t<sub>r</sub>, t<sub>p</sub> and t<sub>s</sub> get shorter as ω<sub>n</sub> increases.",
       "Choose «fixed ω<sub>n</sub>» (or change only ζ with its slider): the poles move along a circle and the overshoot changes; as you approach ζ = 1 it disappears.",
+      "Choose «fixed ω<sub>d</sub>» and drag the pole left and right: it moves along a horizontal line and t<sub>p</sub> does not change, but M<sub>p</sub> and t<sub>s</sub> decrease as it moves away from the imaginary axis.",
       "Add a zero close to the poles: the measured overshoot is much larger than the formula.",
       "Place a real pole far away: the response hardly changes. Bring it closer until it dominates.",
       "Turn on «Show the response decomposition». With a zero, the response is the sum of the response without the zero and a derivative term, y = y<sub>a</sub> + (1/z)·dy<sub>a</sub>/dt: the closer the zero is to the origin, the larger that term (with a negative z it subtracts and the inverse response appears). With an extra pole in second order, the step first goes through p/(s+p) and the second order receives u<sub>1</sub> = 1 − e<sup>−pt</sup>: if the pole is far away, u<sub>1</sub> is almost a step."

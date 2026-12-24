@@ -96,7 +96,8 @@ input[type='range'] {
   min-height: 26px;
 }
 input[type='number'],
-#gin {
+#gin,
+#cin {
   width: 100%;
   font-size: 15px;
   padding: 4px 6px;
@@ -251,6 +252,9 @@ table.t {
 }
 /* order of the blocks on phones */
 @media (max-width: 760px) {
+  #cs {
+    height: clamp(320px, 115vw, 460px);
+  }
   main {
     display: flex !important;
     flex-direction: column;
@@ -274,7 +278,7 @@ table.t {
     order: 10;
   }
   main > :nth-child(2) > :nth-child(2) {
-    order: 11;
+    order: 25;
   }
   main > :nth-child(2) > :nth-child(3) {
     order: 30;

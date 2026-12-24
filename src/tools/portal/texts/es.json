@@ -38,5 +38,12 @@
   "angle-magnitude-conditions_t": "Condiciones de módulo y argumento",
   "angle-magnitude-conditions_d": "Mueve un punto por el plano s y comprueba si pertenece al lugar de las raíces y con qué K.",
   "root-locus_t": "Lugar de las raíces",
-  "root-locus_d": "El lugar directo e inverso con polos y ceros arrastrables, sus reglas de construcción y la respuesta al escalón."
+  "root-locus_d": "El lugar directo e inverso con polos y ceros arrastrables, sus reglas de construcción y la respuesta al escalón.",
+  "ct": "Cómo citar",
+  "ctI": "Si usas estas herramientas en tu docencia o investigación, cítalas así:",
+  "ctC": "Copiar cita",
+  "ctB": "Copiar BibTeX",
+  "ctOk": "Copiado ✓",
+  "ft_uni": "Universidad de Córdoba (España)",
+  "ctN": "El DOI lleva siempre a la última versión. El código está en"
 }

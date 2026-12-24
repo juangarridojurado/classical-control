@@ -9,3 +9,4 @@
 .ft-logos{display:flex;align-items:center;gap:14px;background:#fff;border-radius:8px;padding:4px 10px}
 .ft-logos img{height:46px;width:auto;display:block}
 .ft-lic{margin-left:auto}
+.ft-links a{color:inherit}

@@ -10,6 +10,7 @@
   "lkS": "σ fijo",
   "lkX": "ξ fijo",
   "lkW": "ω<sub>n</sub> fijo",
+  "lkD": "ω<sub>d</sub> fijo",
   "csa": "Plano s con los polos y ceros",
   "step": "Respuesta al escalón unitario",
   "cta": "Respuesta al escalón unitario",
@@ -50,6 +51,7 @@
       "Elige «σ fijo» y arrastra el polo arriba y abajo: cambian t<sub>p</sub> y M<sub>p</sub>, pero t<sub>s</sub> permanece aproximadamente constante.",
       "Elige «ξ fijo» (o cambia solo ω<sub>n</sub> con su deslizador): los polos se mueven sobre una recta desde el origen; el sobrepico no cambia, pero t<sub>r</sub>, t<sub>p</sub> y t<sub>s</sub> se acortan al aumentar ω<sub>n</sub>.",
       "Elige «ω<sub>n</sub> fijo» (o cambia solo ξ con su deslizador): los polos se mueven sobre una circunferencia y cambia el sobrepico; al acercarte a ξ = 1 desaparece.",
+      "Elige «ω<sub>d</sub> fijo» y arrastra el polo a izquierda y derecha: se mueve sobre una recta horizontal y t<sub>p</sub> no cambia, pero al alejarlo del eje imaginario disminuyen M<sub>p</sub> y t<sub>s</sub>.",
       "Añade un cero cerca de los polos: el sobrepico medido supera mucho al de la fórmula.",
       "Pon un polo real muy alejado: la respuesta apenas cambia. Acércalo hasta que domine.",
       "Activa «Mostrar descomposición». Con un cero, la respuesta es la suma de la respuesta sin el cero y un término derivativo, y = y<sub>a</sub> + (1/z)·dy<sub>a</sub>/dt: cuanto más cerca está el cero del origen, mayor es ese término (y con z negativo resta y aparece la respuesta inversa). Con un polo adicional en segundo orden, el escalón pasa antes por p/(s+p) y al segundo orden le llega u<sub>1</sub> = 1 − e<sup>−pt</sup>: si el polo está lejos, u<sub>1</sub> es casi un escalón."

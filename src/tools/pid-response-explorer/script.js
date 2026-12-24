@@ -61,7 +61,8 @@ function setTimes() {
 }
 
 /**
- * Response of the loop: rows [t, SP, measured PV, PV, OP, OP before saturation], with a label that describes the case.
+ * Response of the loop: rows [t, SP, measured PV, PV, OP, OP before saturation], with a label that describes the case
+ * and the indices of the whole window: iae (integral of |SP - PV|, without noise) and tv (sum of |ΔOP|).
  */
 function simulate() {
   const sg = controllerSign(state.G.n, state.G.d),
@@ -78,6 +79,9 @@ function simulate() {
     I = INITIAL_OP - Ks * (b * INITIAL_PV - INITIAL_PV),
     xp = c * INITIAL_PV - INITIAL_PV;
   const out = [];
+  let iae = 0,
+    tv = 0,
+    uPrevious = INITIAL_OP;
   const n = Math.round(timeEnd / dt),
     every = Math.max(1, Math.round(n / 1500));
   for (let k = 0; k <= n; k++) {
@@ -103,6 +107,9 @@ function simulate() {
       u = Math.min(100, Math.max(0, uRaw));
     if (!state.noI) I += ((Ks * dt) / state.Ti) * e;
     if (k % every === 0) out.push([t, sp, ym, pv, u, uRaw]);
+    iae += Math.abs(sp - pv) * dt;
+    tv += Math.abs(u - uPrevious);
+    uPrevious = u;
     let ui = u - INITIAL_OP;
     if (nd) {
       buf.push(ui);
@@ -117,6 +124,8 @@ function simulate() {
     }
   }
   out.label = caseLabel();
+  out.iae = Number.isFinite(iae) && Math.abs(y) <= 1e6 ? iae : null;
+  out.tv = out.iae === null ? null : tv;
   return out;
 }
 
@@ -255,8 +264,10 @@ function draw() {
   let h = '';
   if (m)
     h += `<span>${tr('mp')} <b>${fm(m.Mp)} %</b></span><span>${tr('ts')} <b>${m.ts == null ? '> ' + fmtT(loadTime - stepTime) + ' ' + state.unit : fm(m.ts) + ' ' + state.unit}</b></span>`;
-  if (mr)
-    h += `<span style="color:var(--cR)">${tr('refS')}: ${fm(mr.Mp)} % · ${mr.ts == null ? '> ' + fmtT(loadTime - stepTime) + ' ' + state.unit : fm(mr.ts) + ' ' + state.unit}</span>`;
+  const indices = z => `IAE <b>${fm(z.iae)} %·${state.unit}</b></span><span>TV <b>${fm(z.tv)} %</b>`;
+  h += `<span>${indices(d)}</span>`;
+  if (R)
+    h += `<span class="ref"><span>${tr('refS')}:</span>${mr ? `<span>${tr('mp')} <b>${fm(mr.Mp)} %</b></span><span>${tr('tsR')} <b>${mr.ts == null ? '> ' + fmtT(loadTime - stepTime) + ' ' + state.unit : fm(mr.ts) + ' ' + state.unit}</b></span>` : ''}<span>${indices(R)}</span></span>`;
   $('met').innerHTML = h;
   updateLegend();
 }

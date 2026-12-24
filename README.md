@@ -43,7 +43,11 @@ The website counts visits with [GoatCounter](https://www.goatcounter.com), witho
 
 ## How to cite
 
-If you use these tools in your teaching or research, please cite them. GitHub shows the citation under **«Cite this repository»** (file `CITATION.cff`).
+If you use these tools in your teaching or research, please cite them. GitHub shows the citation under **«Cite this repository»** (file `CITATION.cff`):
+
+> Garrido Jurado, J. (2027). UCOntrol: interactive web tools for classical control education (Version 1.0.1) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.25592994
+
+This DOI always leads to the latest version; each version also has its own DOI in [Zenodo](https://doi.org/10.5281/zenodo.25592994).
 
 ## Author
 

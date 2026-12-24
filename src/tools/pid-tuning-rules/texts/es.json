@@ -5,6 +5,7 @@
   "sub": "Haz el ensayo escalón, obtén el modelo de primer orden con retardo sobre la gráfica y compara en lazo cerrado los PI y PID de varias reglas de sintonía.",
   "s1": "1. Ensayo escalón en lazo abierto",
   "hint1": "Arrastra las rectas negras a los valores inicial y final, y los círculos para trazar la tangente de máxima pendiente; arrastra la propia tangente para desplazarla sin cambiar su pendiente.",
+  "hintT": "Toca la gráfica para leer t, PV y OP en ese instante; arrastra la línea vertical para afinar.",
   "c1a": "Ensayo escalón: variable de proceso y construcción gráfica",
   "c1ba": "Ensayo escalón: salida del controlador",
   "s2": "2. Comparación en lazo cerrado (sobre el proceso real)",
@@ -50,7 +51,7 @@
     "purpose": "Identificar un modelo de primer orden con retardo a partir de un ensayo escalón y comparar las reglas de sintonía en lazo cerrado.",
     "steps": [
       "Elige el proceso y mira el ensayo escalón en lazo abierto.",
-      "Arrastra las rectas (tangente y niveles) sobre la curva para estimar K, L y τ. Si arrastras la propia tangente, se desplaza sin cambiar su pendiente.",
+      "Arrastra las rectas (tangente y niveles) sobre la curva para estimar K, L y τ. Si arrastras la propia tangente, se desplaza sin cambiar su pendiente. En una pantalla táctil, toca la gráfica del ensayo para leer t, PV y OP, y arrastra la línea vertical para afinar la lectura.",
       "Escribe tus valores del modelo; puedes superponer su respuesta al ensayo.",
       "Elige la regla de sintonía (PI o PID) y compara las respuestas en lazo cerrado. Sobre la gráfica puedes arrastrar el escalón de consigna (ΔSP) y el instante y el valor de la carga, y en la leyenda marcar o desmarcar cada curva. Si quieres comparar otra regla o un diseño tuyo, marca «Mi PID» en la tabla y escribe sus K<sub>P</sub>, T<sub>I</sub> y T<sub>D</sub> (forma estándar; T<sub>D</sub> = 0 para un PI)."
     ],

@@ -114,3 +114,42 @@ a.card span {
 .ft-logos a {
   display: block;
 }
+.cite {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 16px 24px;
+}
+.cite .card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: 14px;
+}
+.cite p {
+  margin: 0 0 8px;
+}
+.cite .ref {
+  overflow-wrap: anywhere;
+}
+.cite a {
+  color: inherit;
+}
+.cite small {
+  color: var(--mute);
+}
+.ctb {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.ctb button {
+  border: 1px solid var(--line);
+  background: var(--bg);
+  border-radius: 7px;
+  padding: 4px 10px;
+  min-height: 32px;
+  cursor: pointer;
+  font-size: 13px;
+}

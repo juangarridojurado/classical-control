@@ -276,7 +276,7 @@ function drawPlane(M) {
   x.fillText('jω', X(0) + 5, Y(R) + 12);
   x.textAlign = 'center';
   x.fillText(-st, X(-st), Y(0) + 13);
-  // guide of the drag restriction (fixed σ, ξ or ωn)
+  // guide of the drag restriction (fixed σ, ξ, ωn or ωd)
   if (state.mode === 2 && state.xi < 1 && state.lock !== 'free') {
     const s = state.xi * state.wn;
     x.save();
@@ -294,6 +294,12 @@ function drawPlane(M) {
       x.moveTo(X(-big * Math.cos(th)), Y(big * Math.sin(th)));
       x.lineTo(X(0), Y(0));
       x.lineTo(X(-big * Math.cos(th)), Y(-big * Math.sin(th)));
+    } else if (state.lock === 'wd') {
+      const wd = state.wn * Math.sqrt(1 - state.xi * state.xi);
+      for (const side of [wd, -wd]) {
+        x.moveTo(X(0), Y(side));
+        x.lineTo(X(-3 * R), Y(side));
+      }
     } else x.arc(X(0), Y(0), state.wn * sc, Math.PI / 2, (3 * Math.PI) / 2);
     x.stroke();
     x.restore();
@@ -845,6 +851,7 @@ planeCanvas.addEventListener('pointerdown', e => {
       drag.s0 = state.xi * state.wn;
       drag.xi0 = state.xi;
       drag.wn0 = state.wn;
+      drag.wd0 = state.wn * Math.sqrt(1 - state.xi * state.xi);
     }
     planeCanvas.setPointerCapture(e.pointerId);
     e.preventDefault();
@@ -879,6 +886,12 @@ planeCanvas.addEventListener('pointermove', e => {
       const c = drag.xi0,
         d = Math.sqrt(1 - c * c);
       setNaturalFrequency(Math.max(0.05, s * c + wd * d));
+    } else if (drag.lk === 'wd') {
+      // σ stops where ξ reaches its limits, so that ωd stays exactly the same
+      const sigma = Math.min((drag.wd0 * 0.995) / Math.sqrt(1 - 0.995 ** 2), Math.max(0.005 * drag.wd0, s)),
+        wn = Math.hypot(sigma, drag.wd0);
+      setNaturalFrequency(wn);
+      setDamping(sigma / wn);
     } else {
       const a = Math.atan2(wd, Math.max(-1e9, s));
       setDamping(Math.min(0.995, Math.max(0.005, Math.cos(a))));

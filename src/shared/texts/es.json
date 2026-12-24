@@ -1,6 +1,8 @@
 {
   "ft_uni": "Universidad de Córdoba",
   "ft_lic": "Código bajo licencia MIT",
+  "ft_all": "Todas las herramientas",
+  "ft_code": "Código y cómo citar",
   "shT": "Compartir este caso: enlace y QR",
   "shI": "Este enlace abre la herramienta con los valores que tienes ahora. Pégalo en tus transparencias o apuntes, o descarga el QR.",
   "shC": "Copiar enlace",
@@ -23,6 +25,7 @@
   "helpTitles": [
     "Objetivo",
     "Cómo se usa",
-    "Prueba esto"
+    "Prueba esto",
+    "Para saber más"
   ]
 }

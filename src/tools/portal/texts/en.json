@@ -37,5 +37,12 @@
   "angle-magnitude-conditions_t": "Magnitude and angle conditions",
   "angle-magnitude-conditions_d": "Move a point around the s-plane and check whether it belongs to the root locus and for which K.",
   "root-locus_t": "Root locus",
-  "root-locus_d": "The direct and inverse locus with draggable poles and zeros, its construction rules and the step response."
+  "root-locus_d": "The direct and inverse locus with draggable poles and zeros, its construction rules and the step response.",
+  "ct": "How to cite",
+  "ctI": "If you use these tools in your teaching or research, please cite them:",
+  "ctC": "Copy citation",
+  "ctB": "Copy BibTeX",
+  "ctOk": "Copied ✓",
+  "ft_uni": "University of Córdoba (Spain)",
+  "ctN": "The DOI always leads to the latest version. The code is on"
 }

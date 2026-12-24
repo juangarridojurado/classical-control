@@ -382,6 +382,45 @@ function drawHorizontal(f, v, c, w, dash) {
   x.setLineDash([]);
 }
 let testAxes = null;
+/** Time of the reading cursor of the test (touch screens), or null if it is not shown. */
+let readingTime = null;
+
+/** Sample of the test at the reading cursor: [t, measured PV, PV, OP]. */
+function readingSample() {
+  const { data } = state,
+    step = data[1][0] - data[0][0];
+  return data[Math.min(data.length - 1, Math.max(0, Math.round(readingTime / step)))];
+}
+
+/** Write the values at the reading cursor. */
+function showReading() {
+  if (readingTime === null) {
+    $('hov').textContent = '';
+    return;
+  }
+  const [t, pv, , op] = readingSample();
+  $('hov').textContent = `t = ${t.toFixed(1)} min · PV = ${pv.toFixed(1)} % · OP = ${+op.toFixed(1)} %`;
+}
+
+/** Vertical line of the reading cursor on one of the plots of the test, with a dot on the curve (column i). */
+function drawReading(f, i, color) {
+  if (readingTime === null) return;
+  const x = f.x,
+    sample = readingSample(),
+    px = f.X(sample[0]);
+  x.strokeStyle = cssColor('--cP');
+  x.lineWidth = 1.5;
+  x.beginPath();
+  x.moveTo(px, f.T);
+  x.lineTo(px, f.H - f.B);
+  x.stroke();
+  x.fillStyle = color;
+  x.strokeStyle = cssColor('--card');
+  x.beginPath();
+  x.arc(px, f.Y(sample[i]), 5, 0, 7);
+  x.fill();
+  x.stroke();
+}
 
 /** Draw the step test, the construction of the student and, if selected, the model and the solution. */
 function drawTest() {
@@ -483,6 +522,7 @@ function drawTest() {
     x.fillStyle = ink;
     x.fillRect(f.W - f.R - 16, f.Y(v) - 5, 12, 10);
   }
+  drawReading(f, 1, blue);
   x.restore();
   // OP
   const lo = Math.min(state.u0, state.u1),
@@ -495,6 +535,19 @@ function drawTest() {
     yst: Math.max(5, Math.ceil((yb1 - yb0) / 2 / 5) * 5)
   });
   drawPath(fb, state.data, 3, cssColor('--cG'), 2);
+  drawReading(fb, 3, cssColor('--cG'));
+  // time of the step, when it is not one of the labels of the axis
+  if (P.dur > 60) {
+    fb.x.fillStyle = cssColor('--mute');
+    fb.x.textAlign = 'center';
+    fb.x.fillText(STEP_TIME, fb.X(STEP_TIME), fb.H - fb.B + 15);
+    fb.x.strokeStyle = cssColor('--mute');
+    fb.x.lineWidth = 1;
+    fb.x.beginPath();
+    fb.x.moveTo(fb.X(STEP_TIME), fb.H - fb.B);
+    fb.x.lineTo(fb.X(STEP_TIME), fb.H - fb.B + 4);
+    fb.x.stroke();
+  }
 }
 
 /** Simulate the selected controllers, draw their responses and show their performance indices. */
@@ -856,13 +909,64 @@ function testDraggableAt(px, py, touch) {
   const distance = testDistances(px, py);
   for (const k of ['A', 'B']) if (distance[k] < 14) return k;
   if (touch) {
+    if (isOnReading(px)) return null;
     const closest = Object.keys(distance).reduce((a, b) => (distance[b] < distance[a] ? b : a));
     return distance[closest] < 20 ? closest : null;
   }
   for (const k of ['y0', 'y1', 'T']) if (distance[k] < 8) return k;
   return null;
 }
-keepScrollUnless($('c1'), (px, py) => testDraggableAt(px, py, true));
+
+/** Is the horizontal position px on the reading cursor? */
+const isOnReading = px => readingTime !== null && Math.abs(testAxes.X(readingTime) - px) < 16;
+
+keepScrollUnless($('c1'), (px, py) => testDraggableAt(px, py, true) || isOnReading(px));
+keepScrollUnless($('c1b'), isOnReading);
+
+/**
+ * Finger on the test: start is its first position; time, that of the cursor if it is being dragged (else null);
+ * G, copy of the construction, to undo the small movements of a tap.
+ */
+let touchReading = null;
+
+// Touch screens have no pointer to read the curve: a tap places a cursor that can be dragged.
+for (const id of ['c1', 'c1b']) {
+  const canvas = $(id);
+  canvas.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'mouse' || !e.isPrimary || !testAxes) return;
+    const start = canvasPoint(canvas, e),
+      onCircle = id === 'c1' && ['A', 'B'].includes(testDraggableAt(...start, true));
+    touchReading = {
+      start,
+      time: isOnReading(start[0]) && !onCircle ? readingTime : null,
+      moved: false,
+      G: JSON.stringify(state.G)
+    };
+    if (touchReading.time !== null) canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener('pointermove', e => {
+    if (!touchReading) return;
+    const [px, py] = canvasPoint(canvas, e),
+      { start, time } = touchReading;
+    if (Math.hypot(px - start[0], py - start[1]) > 6) touchReading.moved = true;
+    if (time === null || !touchReading.moved) return;
+    readingTime = Math.min(testAxes.t1, Math.max(testAxes.t0, time + testAxes.iX(px) - testAxes.iX(start[0])));
+    drawTest();
+    showReading();
+  });
+  canvas.addEventListener('pointerup', e => {
+    if (!touchReading) return;
+    if (!touchReading.moved) {
+      state.G = JSON.parse(touchReading.G);
+      readingTime = Math.min(testAxes.t1, Math.max(testAxes.t0, testAxes.iX(touchReading.start[0])));
+      drawTest();
+    }
+    touchReading = null;
+    showReading();
+  });
+  canvas.addEventListener('pointercancel', () => (touchReading = null));
+}
+
 $('c1').addEventListener('pointerdown', e => {
   const [px, py] = canvasPoint($('c1'), e),
     touch = e.pointerType === 'touch',
@@ -883,7 +987,7 @@ $('c1').addEventListener('pointerdown', e => {
 $('c1').addEventListener('pointermove', e => {
   let [px, py] = canvasPoint($('c1'), e);
   const f = testAxes;
-  if (!f) return;
+  if (!f || (touchReading && !testDrag)) return;
   if (testDrag) {
     px += testDrag.dx;
     py += testDrag.dy;
@@ -913,7 +1017,7 @@ $('c1').addEventListener('pointermove', e => {
 });
 for (const type of ['pointerup', 'pointercancel']) $('c1').addEventListener(type, () => (testDrag = null));
 $('c1').addEventListener('pointerleave', () => {
-  if (!testDrag) $('hov').textContent = '';
+  if (!testDrag) showReading();
 });
 
 // ---------- controls
@@ -988,6 +1092,7 @@ function newTest(keepG) {
   if (!keepG) resetConstruction();
   updateSolution();
   drawAll();
+  showReading();
 }
 linkNumber('u0', 'u0', () => {
   state.u0 = Math.min(100, Math.max(0, state.u0));
@@ -1025,6 +1130,7 @@ function setProcess(k) {
   state.ld = P.ld;
   state.tl = 0.5;
   state.ghost.clear();
+  readingTime = null;
   $('u0').value = state.u0;
   $('u1').value = state.u1;
   $('dsp').value = state.dsp;

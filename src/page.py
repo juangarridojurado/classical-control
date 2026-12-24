@@ -5,6 +5,7 @@ import os
 import re
 
 import diagrams
+import references
 
 SRC = os.path.dirname(os.path.abspath(__file__))
 LANGS = ('es', 'en', 'zh')
@@ -12,7 +13,8 @@ LANGS = ('es', 'en', 'zh')
 # comment at the beginning of every page
 HEADER = '''UCOntrol: interactive web tools for classical control education
 © 2027 Juan Garrido Jurado, University of Córdoba (Spain) – MIT License
-How to cite: see CITATION.cff at https://github.com/juangarridojurado/classical-control
+How to cite: https://doi.org/10.5281/zenodo.25592994 (see CITATION.cff in the repository)
+Source code: https://github.com/juangarridojurado/classical-control
 
 This file is generated from the sources in src/ (see DEVELOPERS.md in the repository).
 It includes the Geist font (© The Geist Project Authors, SIL Open Font License 1.1)
@@ -81,8 +83,8 @@ def include_library(script):
 
 
 # ---------------------------------------------------------------- texts
-def help_html(texts, diagram, lang):
-    """Help panel: block diagram (if any), purpose, how to use the tool and suggested tasks."""
+def help_html(texts, tool, diagram, lang):
+    """Help panel: block diagram (if any), purpose, how to use the tool, suggested tasks and further reading."""
     titles, h = texts['helpTitles'], texts['help']
 
     def items(tag, lines):
@@ -90,7 +92,8 @@ def help_html(texts, diagram, lang):
     return ((diagrams.draw(diagram, lang) if diagram else '')
             + f'<div><h3>{titles[0]}</h3><p>{h["purpose"]}</p></div>'
             + f'<div><h3>{titles[1]}</h3>{items("ol", h["steps"])}</div>'
-            + f'<div><h3>{titles[2]}</h3>{items("ul", h["tasks"])}</div>')
+            + f'<div><h3>{titles[2]}</h3>{items("ul", h["tasks"])}</div>'
+            + references.further_reading(tool, titles[3]))
 
 
 def load_texts(folder, diagram=None):
@@ -99,7 +102,7 @@ def load_texts(folder, diagram=None):
     for lang in LANGS:
         t = {**json.loads(read('shared', 'texts', lang + '.json')), **json.loads(read(folder, 'texts', lang + '.json'))}
         if 'help' in t:
-            t['help'] = help_html(t, diagram, lang)
+            t['help'] = help_html(t, os.path.basename(folder), diagram, lang)
         del t['helpTitles']
         texts[lang] = t
     keys = set(texts['es'])
@@ -136,17 +139,24 @@ def link(url, content, css_class=''):
     return f'<a{css_class and f" class={css_class!r}"} href="{url}" target="_blank" rel="noopener">{content}</a>'.replace("'", '"')
 
 
-def footer(links):
-    """Logos, author and licence. In the portal, the logos and the name are links."""
+REPOSITORY = 'https://github.com/juangarridojurado/classical-control'
+
+
+def footer(portal):
+    """Logos, author, licence and links. In the portal, the logos and the name are links."""
     uco = f'<img src="{image("uco.jpeg")}" alt="Universidad de Córdoba">'
     gid = f'<img src="{image("gid54.jpeg")}" alt="GID54-UCO">'
     author = '<b>Juan Garrido Jurado</b>'
-    if links:
+    if portal:
         uco = link('https://www.uco.es', uco)
         gid = link('https://zenodo.org/communities/gid54-uco/about', gid)
         author = link('http://www.uco.es/users/p02gajuj', author, 'ft-me')
+    links = f'<a href="{REPOSITORY}#how-to-cite" target="_blank" rel="noopener" data-i18n="ft_code"></a>'
+    if not portal:
+        links = '<a href="index.html" data-i18n="ft_all"></a> · ' + links
     return (f'<footer class="ft"><div class="ft-in">\n<span class="ft-logos">{uco}{gid}</span>\n'
             f'<span>© 2027 {author} · <span data-i18n="ft_uni"></span></span>\n'
+            f'<span class="ft-links">{links}</span>\n'
             '<span class="ft-lic" data-i18n="ft_lic"></span>\n</div></footer>')
 
 
@@ -159,18 +169,23 @@ def build_page(name, diagram=None):
     es = texts['es']
     description = es.pop('description')
 
-    css = '\n'.join(read('shared', 'css', f).rstrip() for f in ['base.css', 'interface.css'] + (['help-share.css'] if is_tool else []))
+    body = read(folder, 'page.html').strip()
+    has_formula = re.search(r'id="(gin|cg|cin)"', body)  # boxes where a transfer function is typed
+
+    sheets = ['base.css', 'interface.css'] + (['help-share.css'] if is_tool else []) + (['formula.css'] if has_formula else [])
+    css = '\n'.join(read('shared', 'css', f).rstrip() for f in sheets)
     css = expand_colors(css + '\n\n/* styles of this tool */\n' + read(folder, 'style.css').rstrip())
 
-    body = read(folder, 'page.html').strip()
     buttons = (SHARE_BUTTON + '\n' + HELP_BUTTON + '\n' if is_tool else '') + LANG_BUTTONS
     panels = '\n' + SHARE_PANEL + '\n' + HELP_PANEL if is_tool else ''
-    body = body.replace('</header>', buttons + '\n</header>' + panels, 1) + '\n' + footer(links=not is_tool)
+    body = body.replace('</header>', buttons + '\n</header>' + panels, 1) + '\n' + footer(portal=not is_tool)
     body = fill_texts(body, {**es, 'help': ''} if is_tool else es)
 
     texts_js = 'var I18N = {\n' + ',\n'.join(f'{lang}: {json.dumps(texts[lang], ensure_ascii=False)}' for lang in LANGS) + '\n};'
     scripts = [texts_js + '\n' + read('shared', 'js', 'i18n.js'),
                '{\n' + include_library(read(folder, 'script.js')).strip() + '\n}\n']
+    if has_formula:
+        scripts.append(read('shared', 'js', 'formula.js'))
     if is_tool:
         scripts += [read('shared', 'js', 'help.js'), read('shared', 'js', 'qrlib.min.js').rstrip() + '\n' + read('shared', 'js', 'share.js')]
     scripts.append(read('shared', 'js', 'stats.js'))

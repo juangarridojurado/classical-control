@@ -4,6 +4,7 @@
   "sub": "Run the step test, obtain the first-order-plus-dead-time model on the plot and compare, in closed loop, the PI and PID controllers given by several tuning rules.",
   "s1": "1. Open-loop step test",
   "hint1": "Drag the black lines to the initial and final values, and the circles to draw the tangent of maximum slope; drag the tangent itself to shift it without changing its slope.",
+  "hintT": "Tap the plot to read t, PV and OP at that time; drag the vertical line to fine-tune.",
   "c1a": "Step test: process variable and graphical construction",
   "c1ba": "Step test: controller output",
   "s2": "2. Closed-loop comparison (on the true process)",
@@ -49,7 +50,7 @@
     "purpose": "Identify a first-order-plus-dead-time model from a step test and compare the tuning rules in closed loop.",
     "steps": [
       "Choose the process and look at the open-loop step test.",
-      "Drag the lines (tangent and levels) on the curve to estimate K, L and τ. If you drag the tangent itself, it shifts without changing its slope.",
+      "Drag the lines (tangent and levels) on the curve to estimate K, L and τ. If you drag the tangent itself, it shifts without changing its slope. On a touch screen, tap the plot of the test to read t, PV and OP, and drag the vertical line to fine-tune the reading.",
       "Type your model values; you can overlay its response on the test.",
       "Choose the tuning rule (PI or PID) and compare the closed-loop responses. On the chart you can drag the set-point step (ΔSP) and the load time and value, and in the legend tick or untick each curve. To compare another rule or your own design, tick «My PID» in the table and enter its K<sub>P</sub>, T<sub>I</sub> and T<sub>D</sub> (standard form; T<sub>D</sub> = 0 for a PI)."
     ],

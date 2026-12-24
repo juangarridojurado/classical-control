@@ -1,6 +1,6 @@
 {
   "title": "UCOntrol: interactive web tools for classical control education",
-  "description": "Interactive web tools for teaching and learning classical control engineering: PID control, system modelling, time response, frequency response and root locus. Each tool is a self-contained HTML file available in Spanish, English and Chinese. Online version: https://juangarridojurado.github.io/classical-control/",
+  "description": "<p>UCOntrol is a collection of 15 interactive web tools for teaching and learning classical control engineering. <strong>Use them online, with no installation: <a href=\"https://juangarridojurado.github.io/classical-control/\">https://juangarridojurado.github.io/classical-control/</a></strong></p><p>They cover PID control, system modelling, time response, frequency response and root locus. Each tool is a self-contained HTML file available in Spanish, English and Chinese.</p>",
   "upload_type": "software",
   "access_right": "open",
   "license": "MIT",

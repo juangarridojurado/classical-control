@@ -81,6 +81,15 @@ canvas {
   color: var(--ink);
   font-weight: 600;
 }
+.met .ref {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  flex-basis: 100%;
+}
+.met .ref b {
+  color: inherit;
+}
 .top {
   display: flex;
   flex-wrap: wrap;

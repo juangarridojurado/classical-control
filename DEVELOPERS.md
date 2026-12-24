@@ -18,6 +18,7 @@ The build script only needs Python 3. The tools are plain HTML, CSS and JavaScri
 | `build_all.py` | List of tools; builds them |
 | `page.py` | Puts together one HTML page: styles, texts, scripts, language buttons, help and share panels, footer |
 | `diagrams.py` | Block diagrams of the help panels (SVG) |
+| `references.py` | Books and chapters of the «Further reading» of each help panel |
 | `tools/<name>/page.html` | Content of the page (header and main) |
 | `tools/<name>/style.css` | Styles of the tool, including the order of the blocks on phones |
 | `tools/<name>/script.js` | Code of the tool |
@@ -52,7 +53,7 @@ A file must be listed after those it needs.
 | `time-plot` | Axes and curves of a time plot |
 | `specs` | Panel of linked specifications |
 
-`i18n`, `help`, `share`, `stats` and `qrlib` are added to the pages by `page.py`. `qrlib.min.js` is the minified version of `qrlib.js`.
+`i18n`, `help`, `share`, `stats` and `qrlib` are added to the pages by `page.py`, and `formula`, which shows as a fraction the transfer function typed in a box, to those with a box `gin`, `cg` or `cin`. `qrlib.min.js` is the minified version of `qrlib.js`.
 
 ## Conventions
 

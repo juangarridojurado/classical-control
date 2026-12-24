@@ -1,6 +1,8 @@
 {
   "ft_uni": "University of Córdoba",
   "ft_lic": "Code under the MIT license",
+  "ft_all": "All the tools",
+  "ft_code": "Code and how to cite",
   "shT": "Share this case: link and QR code",
   "shI": "This link opens the tool with your current values. Paste it into your slides or notes, or download the QR code.",
   "shC": "Copy link",
@@ -23,6 +25,7 @@
   "helpTitles": [
     "Purpose",
     "How to use it",
-    "Try this"
+    "Try this",
+    "Further reading"
   ]
 }

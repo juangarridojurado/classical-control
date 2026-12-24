@@ -293,6 +293,15 @@ details {
 details p {
   margin: 4px 0;
 }
+/* only useful without a mouse */
+.hint.touch {
+  display: none;
+}
+@media (hover: none) {
+  .hint.touch {
+    display: block;
+  }
+}
 /* order of the blocks on phones */
 @media (max-width: 760px) {
   /* own line for the reading of the test, so that the plot does not move when it appears */

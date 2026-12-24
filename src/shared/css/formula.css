@@ -1,0 +1,8 @@
+/* transfer functions shown as fractions (formula.js) */
+.fml{min-height:48px;display:flex;align-items:center;white-space:pre;overflow-x:auto;overflow-y:hidden;padding:3px 2px;font-size:15px;line-height:1.3;color:var(--ink)}
+.fml .fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 3px}
+.fml .fr>:first-child{padding:0 4px 1px;border-bottom:1.3px solid currentColor;align-self:stretch;text-align:center}
+.fml .fr>:last-child{padding:1px 4px 0}
+.fml .pr{display:inline-flex;align-items:center;border:solid currentColor;border-width:0 1.3px;border-radius:9px;padding:0 4px;margin:0 2px}
+.fml sup{font-size:.72em;line-height:0;vertical-align:baseline;position:relative;top:-.45em}
+.fml .fr,.fml .fr>span,.fml .pr{color:inherit;font-size:inherit}

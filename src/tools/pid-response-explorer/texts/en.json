@@ -44,7 +44,8 @@
   "note": "ΔSP, load and noise in %, around PV = OP = 50 %. Setpoint step at t = {t1} {u}; window of {w} {u}, chosen from the process dynamics. The load is added to the process input.",
   "yPV": "PV and SP (%)",
   "mp": "Overshoot",
-  "ts": "Settling time (2 %)",
+  "ts": "t<sub>s</sub> (2 %)",
+  "tsR": "t<sub>s</sub>",
   "refS": "Reference",
   "lsp": "Setpoint SP",
   "lpvm": "Measured PV (noisy)",
@@ -59,6 +60,7 @@
       "Adjust K<sub>P</sub>, T<sub>I</sub> and T<sub>D</sub>: the response is recomputed at once.",
       "Change the structure (PID, PI-D or I-PD) and the time and size of the load.",
       "You can also do it on the chart: drag the set-point step handle up or down; drag the load line left or right, and its label up or down to change its value.",
+      "Above the plots you have the overshoot and the settling time t<sub>s</sub> after the set-point step (±2 % band), and two indices for the whole window (set point and load): IAE, the integral of the absolute error (the smaller, the better the error is corrected), and TV, the sum of the changes of the OP (the smaller, the smoother the control). To compare, use the same changes and the same window.",
       "Click «Set as reference» to compare with the previous response (in grey). The reference is kept even if you change G(s) or the dead time, until you click «Clear reference» or choose another example."
     ],
     "tasks": [
