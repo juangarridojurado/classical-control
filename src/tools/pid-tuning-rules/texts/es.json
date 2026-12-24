@@ -53,7 +53,7 @@
       "Elige el proceso y mira el ensayo escalón en lazo abierto.",
       "Mide sobre la curva los puntos característicos. Arrastra las rectas negras a los valores inicial y final de la PV, y los círculos para trazar la tangente de máxima pendiente (si arrastras la propia tangente, se desplaza sin cambiar su pendiente). Anota los cambios de la PV y de la OP, el instante en que la tangente corta el nivel inicial y el instante en que la PV alcanza el 63 % de su cambio. En una pantalla táctil, toca la gráfica para leer t, PV y OP, y arrastra la línea vertical para afinar la lectura.",
       "Con esas medidas, calcula tú los parámetros K, L y τ del modelo: la herramienta no los calcula a partir de tus rectas. Ten en cuenta que el escalón de la OP no se da en t = 0, sino en t = 5 min.",
-      "Escribe K, L y τ en el panel «Modelo». Su respuesta se superpone al ensayo: si no se parece a la curva, revisa las medidas o los cálculos.",
+      "Escribe K, L y τ en el panel «Modelo». La respuesta de tu modelo se superpone al ensayo: si no se parece a la curva, revisa tus medidas o tus cálculos.",
       "Elige la regla de sintonía (PI o PID) y compara las respuestas en lazo cerrado. Sobre la gráfica puedes arrastrar el escalón de consigna (ΔSP) y el instante y el valor de la carga, y en la leyenda marcar o desmarcar cada curva. Si quieres comparar otra regla o un diseño tuyo, marca «Mi PID» en la tabla y escribe sus K<sub>P</sub>, T<sub>I</sub> y T<sub>D</sub> (forma estándar; T<sub>D</sub> = 0 para un PI)."
     ],
     "tasks": [
