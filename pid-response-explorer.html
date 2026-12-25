@@ -970,12 +970,12 @@ function simulate() {
     iae += Math.abs(sp - pv) * dt;
     tv += Math.abs(u - uPrevious);
     uPrevious = u;
-    let ui = u - INITIAL_OP;
+    // process: the load is added to the OP at its input, before the dead time
+    let ui = u - INITIAL_OP + (t >= loadTime ? state.load : 0);
     if (nd) {
       buf.push(ui);
       ui = buf.shift();
     }
-    ui += t >= loadTime ? state.load : 0;
     pl.step(ui, dt);
     y = pl.out(pl.x, ui);
     if (!Number.isFinite(y) || Math.abs(y) > 1e6) {

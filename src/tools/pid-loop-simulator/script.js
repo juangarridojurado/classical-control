@@ -251,10 +251,9 @@ const gaussianNoise = gaussian(Math.random);
 
 /** Advance the loop one sample. */
 function simulateStep() {
-  // process, with dead time on the OP and the load added at its input
-  const uin = state.buf.shift();
-  state.buf.push(state.OP);
-  const v = uin + state.load;
+  // process: the load is added to the OP at its input, before the dead time
+  const v = state.buf.shift();
+  state.buf.push(state.OP + state.load);
   state.pv = stepProcess(v);
   state.pvm = state.pv + state.noise * gaussianNoise();
   // controller
