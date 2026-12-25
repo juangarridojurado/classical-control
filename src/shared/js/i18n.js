@@ -1,7 +1,10 @@
 // ---------------------------------------------------------------- shared/js/i18n.js
 // Languages. The build script defines I18N = {es: {...}, en: {...}, zh: {...}} before this file.
 
-/** Current language: from the address (?lang=en), else the last one used, else Spanish. */
+/**
+ * Current language: from the address (?lang=en), else the last one used, else the first language of the browser that is
+ * available, else English.
+ */
 var LANG = (function () {
   try {
     var fromAddress = new URLSearchParams(location.search).get('lang');
@@ -9,7 +12,12 @@ var LANG = (function () {
     var saved = localStorage.getItem('ra-lang');
     if (I18N[saved]) return saved;
   } catch (e) { /* storage not available */ }
-  return 'es';
+  var preferred = navigator.languages || [navigator.language || ''];
+  for (var i = 0; i < preferred.length; i++) {
+    var code = preferred[i].slice(0, 2).toLowerCase();       // 'es-ES' -> 'es'
+    if (I18N[code]) return code;
+  }
+  return 'en';
 })();
 
 /** Text with the given key in the current language (Chinese falls back to English, and English to Spanish). */

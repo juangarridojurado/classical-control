@@ -4,7 +4,7 @@
 
 **Open the tools:** https://juangarridojurado.github.io/classical-control/
 
-- Available in **Spanish, English and Chinese**.
+- Available in **Spanish, English and Chinese**. They open in the language of the browser, or in English if it is another one.
 - Each tool has a **«?»** help button with its purpose, how to use it and suggested exercises.
 - **Share** button: generates a link and a QR code that reopen the tool with the same settings.
 - Each tool is a single, self-contained HTML file: it works offline and on phones, with no installation, server or external dependency.
