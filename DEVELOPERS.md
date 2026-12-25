@@ -49,6 +49,7 @@ A file must be listed after those it needs.
 | `polynomial`, `complex` | Polynomials and their roots, complex numbers |
 | `transfer-function` | Parser of expressions in *s* |
 | `plant` | Simulation of a transfer function |
+| `loop` | Closed-loop simulation with dead time, accurate with few steps |
 | `unstable` | Time window and axis of the response of an unstable loop |
 | `process` | Gain sign and time scales of a process |
 | `time-plot` | Axes and curves of a time plot |
@@ -78,4 +79,4 @@ To add a language: add its code to `LANGS` and its button to `LANG_BUTTONS` in `
 
 ## Tests
 
-`tests/` checks that a change in the code does not change what the tools do. See [tests/README.md](tests/README.md).
+`tests/` checks that a change in the code does not change what the tools do, and the accuracy of the calculations. See [tests/README.md](tests/README.md).

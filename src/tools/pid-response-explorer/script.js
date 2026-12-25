@@ -1,4 +1,4 @@
-/* @include dom examples canvas pointer random polynomial transfer-function plant process time-plot */
+/* @include dom examples canvas pointer random polynomial transfer-function plant process loop time-plot */
 
 /** Examples: [key, G(s), dead time, time unit, KP, TI]. */
 const EXAMPLES = [
@@ -56,8 +56,87 @@ function setTimes() {
   timeEnd = state.W * state.wsc;
   stepTime = timeEnd / 60;
   loadTime = state.tl * timeEnd;
-  state.dt = Math.min(timeEnd / 3000, 0.05 * ti.minTau);
+  state.dt = integrationStep(ti);
   state.ti = ti;
+}
+
+/** Integration step for a process with the time scales ti: a divisor of the time of the set-point step. */
+function integrationStep(ti) {
+  return stepTime / Math.ceil(stepTime / Math.min(timeEnd / 3000, 0.05 * ti.minTau) - 1e-9);
+}
+
+/** Longest simulation, in steps: with more, the plots would not follow the pointer in a slow phone. */
+const MAX_STEPS = 12000;
+
+/** Step of the simulation: shorter than state.dt if the loop has fast or very long oscillations. */
+function simulationStep() {
+  if (state.noise) return state.dt; // always the same, so that the noise does not change with the controller
+  const { n, d } = state.G,
+    integralTime = state.noI ? Infinity : state.Ti,
+    filter = state.filt ? state.N : Infinity;
+  const loopGain = w => plantGain(n, d, w) * pidGain(w, state.K, integralTime, state.Td, filter);
+  return state.dt / stepDivisions(loopGain, timeEnd, state.dt, MAX_STEPS);
+}
+
+/**
+ * Controller of the loop, with steps dt. It is calculated at the end of each step (atEnd) and after each jump of the
+ * set-point or of the load (afterJump), from the output of the process as a deviation from INITIAL_PV; both return the
+ * input of the process, also as a deviation. They can be tried with several outputs: accept() keeps the last one.
+ *
+ * inputs: SP, load and noise, changed by the simulation. now: last values calculated: pv (measured), error, dInput
+ * (signal of the derivative action), I and D (integral and derivative actions), slope (derivative action without
+ * filter), kick (derivative of a jump without filter, which lasts one step), raw and op (OP before and after saturation).
+ */
+function makeController(dt) {
+  const gain = controllerSign(state.G.n, state.G.d) * state.K,
+    weightP = state.str === 'i_pd' ? 0 : 1, // 1 if the proportional action uses the set-point, 0 if not
+    weightD = state.str === 'pid' ? 1 : 0, // the same for the derivative action
+    hasD = state.Td > 0,
+    // derivative with filter: exact response of KP·TD·s/(1 + s·TD/N) to a signal that is linear in each step
+    decay = hasD ? Math.exp((-state.N * dt) / state.Td) : 0,
+    slopeGain = (gain * state.Td) / dt;
+  const inputs = { sp: INITIAL_PV, load: 0, noise: 0 };
+  const now = {};
+  // accepted values, at the beginning in the steady state
+  const last = { I: INITIAL_OP - gain * (weightP - 1) * INITIAL_PV, D: 0, slope: 0, kick: 0 };
+
+  /** Signals calculated from the measurement. */
+  const measure = output => {
+    now.pv = INITIAL_PV + output + inputs.noise;
+    now.error = inputs.sp - now.pv;
+    now.dInput = weightD * inputs.sp - now.pv;
+  };
+  /** OP and input of the process. */
+  const processInput = () => {
+    now.raw = gain * (weightP * inputs.sp - now.pv) + now.I + now.D + now.kick;
+    now.op = Math.min(100, Math.max(0, now.raw));
+    return now.op - INITIAL_OP + inputs.load;
+  };
+  return {
+    inputs,
+    now,
+    atEnd(output) {
+      measure(output);
+      now.I = state.noI ? last.I : last.I + ((gain * dt) / (2 * state.Ti)) * (last.error + now.error);
+      now.slope = slopeGain * (now.dInput - last.dInput);
+      if (!hasD) now.D = 0;
+      else if (state.filt) now.D = decay * last.D + (1 - decay) * now.slope;
+      // without filter, the mean slope of the step is extrapolated to its end, except with noise
+      else now.D = state.noise ? now.slope : now.slope + (now.slope - last.slope) / 2;
+      now.kick = last.kick;
+      return processInput();
+    },
+    afterJump(output) {
+      measure(output);
+      const jump = now.dInput - (last.dInput === undefined ? now.dInput : last.dInput);
+      now.I = last.I;
+      now.slope = last.slope;
+      now.D = hasD && state.filt ? last.D + gain * state.N * jump : last.D;
+      now.kick = hasD && !state.filt ? slopeGain * jump : 0;
+      return processInput();
+    },
+    accept: () => Object.assign(last, now)
+  };
 }
 
 /**
@@ -65,61 +144,43 @@ function setTimes() {
  * and the indices of the whole window: iae (integral of |SP - PV|, without noise) and tv (sum of |ΔOP|).
  */
 function simulate() {
-  const sg = controllerSign(state.G.n, state.G.d),
-    Ks = sg * state.K,
-    b = state.str === 'i_pd' ? 0 : 1,
-    c = state.str === 'pid' ? 1 : 0,
-    pl = makePlant(state.G.n, state.G.d, true);
-  const g = gaussian(seededRandom(12345));
-  const dt = state.dt,
-    nd = Math.round(state.Ld / dt),
-    buf = new Array(nd).fill(0);
-  let y = 0,
-    Df = 0,
-    I = INITIAL_OP - Ks * (b * INITIAL_PV - INITIAL_PV),
-    xp = c * INITIAL_PV - INITIAL_PV;
+  const dt = simulationStep(),
+    process = makeLoopPlant(state.G.n, state.G.d, state.Ld, dt),
+    { inputs, now, atEnd, afterJump, accept } = makeController(dt),
+    randomNoise = gaussian(seededRandom(12345)),
+    steps = Math.round(timeEnd / dt),
+    every = Math.max(1, Math.round(steps / 1500)),
+    setpointStep = Math.round(stepTime / dt),
+    loadStep = Math.round(loadTime / dt);
   const out = [];
-  let iae = 0,
-    tv = 0,
-    uPrevious = INITIAL_OP;
-  const n = Math.round(timeEnd / dt),
-    every = Math.max(1, Math.round(n / 1500));
-  for (let k = 0; k <= n; k++) {
-    const t = k * dt,
-      sp = t < stepTime ? INITIAL_PV : INITIAL_PV + state.dsp;
-    const pv = INITIAL_PV + y,
-      ym = pv + state.noise * g();
-    const e = sp - ym,
-      Pt = Ks * (b * sp - ym),
-      x = c * sp - ym;
-    let D = 0;
-    if (state.Td > 0) {
-      const dx = x - xp;
-      if (state.filt) {
-        const a = state.Td / (state.Td + state.N * dt);
-        Df = a * Df + ((Ks * state.Td * state.N) / (state.Td + state.N * dt)) * dx;
-        D = Df;
-      } else D = (Ks * state.Td * dx) / dt;
+  let y = 0, // PV without noise, as a deviation from INITIAL_PV
+    iae = 0,
+    tv = 0;
+  inputs.noise = state.noise * randomNoise();
+  afterJump(y);
+  accept();
+  for (let k = 0; k <= steps; k++) {
+    let previousOp = now.op;
+    if (k === setpointStep || k === loadStep || now.kick) {
+      if (k === setpointStep) inputs.sp += state.dsp;
+      if (k === loadStep) inputs.load = state.load;
+      y = process.start(afterJump);
+      afterJump(y);
+      accept();
     }
-    xp = x;
-    const P0 = Pt - Ks * (b * INITIAL_PV - INITIAL_PV);
-    const uRaw = (state.noI ? INITIAL_OP + P0 : Pt + I) + D,
-      u = Math.min(100, Math.max(0, uRaw));
-    if (!state.noI) I += ((Ks * dt) / state.Ti) * e;
-    if (k % every === 0) out.push([t, sp, ym, pv, u, uRaw]);
-    iae += Math.abs(sp - pv) * dt;
-    tv += Math.abs(u - uPrevious);
-    uPrevious = u;
-    // process: the load is added to the OP at its input, before the dead time
-    let ui = u - INITIAL_OP + (t >= loadTime ? state.load : 0);
-    if (nd) {
-      buf.push(ui);
-      ui = buf.shift();
-    }
-    pl.step(ui, dt);
-    y = pl.out(pl.x, ui);
+    tv += Math.abs(now.op - previousOp);
+    if (k % every === 0) out.push([k * dt, inputs.sp, now.pv, INITIAL_PV + y, now.op, now.raw]);
+    previousOp = now.op;
+    const deviation = inputs.sp - INITIAL_PV,
+      previousError = Math.abs(deviation - y);
+    inputs.noise = state.noise * randomNoise();
+    y = process.step(now.op - INITIAL_OP + inputs.load, atEnd);
+    atEnd(y);
+    accept();
+    iae += ((previousError + Math.abs(deviation - y)) / 2) * dt;
+    tv += Math.abs(now.op - previousOp);
     if (!Number.isFinite(y) || Math.abs(y) > 1e6) {
-      out.push([t, sp, NaN, NaN, u, uRaw]);
+      out.push([(k + 1) * dt, inputs.sp, NaN, NaN, now.op, now.raw]);
       break;
     }
   }
@@ -538,7 +599,7 @@ function setG(keepRef) {
     $('err').textContent = '';
     if (keepRef && state.ref) {
       const ti = timeScales(state.G.d);
-      state.dt = Math.min(timeEnd / 3000, 0.05 * ti.minTau);
+      state.dt = integrationStep(ti);
       state.ti = ti;
     } else {
       setTimes();

@@ -1,4 +1,4 @@
-/* @include dom examples canvas pointer polynomial transfer-function plant process time-plot */
+/* @include dom examples canvas pointer polynomial transfer-function plant process loop time-plot */
 
 /** Examples: [key, G(s), dead time, time unit, KP, TI]. */
 const EXAMPLES = [
@@ -55,8 +55,123 @@ function setTimes() {
   timeEnd = roundUp(w);
   stepTime = timeEnd / 60;
   returnTime = state.tb * timeEnd;
-  timeStep = Math.min(timeEnd / 3000, 0.05 * ti.minTau);
+  // a divisor of the time of the set-point step
+  timeStep = stepTime / Math.ceil(stepTime / Math.min(timeEnd / 3000, 0.05 * ti.minTau) - 1e-9);
   state.ti = ti;
+}
+
+/** Longest simulation, in steps: with more, the plots would not follow the pointer in a slow phone. */
+const MAX_STEPS = 9000;
+
+/** Step of the simulation: shorter than timeStep if the loop has fast or very long oscillations. */
+function simulationStep() {
+  const { n, d } = state.G;
+  const loopGain = w => plantGain(n, d, w) * pidGain(w, state.K, state.Ti, state.Td, FILTER_N);
+  return timeStep / stepDivisions(loopGain, timeEnd, timeStep, MAX_STEPS);
+}
+
+/** OP between its limits. */
+const saturate = requested => Math.min(state.mx, Math.max(state.mn, requested));
+
+/**
+ * OP at the end of a step in which the requested one goes from start to end, with the limits of the actuator. op: OP at
+ * the start; maxChange: largest change allowed by the rate limit in the step.
+ */
+function actuatorOutput(op, start, end, maxChange) {
+  const a = saturate(start),
+    b = saturate(end);
+  if (!state.rate) return b;
+  // the OP moves towards the requested one and, if it reaches it within the step, it follows it
+  const side = Math.sign(a - op || b - a),
+    reached = (side * (a - op)) / (maxChange - side * (b - a)); // instant, as a fraction of the step
+  if (!(reached >= 0 && reached < 1)) return op + side * maxChange;
+  if (Math.abs(b - a) <= maxChange) return b;
+  return op + side * maxChange * reached + Math.sign(b - a) * maxChange * (1 - reached);
+}
+
+/**
+ * PI-D controller with anti-windup, and its actuator, with steps dt (mode as in simulate). It is calculated at the end
+ * of each step (atEnd) and after each jump of the set-point (afterJump), from the output of the process as a deviation
+ * from INITIAL_PV; both return the input of the process, also as a deviation. They can be tried with several outputs:
+ * accept() keeps the last one.
+ *
+ * inputs: SP, changed by the simulation. now: last values calculated: error, dInput (signal of the derivative action),
+ * I and D (integral and derivative actions), requested (OP requested by the controller), op (OP of the actuator) and
+ * integrating (part of the integral action that conditional integration lets pass, from 0 to 1).
+ */
+function makeController(dt, mode) {
+  const gain = controllerSign(state.G.n, state.G.d) * state.K,
+    limited = mode !== 'ideal',
+    clamping = mode === 'aw' && state.m === 'clamp',
+    // back-calculation: exact decay of dI/dt = (OP − requested OP)/Tt in each step, for any Tt
+    tracking = mode === 'aw' && state.m === 'bc' ? Math.tanh(dt / (2 * state.Tt)) : 0,
+    integralGain = (gain * dt) / (2 * state.Ti),
+    maxChange = state.rt * dt,
+    // derivative with filter: exact response to a PV that is linear in each step
+    hasD = state.Td > 0,
+    decay = hasD ? Math.exp((-FILTER_N * dt) / state.Td) : 0,
+    slopeGain = (gain * state.Td) / dt;
+  const inputs = { sp: INITIAL_PV };
+  const now = {};
+  // accepted values, at the beginning in the steady state
+  const last = { error: 0, dInput: 0, I: INITIAL_OP, D: 0, requested: INITIAL_OP, op: INITIAL_OP, integrating: 1 };
+
+  /** Signals calculated from the output of the process. */
+  const measure = output => {
+    now.error = inputs.sp - INITIAL_PV - output;
+    now.dInput = -output;
+  };
+  /** Requested OP and OP at the end of the step. */
+  const updateOutputs = () => {
+    now.requested = gain * now.error + now.I + now.D;
+    now.op = limited ? actuatorOutput(last.op, last.requested, now.requested, maxChange) : now.requested;
+  };
+  /** True if the OP is limited and the integral action would increase the difference. */
+  const isWindingUp = () => {
+    const gap = now.requested - now.op;
+    return Math.abs(gap) > 1e-9 && Math.sign(gap) === Math.sign(gain * now.error);
+  };
+  return {
+    inputs,
+    now,
+    atEnd(output) {
+      measure(output);
+      now.D = hasD ? decay * last.D + (1 - decay) * slopeGain * (now.dInput - last.dInput) : 0;
+      now.integrating = 1;
+      now.I =
+        last.I + integralGain * (last.integrating * last.error + now.error) + tracking * (last.op - last.requested);
+      updateOutputs();
+      if (tracking) {
+        // the integral also depends on the difference between both OPs at the end of the step
+        now.requested = (now.requested + tracking * now.op) / (1 + tracking);
+        now.I = now.requested - gain * now.error - now.D;
+      } else if (clamping && isWindingUp()) {
+        const reachable = now.op;
+        now.integrating = 0;
+        now.I = last.I + integralGain * last.integrating * last.error;
+        updateOutputs();
+        if (!isWindingUp()) {
+          // it only has to stop during a part of the step: the integral grows until the OP reaches its limit
+          now.op = now.requested = reachable;
+          now.I = reachable - gain * now.error - now.D;
+          const complete = 2 * integralGain * now.error;
+          now.integrating = Math.min(1, Math.max(0, (now.I - last.I) / complete));
+        }
+      }
+      return now.op - INITIAL_OP;
+    },
+    afterJump(output) {
+      measure(output);
+      now.D = hasD ? last.D + gain * FILTER_N * (now.dInput - last.dInput) : 0;
+      now.I = last.I;
+      now.requested = gain * now.error + now.I + now.D;
+      if (!limited) now.op = now.requested;
+      else now.op = state.rate ? last.op : saturate(now.requested); // with rate limit, the OP does not jump
+      now.integrating = clamping && isWindingUp() ? 0 : 1;
+      return now.op - INITIAL_OP;
+    },
+    accept: () => Object.assign(last, now)
+  };
 }
 
 /**
@@ -64,63 +179,28 @@ function setTimes() {
  * anti-windup) or 'aw' (limits and anti-windup).
  */
 function simulate(mode) {
-  const sg = controllerSign(state.G.n, state.G.d),
-    Ks = sg * state.K,
-    pl = makePlant(state.G.n, state.G.d, true),
-    dt = timeStep;
-  const nd = Math.round(state.Ld / dt),
-    buf = new Array(nd).fill(0);
-  let y = 0,
-    Df = 0,
-    I = INITIAL_OP,
-    xp = -INITIAL_PV,
-    v = INITIAL_OP;
+  const dt = simulationStep(),
+    process = makeLoopPlant(state.G.n, state.G.d, state.Ld, dt),
+    { inputs, now, atEnd, afterJump, accept } = makeController(dt, mode),
+    steps = Math.round(timeEnd / dt),
+    every = Math.max(1, Math.round(steps / 1500)),
+    setpointStep = Math.round(stepTime / dt),
+    returnStep = Math.round(returnTime / dt);
   const out = [];
-  const n = Math.round(timeEnd / dt),
-    every = Math.max(1, Math.round(n / 1500));
-  const lim = mode !== 'ideal';
-  for (let k = 0; k <= n; k++) {
-    const t = k * dt,
-      sp = t < stepTime || t >= returnTime ? INITIAL_PV : INITIAL_PV + state.dsp,
-      pv = INITIAL_PV + y,
-      e = sp - pv;
-    const P = Ks * e,
-      x = -pv;
-    let D = 0;
-    if (state.Td > 0) {
-      const a = state.Td / (state.Td + FILTER_N * dt);
-      Df = a * Df + ((Ks * state.Td * FILTER_N) / (state.Td + FILTER_N * dt)) * (x - xp);
-      D = Df;
+  let y = 0; // PV as a deviation from INITIAL_PV
+  afterJump(y);
+  accept();
+  for (let k = 0; k <= steps; k++) {
+    if (k === setpointStep || k === returnStep) {
+      inputs.sp += k === setpointStep ? state.dsp : -state.dsp;
+      y = process.start(afterJump);
+      afterJump(y);
+      accept();
     }
-    xp = x;
-    const u = P + I + D;
-    // actuator: amplitude saturation and, optionally, rate limit
-    let vn = u;
-    if (lim) {
-      vn = Math.min(state.mx, Math.max(state.mn, vn));
-      if (state.rate) {
-        const dm = state.rt * dt;
-        vn = Math.min(v + dm, Math.max(v - dm, vn));
-      }
-    }
-    v = vn;
-    // integral action
-    let dI = ((Ks * dt) / state.Ti) * e;
-    if (mode === 'aw') {
-      if (state.m === 'clamp') {
-        const gap = u - v;
-        if (Math.abs(gap) > 1e-9 && Math.sign(gap) === Math.sign(dI)) dI = 0;
-      } else dI += (1 - Math.exp(-dt / state.Tt)) * (v - u);
-    } // exact solution of dI/dt = (v − u)/Tt: stable even if Tt is smaller than the step dt
-    I += dI;
-    if (k % every === 0) out.push([t, sp, pv, v, u, I]);
-    let ui = v - INITIAL_OP;
-    if (nd) {
-      buf.push(ui);
-      ui = buf.shift();
-    }
-    pl.step(ui, dt);
-    y = pl.out(pl.x, ui);
+    if (k % every === 0) out.push([k * dt, inputs.sp, INITIAL_PV + y, now.op, now.requested, now.I]);
+    y = process.step(now.op - INITIAL_OP, atEnd);
+    atEnd(y);
+    accept();
     if (!Number.isFinite(y) || Math.abs(y) > 1e6) break;
   }
   return out;

@@ -27,7 +27,7 @@ Each tool is a single HTML file with everything it needs. Download the file of t
 
 - `*.html` (root): the ready-to-use tools; `index.html` is the portal.
 - `src/`: sources of the tools and build script.
-- `tests/`: regression tests.
+- `tests/`: regression and accuracy tests.
 
 The HTML files are generated from `src/`. To rebuild them (Python 3, standard library only):
 

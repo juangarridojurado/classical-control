@@ -1,4 +1,4 @@
-/* @include dom examples format canvas pointer polynomial complex transfer-function plant unstable */
+/* @include dom examples format canvas pointer polynomial complex transfer-function plant loop unstable */
 
 // ---------- state
 /** Examples: [key, G(s), dead time, initial K]. */
@@ -118,29 +118,56 @@ function analyseLoop() {
   return { W, ph, mag, T, pm, Mr: Mr / T0, wr, wbw };
 }
 
+/**
+ * Stability of the closed loop with dead time, with the Nyquist criterion: Z = P + n0/2 − Δ/π, where Δ is the change of
+ * the angle of 1 + K·G(jω)·e^(−jωL) from ω = 0 to ω = ∞, P the unstable poles of G and n0 its poles at the origin.
+ */
+function isStableWithDelay() {
+  const poles = polyRoots(state.G.d),
+    sizes = poles.map(([re, im]) => Math.hypot(re, im)),
+    all = sizes.concat(polyRoots(state.G.n).map(([re, im]) => Math.hypot(re, im))).filter(m => m > 1e-9),
+    n0 = sizes.filter(m => m < 1e-9).length,
+    P = poles.filter(([re, im]) => re > 1e-9 * (1 + Math.hypot(re, im))).length,
+    lo = all.length ? Math.min(...all) : 1,
+    hi = all.length ? Math.max(...all) : 1;
+  const at = w => {
+    const l = loopResponse(w);
+    return { w, re: 1 + l[0], im: l[1], m: Math.hypot(l[0], l[1]) };
+  };
+  /** Change of angle from a to b. The interval is divided while the angle or the phase of the dead time change a lot. */
+  const turn = (a, b, depth) => {
+    const d = Math.atan2(a.re * b.im - a.im * b.re, a.re * b.re + a.im * b.im);
+    const fast = Math.max(a.m, b.m) > 0.5 && (b.w - a.w) * totalDelay() > 0.5;
+    if (depth > 24 || (!fast && Math.abs(d) < 0.4)) return d;
+    const c = at(Math.sqrt(a.w * b.w));
+    return turn(a, c, depth + 1) + turn(c, b, depth + 1);
+  };
+  // from a frequency where only the poles at the origin count (with several, 1 is negligible) to one where |K·G| is small
+  let p = at(1e-5 * lo * Math.min(1, state.K)),
+    total = 0;
+  for (let i = 0; i < 600; i++) {
+    const q = at(p.w * 1.08);
+    total += turn(p, q, 0);
+    p = q;
+    if (p.w > 30 * hi && p.m < 0.02) break;
+  }
+  total += Math.atan2(-p.im, p.re); // up to ω = ∞, where 1 + K·G = 1
+  return p.m < 1 && Math.round(P + n0 / 2 - total / Math.PI) === 0;
+}
+
 // ---------- simulation
 /** Closed-loop step response in [0, Tend], with the dead time at the plant input: rows [t, y]. */
 function simulate(Tend) {
-  const pl = makePlant(state.G.n, state.G.d),
-    M = 3000,
+  const M = 3000,
     dt = Tend / M;
   const fast = Math.max(1e-6, ...polyRoots(state.G.d).map(([re, im]) => Math.hypot(re, im)), state.K * 3);
   const sub = Math.max(1, Math.ceil((dt * fast) / 0.2)),
-    h = dt / sub,
-    nd = Math.round(totalDelay() / h),
-    buf = new Array(nd + 1).fill(0);
-  let bi = 0;
-  const out = [[0, 0]];
-  let y = 0;
+    process = makeLoopPlant(state.G.n, state.G.d, totalDelay(), dt / sub),
+    control = y => state.K * (1 - y);
+  let y = process.start(control);
+  const out = [[0, y]];
   for (let k = 1; k <= M; k++) {
-    for (let j = 0; j < sub; j++) {
-      const u = state.K * (1 - y);
-      buf[bi] = u;
-      const ud = buf[(bi + 1) % (nd + 1)];
-      bi = (bi + 1) % (nd + 1);
-      pl.step(nd ? ud : u, h);
-      y = pl.out(pl.x, nd ? ud : u);
-    }
+    for (let j = 0; j < sub; j++) y = process.step(control(y), control);
     out.push([k * dt, y]);
     if (!Number.isFinite(y) || Math.abs(y) > 1e6) break;
   }
@@ -525,12 +552,9 @@ function draw() {
     ? `${tr('pmS')} = ${formatValue(pm.pm)}° &nbsp; ω<sub>c</sub> = ${formatValue(pm.wc)} rad/s`
     : tr('noWc');
   const cl = polyAdd(state.G.d, polyScale(state.G.n, state.K));
-  let st =
-    state.Ld + state.L0 === 0
-      ? polyRoots(cl).every(([re, im]) => re < -1e-9 * (1 + Math.hypot(re, im)))
-      : pm
-        ? pm.pm > 0
-        : false;
+  const st = totalDelay()
+    ? isStableWithDelay()
+    : polyRoots(cl).every(([re, im]) => re < -1e-9 * (1 + Math.hypot(re, im)));
   // time window: fixed while the response fits
   if (!state.T) {
     state.T = pm ? Math.min(1e4, roundUp(12 / pm.wc + 3 * totalDelay())) : 20;

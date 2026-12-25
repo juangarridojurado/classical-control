@@ -936,12 +936,28 @@ function bisect(f, a, b) {
   return Math.sqrt(a * b);
 }
 
+/**
+ * Points {w, m} where G starts (ω = 0) or ends (ω = ∞) on the negative real axis, with modulus m. The frequency grid
+ * does not contain them, but the stability may also change there.
+ */
+function endCrossings() {
+  const { n, d } = state.G,
+    I = state.info,
+    out = [];
+  if (I.n0 === 0 && I.m0 === 0 && I.c < 0) out.push({ w: 0, m: -I.c });
+  if (state.L === 0 && n.length === d.length) {
+    const end = n[n.length - 1] / d[d.length - 1];
+    if (end < 0) out.push({ w: Infinity, m: -end });
+  }
+  return out;
+}
+
 /** Margins of K·G: gain gm {w, m}, phase pm {w, pm} and sensitivity ms {w, d}. */
 function stabilityMargins(K) {
   const P = state.grid.pts,
     out = { gm: null, pm: null, ms: null };
   // crossings with −180° (mod 360°)
-  const cr = [];
+  const cr = endCrossings().map(p => ({ w: p.w, m: K * p.m }));
   for (let i = 1; i < P.length; i++) {
     const k0 = Math.floor((P[i - 1].ph + Math.PI) / (2 * Math.PI)),
       k1 = Math.floor((P[i].ph + Math.PI) / (2 * Math.PI));
@@ -1222,8 +1238,7 @@ function drawNyquist(M) {
   if ($('sm').checked) {
     x.font = '12px Geist,system-ui,sans-serif';
     if (M.gm) {
-      const g = frequencyResponse(M.gm.w),
-        xr = k * Math.hypot(g[0], g[1]) * Math.sign(Math.cos(Math.atan2(g[1], g[0])));
+      const xr = (-k * M.gm.m) / state.K;
       x.strokeStyle = cB;
       x.fillStyle = cB;
       x.lineWidth = 2.2;
@@ -1327,7 +1342,8 @@ function drawBode(M) {
     P = G.pts,
     lw0 = Math.log10(G.w0),
     lw1 = Math.log10(G.w1),
-    K = state.K;
+    K = state.K,
+    gmVisible = M.gm && M.gm.w > 0 && Number.isFinite(M.gm.w); // ω = 0 and ω = ∞ are out of the plot
   const line = cssColor('--line'),
     line2 = cssColor('--line2'),
     mute = cssColor('--mute'),
@@ -1491,7 +1507,7 @@ function drawBode(M) {
     (x, X, Y, t, b) => {
       if (sm) {
         if (M.pm) vline(x, X, M.pm.w, t, b);
-        if (M.gm) {
+        if (gmVisible) {
           vline(x, X, M.gm.w, t, b);
           arr(x, X, Y, M.gm.w, 20 * Math.log10(M.gm.m) - off, -off, tr('gmS'));
         }
@@ -1510,7 +1526,7 @@ function drawBode(M) {
     (phaseAt(state.w) * 180) / Math.PI,
     sm
       ? (x, X, Y, t, b) => {
-          if (M.gm) vline(x, X, M.gm.w, t, b);
+          if (gmVisible) vline(x, X, M.gm.w, t, b);
           if (M.pm) {
             vline(x, X, M.pm.w, t, b);
             arr(x, X, Y, M.pm.w, ref180, pc, tr('pmS'));
@@ -1610,7 +1626,7 @@ function setG(txt, L, K, ej) {
     state.ND = null;
     // critical gains: crossings of G with the negative real axis
     const P = state.grid.pts,
-      kc = [];
+      kc = endCrossings().map(p => 1 / p.m);
     for (let i = 1; i < P.length; i++) {
       const k0 = Math.floor((P[i - 1].ph + Math.PI) / (2 * Math.PI)),
         k1 = Math.floor((P[i].ph + Math.PI) / (2 * Math.PI));
