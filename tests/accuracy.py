@@ -4,13 +4,15 @@
     python3 tests/accuracy.py                  # 420 processes, always the same ones
     python3 tests/accuracy.py --cases 70 --seed 5 --html DIR
     python3 tests/accuracy.py --convergence    # also repeats the reference with half the steps
+    python3 tests/accuracy.py --plot FILE.png  # also draws the case with the largest error (it needs matplotlib)
 
 It needs numpy, playwright, Google Chrome (or CHROME=/path/to/chrome) and a C compiler (or CC=/path/to/cc).
 
 Three kinds of checks:
 - Responses: the curves of pid-response-explorer, pid-antiwindup and phase-margin-response are compared with those of
   reference.c, an independent simulation with a very short step. The error of a case is the largest difference between
-  both curves, in % of the set-point step.
+  both curves, in % of the set-point step. The responses that settle are also shown apart from those that still
+  oscillate at the end, in which a small shift in time gives a large difference.
 - Stability with dead time: the message of phase-margin-response is compared with the Nyquist criterion calculated here.
 - Critical gains: every change of stability of the loops without dead time must be in the list of nyquist-stability.
 
@@ -32,6 +34,8 @@ CHROME = os.environ.get('CHROME', '/usr/bin/google-chrome')
 REFERENCE_STEPS = 1_500_000
 REFERENCE_VALUES = 3000
 DIVERGED = 5          # a response that exceeds this number of set-point steps is not compared
+END_PART = 0.15       # last part of the response, used to see if it has settled
+SETTLED = 20          # a response has settled if it varies less than this % of the step in the last part
 NEVER = 1e9           # time of the events that do not happen
 NO_LIMIT = 1e18
 
@@ -211,8 +215,8 @@ def reference_response(program, tool, case, result, steps=REFERENCE_STEPS):
     return np.linspace(0, result['end'], len(y)), y
 
 
-def response_error(program, tool, case, result, convergence=False):
-    """Largest difference with the reference, in % of the set-point step (None if the response diverges).
+def compare_response(program, tool, case, result, convergence=False):
+    """Error of a response and its variation at the end, all in % of the set-point step (None if it diverges).
 
     With convergence, the reference is compared with itself, calculated with half the steps."""
     step = {'pid-response-explorer': 10, 'pid-antiwindup': 20, 'phase-margin-response': 1}[tool]
@@ -220,9 +224,32 @@ def response_error(program, tool, case, result, convergence=False):
     if np.abs(y).max() > DIVERGED * step:
         return None
     if convergence:
-        return 100 / step * np.abs(reference_response(program, tool, case, result, REFERENCE_STEPS // 2)[1] - y).max()
-    values = np.array([np.nan if v is None else v for v in result['y']], float)
-    return 100 / step * np.abs(np.interp(result['t'], t, y) - values).max()
+        times, values = t, reference_response(program, tool, case, result, REFERENCE_STEPS // 2)[1]
+    else:
+        times, values = np.array(result['t']), np.array([np.nan if v is None else v for v in result['y']], float)
+    reference = np.interp(times, t, y)
+    last = times > (1 - END_PART) * result['end']
+    return {'error': 100 / step * np.abs(reference - values).max(),
+            'variation': 100 / step * np.ptp(reference[last]), 'tool variation': 100 / step * np.ptp(values[last]),
+            'case': case, 'curves': (times, 100 / step * reference, 100 / step * values)}
+
+
+def plot_case(row, path):
+    """Both curves of a case: the complete response and its last part."""
+    import matplotlib
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
+    times, reference, values = row['curves']
+    _, axes = plt.subplots(2, 1, figsize=(10, 7))
+    for ax, start, title in ((axes[0], 0, 'Complete response'), (axes[1], 1 - 2 * END_PART, 'Last part')):
+        shown = times >= start * times[-1]
+        ax.plot(times[shown], reference[shown], 'k', lw=1.4, label='reference')
+        ax.plot(times[shown], values[shown], 'r--', lw=1.4, label='tool')
+        ax.set(title=title, xlabel='Time', ylabel='Deviation of the PV (% of the step)')
+        ax.grid(alpha=0.3)
+        ax.legend(loc='upper left')
+    plt.tight_layout()
+    plt.savefig(path, dpi=110)
 
 
 def is_stable(case, gain):
@@ -256,6 +283,7 @@ def main():
     parser.add_argument('--seed', type=int, default=2027)
     parser.add_argument('--html', default=os.path.dirname(HERE), help='folder of the tools')
     parser.add_argument('--convergence', action='store_true', help='also repeat the reference with half the steps')
+    parser.add_argument('--plot', metavar='FILE', help='draw the case with the largest error')
     args = parser.parse_args()
 
     rng = np.random.default_rng(args.seed)
@@ -273,13 +301,31 @@ def main():
         rows = [(tool, False) for tool in list(tools)[:3]]
         if args.convergence:
             rows += [(tool, True) for tool in list(tools)[:3]]
+        worst = None
         for tool, convergence in rows:
-            errors = pool.map(lambda pair: response_error(program, tool, *pair, convergence),
-                              zip(cases, results[tool]))
-            errors = np.array([e for e in errors if e is not None])
+            compared = pool.map(lambda pair: compare_response(program, tool, *pair, convergence),
+                                zip(cases, results[tool]))
+            compared = [row for row in compared if row]
+            settled = [row for row in compared if row['variation'] <= SETTLED]
+            unsettled = [row for row in compared if row['variation'] > SETTLED]
             name = 'reference, ' + tool if convergence else tool
-            print(f'{name:38s}{len(errors):9d}{np.median(errors):9.4f}{np.percentile(errors, 95):9.3f}'
-                  f'{errors.max():9.2f}{(errors > 1).sum():7d}')
+            for label, group in ((name, compared), ('  settled', settled), ('  not settled', unsettled)):
+                errors = np.array([row['error'] for row in group] or [np.nan])
+                print(f'{label:38s}{len(group):9d}{np.median(errors):9.4f}{np.percentile(errors, 95):9.3f}'
+                      f'{errors.max():9.2f}{(errors > 1).sum():7d}')
+            if not convergence and compared:
+                largest = max(compared, key=lambda row: row['error'])
+                print(f"    largest error: {largest['error']:.1f} %, with a final amplitude of "
+                      f"{largest['tool variation']:.1f} % in the tool and {largest['variation']:.1f} % in the reference")
+                large = [row for row in unsettled if row['error'] > 1]
+                if large:
+                    ratio = [abs(row['tool variation'] / row['variation'] - 1) * 100 for row in large]
+                    print(f'    {len(large)} not settled over 1 %: their final amplitude differs by {np.median(ratio):.2f} % '
+                          f'in the median and {max(ratio):.2f} % at most')
+                if worst is None or largest['error'] > worst['error']:
+                    worst = largest
+        if args.plot and worst:
+            plot_case(worst, args.plot)
 
     wrong = sum(r['stable'] != is_stable(c, c['pGain']) for c, r in zip(cases, results['phase-margin-response']))
     print(f'Stability shown by phase-margin-response: {wrong} wrong of {len(cases)}')

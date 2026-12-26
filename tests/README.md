@@ -31,6 +31,7 @@ The accuracy test checks the closed-loop calculations of the tools with random p
 pip install playwright numpy             # it also needs Google Chrome and a C compiler
 python3 tests/accuracy.py                # 420 processes, always the same ones; a few minutes
 python3 tests/accuracy.py --convergence  # also repeats the reference with half the steps
+python3 tests/accuracy.py --plot FILE    # also draws the case with the largest error (it needs matplotlib)
 ```
 
 - `accuracy.py` generates the processes and controllers, with very demanding cases (resonant, unstable, saturated or
@@ -50,23 +51,37 @@ the process with a 4th-order Runge-Kutta method, with constant input in each ste
 method. They share no code.
 
 **Error.** Largest difference between both curves, in % of the set-point step. The responses that exceed five set-point
-steps are considered divergent and are not compared: 38, 50 and 52 of 420.
+steps are considered divergent and are not compared: 38, 50 and 52 of 420. A response has settled if the reference varies
+less than 20 % of the step in the last 15 % of the simulation.
 
 **Stability.** The reference does not observe the response. Without dead time it calculates the closed-loop poles; with
 dead time it applies the Nyquist criterion to the exact delay, next to the imaginary axis.
 
 **Results** (version 1.0.1, error in % of the step):
 
-| Tool | Compared | Median | 95 % | Maximum | Over 1 % |
-|---|---|---|---|---|---|
-| `pid-response-explorer` | 382 | 0.007 | 0.49 | 9.2 | 8 |
-| `pid-antiwindup` | 370 | 0.009 | 3.3 | 92.9 | 31 |
-| `phase-margin-response` | 368 | 0.0006 | 0.016 | 0.74 | 0 |
+| Tool | Responses | Compared | Median | 95 % | Maximum | Over 1 % |
+|---|---|---|---|---|---|---|
+| `pid-response-explorer` | all | 382 | 0.007 | 0.49 | 9.2 | 8 |
+| | settled | 303 | 0.005 | 0.10 | 5.9 | 1 |
+| | not settled | 79 | 0.08 | 1.2 | 9.2 | 7 |
+| `pid-antiwindup` | all | 370 | 0.009 | 3.3 | 92.9 | 31 |
+| | settled | 269 | 0.005 | 0.16 | 5.4 | 2 |
+| | not settled | 101 | 0.14 | 13.4 | 92.9 | 29 |
+| `phase-margin-response` | all | 368 | 0.0006 | 0.016 | 0.74 | 0 |
 
-The stability shown was correct in the 420 loops, and none of the 171 critical gains was missing. The largest errors are in
-sustained oscillations, where a small shift in time gives a large difference; 25 of the 31 cases of `pid-antiwindup` over
-1 % have the rate limit active. The reference also has its own error in those cases: with half the steps it changes by
-0.002 % in the median, 0.4 % in the 95th percentile and up to 8 %.
+The stability shown was correct in the 420 loops, and none of the 171 critical gains was missing.
+
+**Largest errors.** Almost all of them are in loops that keep oscillating, where a small difference in the period accumulates
+as a time shift. 25 of the 31 cases of `pid-antiwindup` over 1 % have the rate limit active. In the 29 of them that had not
+settled, the final peak-to-peak amplitude differs from the reference by 0.1 % in the median and 2.8 % at most. In the worst
+case, a limit cycle, it is 532 % of the step in the tool and 539 % in the reference, although the shifted curves differ by
+up to 93 %:
+
+![Worst case: reference and tool](worst_case.png)
+
+**Precision of the reference.** With half the steps, the reference changes by 0.002 % to 0.003 % in the median, 0.4 % in the
+95th percentile and up to 8.0 % in `pid-response-explorer` and 4.7 % in `pid-antiwindup`, always in responses that had not
+settled. In the worst case shown above it changes by 0.4 %, so that error is not due to the reference.
 
 ## Comparison with MATLAB
 
