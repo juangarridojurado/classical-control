@@ -725,9 +725,9 @@ function ruleName(r) {
   return r[0] === 'my' ? tr('my') : `${r[1] === 'Ziegler-Nichols' ? 'Z-N' : r[1]} ${r[2]}`;
 }
 
-/** HTML of a box of the user's controller. */
+/** HTML of a box of the user's controller. The ids of this table are used in the links of the Share button. */
 const userInput = (k, v) =>
-  `<input type="number" class="myv" data-my="${k}" step="any" ${state.my.on ? '' : 'disabled'} value="${Number.isFinite(v) ? v : ''}">`;
+  `<input type="number" class="myv" id="my-${k}" data-my="${k}" step="any" ${state.my.on ? '' : 'disabled'} value="${Number.isFinite(v) ? v : ''}">`;
 
 /** Table of controllers. */
 function updateTuningTable() {
@@ -735,9 +735,9 @@ function updateTuningTable() {
   $('tb').innerHTML =
     RULES.map(r => {
       const q = p ? p[r[0]] : [];
-      return `<tr><td><label><input type="checkbox" data-r="${r[0]}" ${state.sel.has(r[0]) ? 'checked' : ''}><span class="sw" style="border-color:var(${r[3]});border-top-style:${r[2] === 'PID' ? 'dashed' : 'solid'}"></span>${r[1] === 'Ziegler-Nichols' ? 'Z-N' : r[1]} ${r[2]}${r[0] === 'sk_pid' ? tr('variant') : ''}</label></td><td>${p ? formatValue(q[0]) : '—'}</td><td>${p && q[1] !== undefined ? formatValue(q[1]) : '—'}</td><td>${p && q[2] !== undefined ? formatValue(q[2]) : '—'}</td></tr>`;
+      return `<tr><td><label><input type="checkbox" id="r-${r[0]}" data-r="${r[0]}" ${state.sel.has(r[0]) ? 'checked' : ''}><span class="sw" style="border-color:var(${r[3]});border-top-style:${r[2] === 'PID' ? 'dashed' : 'solid'}"></span>${r[1] === 'Ziegler-Nichols' ? 'Z-N' : r[1]} ${r[2]}${r[0] === 'sk_pid' ? tr('variant') : ''}</label></td><td>${p ? formatValue(q[0]) : '—'}</td><td>${p && q[1] !== undefined ? formatValue(q[1]) : '—'}</td><td>${p && q[2] !== undefined ? formatValue(q[2]) : '—'}</td></tr>`;
     }).join('') +
-    `<tr><td><label><input type="checkbox" data-r="my" ${state.my.on ? 'checked' : ''}><span class="sw" style="border-color:var(--ink)"></span>${tr('my')}</label></td><td>${userInput('K', state.my.K)}</td><td>${userInput('Ti', state.my.Ti)}</td><td>${userInput('Td', state.my.Td)}</td></tr>`;
+    `<tr><td><label><input type="checkbox" id="r-my" data-r="my" ${state.my.on ? 'checked' : ''}><span class="sw" style="border-color:var(--ink)"></span>${tr('my')}</label></td><td>${userInput('K', state.my.K)}</td><td>${userInput('Ti', state.my.Ti)}</td><td>${userInput('Td', state.my.Td)}</td></tr>`;
 }
 
 /** Text with the correct values. */

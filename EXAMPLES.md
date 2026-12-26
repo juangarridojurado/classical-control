@@ -15,9 +15,9 @@ The simulation starts at 50 %. Wait until the level settles (about 40 min of sim
 
 ## 2. What the controller asks for and what the actuator gives
 
-- [Windup with an upper limit of 80 %](https://juangarridojurado.github.io/classical-control/pid-antiwindup.html?lang=en&nS=30)
+- [Windup with an upper limit of 80 %, without and with back-calculation](https://juangarridojurado.github.io/classical-control/pid-antiwindup.html?lang=en&nS=30&%40awS=1)
 
-The upper limit of 80 % is the initial value of the tool. Press «Enable» in the anti-windup panel to add the response with back-calculation, and select «OP requested by the controller» in the legend. The link does not keep these two options.
+The upper limit of 80 % is the initial value of the tool. Select «OP requested by the controller» in the legend to see also the output that the controller asks for; the link does not keep the curves chosen in the legend.
 
 ## 3. Good margins, poor robustness
 
