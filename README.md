@@ -55,6 +55,6 @@ Juan Garrido Jurado ([ORCID 0000-0001-5122-4803](https://orcid.org/0000-0001-512
 
 ## License
 
-The code is released under the [MIT License](LICENSE).
+The code is released under the [MIT License](LICENSE.txt).
 
 The QR code generator embedded in the tools is by Kazuhiko Arase (MIT License). The embedded [Geist](https://github.com/vercel/geist-font) font is distributed under the SIL Open Font License 1.1 (`src/shared/fonts/OFL.txt`). The Universidad de Córdoba and GID54-UCO logos are the property of their owners and are not covered by the MIT License.

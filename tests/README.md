@@ -21,6 +21,8 @@ python3 tests/regression.py check        # compare with the stored behaviour
 
 Web fonts are blocked, so the results do not depend on the network.
 
+Regression shows that the behaviour has not changed, not that it is correct. Correctness is checked by the two tests below.
+
 ## Accuracy
 
 The accuracy test checks the closed-loop calculations of the tools with random processes.
@@ -28,9 +30,60 @@ The accuracy test checks the closed-loop calculations of the tools with random p
 ```
 pip install playwright numpy             # it also needs Google Chrome and a C compiler
 python3 tests/accuracy.py                # 420 processes, always the same ones; a few minutes
+python3 tests/accuracy.py --convergence  # also repeats the reference with half the steps
 ```
 
 - `accuracy.py` generates the processes and controllers, with very demanding cases (resonant, unstable, saturated or
   close to the stability limit), and compares the responses, the stability and the critical gains of the tools with
   independent calculations. `--seed` changes the processes and `--html` tests another version of the tools.
 - `reference.c` is the reference simulation: a different method, with 1.5 million steps in each response.
+
+**Cases.** There are 60 processes of each of seven families: lags, dominant dead time, resonant, with integrator,
+unstable, non-minimum phase and with a zero. The order goes from 1 to 4, the main time constant from 0.1 to 100, the
+static gain from 0.2 to 5 (negative in some of them), the damping ratio of the resonant ones from 0.03 to 0.5 and the dead
+time up to 6 times the main time constant (165 processes have dead time). The gain of the controller is between 10 % and
+90 % of the one that takes the loop with a P controller to the stability limit. All the ranges are in `random_process` and
+`random_case`.
+
+**Methods.** The tools simulate the loop with a second-order method (`src/shared/js/loop.js`). The reference integrates
+the process with a 4th-order Runge-Kutta method, with constant input in each step, and the controller with a first-order
+method. They share no code.
+
+**Error.** Largest difference between both curves, in % of the set-point step. The responses that exceed five set-point
+steps are considered divergent and are not compared: 38, 50 and 52 of 420.
+
+**Stability.** The reference does not observe the response. Without dead time it calculates the closed-loop poles; with
+dead time it applies the Nyquist criterion to the exact delay, next to the imaginary axis.
+
+**Results** (version 1.0.1, error in % of the step):
+
+| Tool | Compared | Median | 95 % | Maximum | Over 1 % |
+|---|---|---|---|---|---|
+| `pid-response-explorer` | 382 | 0.007 | 0.49 | 9.2 | 8 |
+| `pid-antiwindup` | 370 | 0.009 | 3.3 | 92.9 | 31 |
+| `phase-margin-response` | 368 | 0.0006 | 0.016 | 0.74 | 0 |
+
+The stability shown was correct in the 420 loops, and none of the 171 critical gains was missing. The largest errors are in
+sustained oscillations, where a small shift in time gives a large difference; 25 of the 31 cases of `pid-antiwindup` over
+1 % have the rate limit active. The reference also has its own error in those cases: with half the steps it changes by
+0.002 % in the median, 0.4 % in the 95th percentile and up to 8 %.
+
+## Comparison with MATLAB
+
+`matlab/matlab_reference.m` calculates 93 cases with the Control System Toolbox and Simulink, and
+`matlab/matlab_results.mat` holds the results obtained with R2024a (Update 2) on 25 December 2026. They are mostly the
+examples of 13 of the 15 tools (all except `frequency-response` and `laplace-3d-surface`).
+
+| Cases (`id`) | Tools | Compared | Largest difference |
+|---|---|---|---|
+| `margen_*` (16) | `nyquist-stability`, `phase-margin-response`, `bode-controller-design` | crossover, phase margin, maximum sensitivity | 0.003 %, 0.004°, 0.03 % |
+| `escalon_*` (13) | `s-plane-time-response`, `phase-margin-response`, `root-locus` | step responses | 0.0001 of a final value of 1 |
+| `rl_*`, `routh_*` (12) | `root-locus`, `routh-stability` | closed-loop poles, breakaway points, critical gains | none in the figures shown |
+| `eval_*` (5) | `angle-magnitude-conditions` | magnitude and angle | none in the figures shown |
+| `error_*` (3) | `steady-state-error` | steady-state errors | none in the figures shown |
+| `deposito_*`, `pendulo_*` (7) | `nonlinear-vs-linearized` | responses of both models | 2.4 mm, 0.08° |
+| `pid_*`, `windup_*`, `sintonia_*` (26) | `pid-response-explorer`, `pid-antiwindup`, `pid-tuning-rules` | controlled variable | 0.07 percentage points |
+| `Ms_*` (8) | `pid-tuning-rules` | maximum sensitivity | 0.03 % |
+| `conico_*` (3) | `pid-loop-simulator` | level of the conical tank | 0.24 percentage points |
+
+The real-time simulator works with a sampled controller, hence its larger difference.

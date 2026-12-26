@@ -3,6 +3,7 @@
 
     python3 tests/accuracy.py                  # 420 processes, always the same ones
     python3 tests/accuracy.py --cases 70 --seed 5 --html DIR
+    python3 tests/accuracy.py --convergence    # also repeats the reference with half the steps
 
 It needs numpy, playwright, Google Chrome (or CHROME=/path/to/chrome) and a C compiler (or CC=/path/to/cc).
 
@@ -181,7 +182,7 @@ def compile_reference(folder):
     return program
 
 
-def reference_response(program, tool, case, result):
+def reference_response(program, tool, case, result, steps=REFERENCE_STEPS):
     """Times and output of the reference for the same case and events as the result of the tool."""
     den = np.array(case['den'])
     order = len(den) - 1
@@ -203,19 +204,23 @@ def reference_response(program, tool, case, result):
             method = {'none': 0, 'clamp': 1, 'bc': 2}[case['antiWindup']]
             actuator = [case['low'] - 50, case['high'] - 50, result['rate'], method, case['tt']]
         controller = [gain, case['ti'], case['td'], 10, *weights]
-    numbers = [*process, *controller, result['end'], *events, *actuator, REFERENCE_STEPS, REFERENCE_VALUES]
+    numbers = [*process, *controller, result['end'], *events, *actuator, steps, REFERENCE_VALUES]
     text = ' '.join(f'{float(v):.17g}' for v in numbers)
     output = subprocess.run([program], input=text, capture_output=True, text=True, check=True).stdout
     y = np.array(output.split(), float)
     return np.linspace(0, result['end'], len(y)), y
 
 
-def response_error(program, tool, case, result):
-    """Largest difference with the reference, in % of the set-point step (None if the response diverges)."""
+def response_error(program, tool, case, result, convergence=False):
+    """Largest difference with the reference, in % of the set-point step (None if the response diverges).
+
+    With convergence, the reference is compared with itself, calculated with half the steps."""
     step = {'pid-response-explorer': 10, 'pid-antiwindup': 20, 'phase-margin-response': 1}[tool]
     t, y = reference_response(program, tool, case, result)
     if np.abs(y).max() > DIVERGED * step:
         return None
+    if convergence:
+        return 100 / step * np.abs(reference_response(program, tool, case, result, REFERENCE_STEPS // 2)[1] - y).max()
     values = np.array([np.nan if v is None else v for v in result['y']], float)
     return 100 / step * np.abs(np.interp(result['t'], t, y) - values).max()
 
@@ -250,6 +255,7 @@ def main():
     parser.add_argument('--cases', type=int, default=420)
     parser.add_argument('--seed', type=int, default=2027)
     parser.add_argument('--html', default=os.path.dirname(HERE), help='folder of the tools')
+    parser.add_argument('--convergence', action='store_true', help='also repeat the reference with half the steps')
     args = parser.parse_args()
 
     rng = np.random.default_rng(args.seed)
@@ -264,10 +270,15 @@ def main():
     print(f'{"Responses: error in % of the step":38s}{"compared":>9s}{"median":>9s}{"95 %":>9s}{"max":>9s}{"> 1 %":>7s}')
     with tempfile.TemporaryDirectory() as folder, ThreadPoolExecutor() as pool:
         program = compile_reference(folder)
-        for tool in list(tools)[:3]:
-            errors = pool.map(lambda pair: response_error(program, tool, *pair), zip(cases, results[tool]))
+        rows = [(tool, False) for tool in list(tools)[:3]]
+        if args.convergence:
+            rows += [(tool, True) for tool in list(tools)[:3]]
+        for tool, convergence in rows:
+            errors = pool.map(lambda pair: response_error(program, tool, *pair, convergence),
+                              zip(cases, results[tool]))
             errors = np.array([e for e in errors if e is not None])
-            print(f'{tool:38s}{len(errors):9d}{np.median(errors):9.4f}{np.percentile(errors, 95):9.3f}'
+            name = 'reference, ' + tool if convergence else tool
+            print(f'{name:38s}{len(errors):9d}{np.median(errors):9.4f}{np.percentile(errors, 95):9.3f}'
                   f'{errors.max():9.2f}{(errors > 1).sum():7d}')
 
     wrong = sum(r['stable'] != is_stable(c, c['pGain']) for c, r in zip(cases, results['phase-margin-response']))
