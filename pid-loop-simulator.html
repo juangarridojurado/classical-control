@@ -1179,7 +1179,7 @@ function draw() {
     return (v < 0 && t !== '0.0' ? '−' : '') + t;
   };
   $('read').innerHTML =
-    `<span>SP <b class="v">${f(state.SP)}</b> %</span><span>PV <b class="v">${f(state.pvm)}</b> %</span><span>OP <b class="v">${f(state.OP)}</b> %</span><span>${tr('err')} <b class="v" style="min-width:5.4ch">${f(e)}</b> %</span><b class="sat${state.mode === 'auto' && !state.noI && (state.uRaw > 100.5 || state.uRaw < -0.5) ? ' on' : ''}" style="color:var(--acc)">${tr('sat')}</b>`;
+    `<span>SP <b class="v">${f(state.SP)}</b> %</span><span>PV <b class="v">${f(state.pvm)}</b> %</span><span>OP <b class="v">${f(state.OP)}</b> %</span><span>${tr('err')} <b class="v" style="min-width:5.4ch">${f(e)}</b> %</span><b class="sat${state.mode === 'auto' && (state.uRaw > 100.5 || state.uRaw < -0.5) ? ' on' : ''}" style="color:var(--acc)">${tr('sat')}</b>`;
   $('tnow').textContent = `t = ${state.t.toFixed(1)} ${timeUnit}`;
 }
 
@@ -1203,7 +1203,7 @@ function linkControl(r, n, key, { log = false, fmt = v => +v.toPrecision(3), aft
   });
   n.addEventListener('change', () => {
     let v = parseFloat(n.value);
-    if (!Number.isFinite(v)) {
+    if (!Number.isFinite(v) || (log && v <= 0)) {
       n.value = fmt(state[key]);
       return;
     }
@@ -1508,6 +1508,24 @@ redrawOnResize([$('c1')], draw);
     if (box) showFormula(box, FORMULA_BOXES[id]);
   });
 })();
+</script>
+<script>
+// ---------------------------------------------------------------- shared/js/limits.js
+// Number boxes with min or max: a typed value (or one that comes in a link) out of the range changes to
+// the nearest limit before the tool reads it. The tools still reject by themselves the values that are not
+// valid inside the range, such as K = 0.
+document.querySelector('main').addEventListener('change', event => {
+  const box = event.target;
+  if (box.type !== 'number' || box.value === '') return;
+  const value = parseFloat(box.value);
+  if (value <= 0 && +box.min > 0 && box.max === '') return;      // the tool goes back to the previous value
+  let limited = value;
+  if (box.min !== '') limited = Math.max(limited, +box.min);
+  if (box.max !== '') limited = Math.min(limited, +box.max);
+  if (limited === value) return;
+  box.value = limited;
+  box.dispatchEvent(new Event('input', { bubbles: true }));
+}, true);
 </script>
 <script>
 // ---------------------------------------------------------------- shared/js/help.js
@@ -2423,9 +2441,12 @@ return {QRCode:req('index'),EC:req('QRErrorCorrectLevel')}})();
 // holds the controls that differ from their initial value (?id=value). In a group of buttons with
 // aria-pressed, '@id of the group' is the index of the pressed one. For this reason the ids of the
 // controls must not change: the links already shared would stop working.
+// An example changes other controls, so a control may need to be saved even with its initial value: the
+// one that the example would give is kept in 'defaults'.
 (function () {
   const main = document.querySelector('main');
   let initial = {};                                    // values of the controls when the page opens
+  const defaults = {};                                 // values given to the controls by the last example or G(s)
   const byId = id => document.getElementById(id);
 
   const controls = () => [...main.querySelectorAll('input[id],select[id],textarea[id]')]
@@ -2447,10 +2468,32 @@ return {QRCode:req('index'),EC:req('QRErrorCorrectLevel')}})();
     return values;
   }
 
+  // Changes made by an example, a process or a new G(s) in the other controls. The first listener runs
+  // before those of the tool and the second one after them.
+  const setsOthers = event => event.type === 'click' ? !!event.target.closest('#ej button, #cAp')
+    : event.target.tagName === 'SELECT' || isText(event.target);
+  let before = null;
+  for (const type of ['change', 'click']) {
+    main.addEventListener(type, event => { before = setsOthers(event) ? readControls() : null; }, true);
+    main.addEventListener(type, event => {
+      if (!before || !setsOthers(event)) return;
+      const after = readControls();
+      for (const key in after) if (after[key] !== before[key]) defaults[key] = after[key];
+      before = null;
+    });
+  }
+
   /** Address of the page with the current settings. */
   function currentUrl() {
     const query = new URLSearchParams(), values = readControls();
-    for (const key in values) if (initial[key] !== values[key]) query.set(key, values[key]);
+    for (const key in values) {
+      if (initial[key] !== values[key] || (key in defaults && defaults[key] !== values[key])) query.set(key, values[key]);
+    }
+    // a group that switches on another one (data-switch) needs its state too, also when it is off
+    main.querySelectorAll('[data-switch]').forEach(group => {
+      const key = '@' + group.dataset.switch;
+      if (query.has('@' + group.id) && !(key in values)) query.set(key, 'off');
+    });
     const text = query.toString();
     return location.href.split('#')[0].split('?')[0] + (text ? '?' + text : '');
   }
@@ -2470,11 +2513,27 @@ return {QRCode:req('index'),EC:req('QRErrorCorrectLevel')}})();
     const setAndFire = (e, value) => { e.value = value; fire(e, 'input'); fire(e, 'change'); };
     each(e => isText(e) || e.type === 'number', (e, value) => { e.value = value; });
     each(isText, setAndFire);
-    each(e => e.tagName === 'SELECT', (e, value) => { if (e.value !== value) { e.value = value; fire(e, 'change'); } });
+    // lists: first all the values, because a tool may read several of them together; then the events; and
+    // at the end those that another list has changed (a process can change the options of the time window)
+    const isList = e => e.tagName === 'SELECT';
+    const choose = (e, value) => {
+      const change = e.value !== value && [].some.call(e.options, option => option.value === value);
+      if (change) e.value = value;
+      return change;
+    };
+    const chosen = [];
+    each(isList, (e, value) => { if (choose(e, value)) chosen.push([e, value]); });
+    chosen.forEach(([e, value]) => { choose(e, value); fire(e, 'change'); });
+    each(isList, (e, value) => { if (choose(e, value)) fire(e, 'change'); });
     pairs.forEach(([key, value]) => {
       if (key.charAt(0) !== '@') return;
       const group = byId(key.slice(1)), button = group && group.children[+value];
       if (button && button.getAttribute('aria-pressed') !== 'true') button.click();
+    });
+    pairs.forEach(([key, value]) => {
+      const pressed = value === 'off' && key.charAt(0) === '@' && byId(key.slice(1)) &&
+        byId(key.slice(1)).querySelector('[aria-pressed="true"]');
+      if (pressed) pressed.click();
     });
     each(isToggle, (e, value) => { if (e.checked !== (value === '1')) e.click(); });
     each(e => e.type === 'number', setAndFire);

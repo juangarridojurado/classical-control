@@ -174,41 +174,43 @@ function simulate(Tend) {
   return out;
 }
 
-/** Overshoot, peak, rise and settling times of a step response. */
+/** Overshoot, peak, rise and settling times of a step response, relative to its final value (positive or negative). */
 function stepMetrics(d) {
-  const n = d.length - 1;
-  const yf = state.G.fin;
+  const n = d.length - 1,
+    yf = state.G.fin;
+  if (!Number.isFinite(yf) || Math.abs(yf) < 1e-9) return { Mp: null, tp: null, tr100: null, tr1090: null, ts: null };
+  const z = d.map(([t, y]) => [t, y / yf]);
   let mx = -Infinity,
     tp = 0;
-  for (const [t, y] of d)
+  for (const [t, y] of z)
     if (y > mx) {
       mx = y;
       tp = t;
     }
   const cross = v => {
-    for (let i = 1; i < d.length; i++)
-      if (d[i][1] >= v && d[i - 1][1] < v) {
-        const [t0, y0] = d[i - 1],
-          [t1, y1] = d[i];
+    for (let i = 1; i < z.length; i++)
+      if (z[i][1] >= v && z[i - 1][1] < v) {
+        const [t0, y0] = z[i - 1],
+          [t1, y1] = z[i];
         return t0 + ((v - y0) / (y1 - y0)) * (t1 - t0);
       }
     return null;
   };
-  const t100 = cross(yf),
-    t10 = cross(0.1 * yf),
-    t90 = cross(0.9 * yf);
+  const t100 = cross(1),
+    t10 = cross(0.1),
+    t90 = cross(0.9);
   let j = -1;
   for (let i = n; i >= 0; i--)
-    if (Math.abs(d[i][1] - yf) > 0.02 * Math.abs(yf)) {
+    if (Math.abs(z[i][1] - 1) > 0.02) {
       j = i;
       break;
     }
   return {
-    Mp: mx > yf * 1.0005 ? (mx / yf - 1) * 100 : 0,
-    tp: mx > yf * 1.0005 ? tp : null,
+    Mp: mx > 1.0005 ? (mx - 1) * 100 : 0,
+    tp: mx > 1.0005 ? tp : null,
     tr100: t100,
     tr1090: t10 != null && t90 != null ? t90 - t10 : null,
-    ts: j < n ? (j < 0 ? 0 : d[j + 1][0]) : null
+    ts: j < n ? (j < 0 ? 0 : z[j + 1][0]) : null
   };
 }
 

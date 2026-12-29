@@ -389,7 +389,7 @@ function draw() {
     return (v < 0 && t !== '0.0' ? '−' : '') + t;
   };
   $('read').innerHTML =
-    `<span>SP <b class="v">${f(state.SP)}</b> %</span><span>PV <b class="v">${f(state.pvm)}</b> %</span><span>OP <b class="v">${f(state.OP)}</b> %</span><span>${tr('err')} <b class="v" style="min-width:5.4ch">${f(e)}</b> %</span><b class="sat${state.mode === 'auto' && !state.noI && (state.uRaw > 100.5 || state.uRaw < -0.5) ? ' on' : ''}" style="color:var(--acc)">${tr('sat')}</b>`;
+    `<span>SP <b class="v">${f(state.SP)}</b> %</span><span>PV <b class="v">${f(state.pvm)}</b> %</span><span>OP <b class="v">${f(state.OP)}</b> %</span><span>${tr('err')} <b class="v" style="min-width:5.4ch">${f(e)}</b> %</span><b class="sat${state.mode === 'auto' && (state.uRaw > 100.5 || state.uRaw < -0.5) ? ' on' : ''}" style="color:var(--acc)">${tr('sat')}</b>`;
   $('tnow').textContent = `t = ${state.t.toFixed(1)} ${timeUnit}`;
 }
 
@@ -413,7 +413,7 @@ function linkControl(r, n, key, { log = false, fmt = v => +v.toPrecision(3), aft
   });
   n.addEventListener('change', () => {
     let v = parseFloat(n.value);
-    if (!Number.isFinite(v)) {
+    if (!Number.isFinite(v) || (log && v <= 0)) {
       n.value = fmt(state[key]);
       return;
     }

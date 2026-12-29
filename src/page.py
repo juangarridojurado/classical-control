@@ -187,7 +187,7 @@ def build_page(name, diagram=None):
     if has_formula:
         scripts.append(read('shared', 'js', 'formula.js'))
     if is_tool:
-        scripts += [read('shared', 'js', 'help.js'), read('shared', 'js', 'qrlib.min.js').rstrip() + '\n' + read('shared', 'js', 'share.js')]
+        scripts += [read('shared', 'js', 'limits.js'), read('shared', 'js', 'help.js'), read('shared', 'js', 'qrlib.min.js').rstrip() + '\n' + read('shared', 'js', 'share.js')]
     scripts.append(read('shared', 'js', 'stats.js'))
     for script in scripts:
         assert '</script' not in script

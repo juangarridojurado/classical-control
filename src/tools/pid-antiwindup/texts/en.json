@@ -53,9 +53,9 @@
       "Turn on anti-windup and choose the method. Conditional integration (<i>clamping</i>) freezes the integral while the OP is limited and the error would push it further into the limit. Back-calculation (tracking) feeds back the difference between the applied and the requested OP: dI/dt = (K<sub>P</sub>/T<sub>I</sub>)·e + (OP − u)/T<sub>t</sub>; a small T<sub>t</sub> unloads the integral faster."
     ],
     "tasks": [
-      "With anti-windup off, make a large set-point step: the PV overshoots a lot and takes long to come back even though the OP is already saturated.",
-      "Turn on «OP requested by the controller» in the legend. While the real OP is at the limit, the requested OP keeps growing far beyond it, because of the integral action. When the PV crosses the set point, the controller has to «undo» all that excess before the OP leaves the limit: that is windup.",
-      "Turn on anti-windup with conditional integration and compare: the requested OP no longer moves away from the limit and the PV barely overshoots.",
+      "With anti-windup off, make a large set-point step. If the PV can reach the set point, it overshoots more than it should, because the OP is slow to leave the limit. If it cannot (for example, with a low max. OP), the delay appears when the set point returns.",
+      "Turn on «OP requested by the controller» in the legend. While the real OP is at the limit, the requested OP keeps growing far beyond it, because of the integral action. When the error changes sign, the controller has to «undo» all that excess before the OP leaves the limit: that is windup.",
+      "Turn on anti-windup with conditional integration and compare: the requested OP no longer moves away from the limit and the OP leaves it much earlier. How does the PV change?",
       "With back-calculation, move T<sub>t</sub> from very small to very large: when does it look like having no anti-windup?",
       "Limit the OP rate of change and compare the OP requested by the controller with the one reaching the actuator."
     ]

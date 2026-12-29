@@ -579,7 +579,7 @@ function loadExample(k) {
   $('gin').value = e[1];
   state.Ld = e[2];
   $('nLd').value = e[2];
-  state.unit = e[3];
+  state.unit = $('un').value = e[3];
   setGain(e[4]);
   setIntegralTime(e[5]);
   setDerivativeTime(0);
@@ -595,12 +595,19 @@ $('gin').addEventListener('change', () => {
   state.ej = null;
   setG();
 });
+// time unit of the example, in a hidden list, so that the Share button keeps it for a G(s) typed by the user
+$('un').addEventListener('change', e => {
+  state.unit = e.target.value;
+  updateControls();
+  draw();
+});
 $('nLd').addEventListener('change', () => {
   const v = parseFloat($('nLd').value);
   if (!(v >= 0)) {
     $('nLd').value = state.Ld;
     return;
   }
+  if (v === state.Ld) return;
   state.Ld = v;
   state.ej = null;
   setG();

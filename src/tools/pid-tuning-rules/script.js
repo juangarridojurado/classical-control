@@ -227,19 +227,19 @@ function closedLoop(p) {
   return r;
 }
 
-/** Maximum sensitivity Ms = max |1/(1 + C·G)|, with the real process and a PID with derivative filter N = 10. */
+/**
+ * Maximum sensitivity Ms = max |1/(1 + C·G)|, with the real process and a PID with derivative filter N = 10. Returns
+ * null if the closed loop is unstable (Nyquist criterion; the processes are stable).
+ */
 function maxSensitivity(p) {
   const P = PROCESSES[state.proc],
     [Kp, Ti, Td] = p,
     N = 10,
-    K = Math.abs(P.K);
-  let best = 0;
-  const Ts = [].concat(P.T),
-    wmax = 200 / Math.min(...Ts.concat([P.L || 1]));
-  for (let i = 0; i <= 1600; i++) {
-    const w = 1e-4 * Math.pow(wmax / 1e-4, i / 1600);
-    let gr = K * Math.cos(-w * P.L),
-      gi = K * Math.sin(-w * P.L);
+    Ts = [].concat(P.T);
+  /** 1 + C·G at the frequency w: [real, imaginary]. */
+  const returnDifference = w => {
+    let gr = P.K * Math.cos(-w * P.L),
+      gi = P.K * Math.sin(-w * P.L);
     for (const T of Ts) {
       const d = 1 + w * w * T * T,
         ar = 1 / d,
@@ -256,12 +256,40 @@ function maxSensitivity(p) {
       cr += (Kp * Td * w * w * a) / d;
       ci += (Kp * Td * w) / d;
     }
-    const lr = 1 + cr * gr - ci * gi,
-      li = cr * gi + ci * gr,
-      m = 1 / Math.hypot(lr, li);
-    if (m > best) best = m;
+    return [1 + cr * gr - ci * gi, cr * gi + ci * gr];
+  };
+  const sensitivity = w => 1 / Math.hypot(...returnDifference(w));
+  const points = 1600,
+    wmin = 1e-4,
+    ratio = 200 / Math.min(...Ts.concat([P.L || 1])) / wmin,
+    frequency = i => wmin * Math.pow(ratio, i / points);
+  let best = 0,
+    peak = 0,
+    turn = 0, // angle turned by 1 + C·G
+    last = null;
+  for (let i = 0; i <= points; i++) {
+    const [re, im] = returnDifference(frequency(i)),
+      m = 1 / Math.hypot(re, im),
+      angle = Math.atan2(im, re);
+    if (last !== null) turn += Math.atan2(Math.sin(angle - last), Math.cos(angle - last));
+    last = angle;
+    if (m > best) {
+      best = m;
+      peak = i;
+    }
   }
-  return best;
+  // in a stable loop it turns 90° with integral action and 0° without it
+  if (Math.abs(turn - (Ti ? Math.PI / 2 : 0)) > 0.5) return null;
+  // refine the maximum between the neighbouring points
+  let a = Math.log(frequency(Math.max(0, peak - 1))),
+    b = Math.log(frequency(Math.min(points, peak + 1)));
+  for (let i = 0; i < 40; i++) {
+    const m1 = a + (b - a) / 3,
+      m2 = b - (b - a) / 3;
+    if (sensitivity(Math.exp(m1)) < sensitivity(Math.exp(m2))) a = m1;
+    else b = m2;
+  }
+  return Math.max(best, sensitivity(Math.exp((a + b) / 2)));
 }
 
 // ---------- drawing
@@ -727,7 +755,7 @@ function ruleName(r) {
 
 /** HTML of a box of the user's controller. The ids of this table are used in the links of the Share button. */
 const userInput = (k, v) =>
-  `<input type="number" class="myv" id="my-${k}" data-my="${k}" step="any" ${state.my.on ? '' : 'disabled'} value="${Number.isFinite(v) ? v : ''}">`;
+  `<input type="number" class="myv" id="my-${k}" data-my="${k}" step="any" ${k === 'K' ? '' : 'min="0"'} ${state.my.on ? '' : 'disabled'} value="${Number.isFinite(v) ? v : ''}">`;
 
 /** Table of controllers. */
 function updateTuningTable() {
@@ -1061,6 +1089,13 @@ $('tb').addEventListener('input', e => {
   if (!k) return;
   state.my[k] = parseFloat(e.target.value);
   drawClosedLoop();
+});
+// without integral action the box of TI is empty
+$('tb').addEventListener('change', e => {
+  if (e.target.dataset.my === 'Ti' && !(parseFloat(e.target.value) > 0)) {
+    e.target.value = '';
+    state.my.Ti = NaN;
+  }
 });
 $('leg2').addEventListener('change', e => {
   const k = e.target.dataset.lr;

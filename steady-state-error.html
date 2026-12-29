@@ -375,9 +375,9 @@ small {
 </div></footer>
 <script>
 var I18N = {
-es: {"ft_uni": "Universidad de Córdoba", "ft_lic": "Código bajo licencia MIT", "ft_all": "Todas las herramientas", "ft_code": "Código y cómo citar", "shT": "Compartir este caso: enlace y QR", "shI": "Este enlace abre la herramienta con los valores que tienes ahora. Pégalo en tus transparencias o apuntes, o descarga el QR.", "shC": "Copiar enlace", "shOk": "Copiado ✓", "shP": "Descargar QR (PNG)", "shS": "Descargar QR (SVG)", "shN": "Se guardan los valores de los controles: casillas, cursores, listas y botones. Lo que se arrastra con el ratón solo se guarda si queda reflejado en algún control.", "hlpT": "Ayuda: objetivo, cómo se usa y qué probar", "eInv": "Expresión no válida", "eExp": "Exponente no válido", "eInc": "Expresión incompleta", "ePar": "Falta un paréntesis", "eSym": "Símbolo inesperado: ", "eEnd": "Sobra algo al final", "eDen": "Denominador nulo", "eNum": "Numerador nulo", "eProp": "G(s) debe ser propia (grado del numerador ≤ grado del denominador)", "eOrd": "Como mucho, orden 8", "ePole": "G(s) necesita al menos un polo", "title": "Errores en régimen permanente", "h1": "Errores en régimen permanente", "sub": "Elige la entrada de referencia y el tipo del sistema y mira cuánto error queda cuando la respuesta se asienta. Compara lo que se mide en la simulación con las constantes de error K<sub>p</sub>, K<sub>v</sub> y K<sub>a</sub>.", "c1a": "Referencia y salida", "eT": "Error e(t) = r(t) − y(t)", "tabT": "Error en régimen permanente ante la referencia, según el tipo y la entrada", "sys": "Sistema", "loop": "Lazo cerrado con realimentación unitaria y la ganancia K en serie con G(s).", "inp": "Entrada", "i0": "Escalón", "i1": "Rampa", "i2": "Parábola", "kT": "Constantes de error", "et0": "Tipo 0", "et1": "Tipo 1", "et2": "Tipo 2", "typ": "Tipo", "oneInt": "un integrador", "noInt": "sin integradores", "lim": "lím", "nInt": "{n} integradores", "typNeg": "Tipo negativo: G(s) tiene más ceros que polos en s = 0", "unst": "El lazo cerrado es inestable con este K: el error en régimen permanente no tiene sentido.", "lr": "Referencia r(t)", "ly": "Salida y(t)", "mFin": "Medido en la simulación: e({t} s) = {v}", "mGrow": "Medido en la simulación: e({t} s) = {v}; el error crece sin límite", "mUnst": "Sin valor medido: la respuesta diverge.", "eTyp": "Como mucho, tipo 3", "zoom": "Ampliación: t de {a} a {b} s", "help": "<div><h3>Objetivo</h3><p>Ver cuánto error queda en régimen permanente ante escalón, rampa y parábola según el tipo del sistema, y relacionarlo con las constantes K<sub>p</sub>, K<sub>v</sub> y K<sub>a</sub>. Solo trata el error ante cambios en la referencia. Ante una perturbación (por ejemplo, una carga en escalón), el error no depende del tipo del lazo, sino de dónde entra la perturbación y de los integradores que haya antes de ese punto, en el controlador. Puedes verlo en «Respuesta de un lazo PID».</p></div><div><h3>Cómo se usa</h3><ol><li>Elige un sistema de tipo 0, 1 o 2, o escribe G(s).</li><li>Elige la entrada (escalón, rampa o parábola) y su amplitud A.</li><li>Mueve K y mira la salida, el error y su valor final.</li><li>Compara la fórmula con el error medido y busca la casilla en la tabla tipo × entrada.</li></ol></div><div><h3>Prueba esto</h3><ul><li>Con tipo 0 y escalón, sube K: el error baja, pero nunca llega a cero.</li><li>Con tipo 0 y rampa, el error crece sin límite; pasa a tipo 1 y se queda en un valor finito.</li><li>Con tipo 2 y parábola, mira en la lupa la separación constante entre referencia y salida.</li><li>Sube mucho K en un sistema con tres polos: ¿qué pasa con el error cuando el lazo se hace inestable?</li></ul></div><div class=\"refs\"><h3>Para saber más</h3><ul lang=\"en\"><li>Nise, N. S. (2015). <i>Control systems engineering</i> (7th ed., Chapter 7). Wiley.</li><li>Ogata, K. (2010). <i>Modern control engineering</i> (5th ed., Chapter 5). Pearson.</li></ul></div>"},
-en: {"ft_uni": "University of Córdoba", "ft_lic": "Code under the MIT license", "ft_all": "All the tools", "ft_code": "Code and how to cite", "shT": "Share this case: link and QR code", "shI": "This link opens the tool with your current values. Paste it into your slides or notes, or download the QR code.", "shC": "Copy link", "shOk": "Copied ✓", "shP": "Download QR (PNG)", "shS": "Download QR (SVG)", "shN": "The values of the controls are saved: boxes, sliders, lists and buttons. Anything dragged with the mouse is only saved if it is reflected in some control.", "hlpT": "Help: purpose, how to use it and what to try", "eInv": "Invalid expression", "eExp": "Invalid exponent", "eInc": "Incomplete expression", "ePar": "Missing parenthesis", "eSym": "Unexpected symbol: ", "eEnd": "Unexpected text at the end", "eDen": "Zero denominator", "eNum": "Zero numerator", "eProp": "G(s) must be proper (numerator degree ≤ denominator degree)", "eOrd": "At most order 8", "ePole": "G(s) needs at least one pole", "title": "Steady-state error", "h1": "Steady-state error", "sub": "Choose the reference input and the system type and see how much error remains once the response settles. Compare what is measured in the simulation with the error constants K<sub>p</sub>, K<sub>v</sub> and K<sub>a</sub>.", "c1a": "Reference and output", "eT": "Error e(t) = r(t) − y(t)", "tabT": "Steady-state error to the reference, by system type and input", "sys": "System", "loop": "Closed loop with unity feedback and the gain K in series with G(s).", "inp": "Input", "i0": "Step", "i1": "Ramp", "i2": "Parabola", "kT": "Error constants", "et0": "Type 0", "et1": "Type 1", "et2": "Type 2", "typ": "Type", "oneInt": "one integrator", "noInt": "no integrators", "lim": "lim", "nInt": "{n} integrators", "typNeg": "Negative type: G(s) has more zeros than poles at s = 0", "unst": "The closed loop is unstable with this K: the steady-state error is meaningless.", "lr": "Reference r(t)", "ly": "Output y(t)", "mFin": "Measured in the simulation: e({t} s) = {v}", "mGrow": "Measured in the simulation: e({t} s) = {v}; the error grows without bound", "mUnst": "No measured value: the response diverges.", "eTyp": "At most type 3", "zoom": "Zoom: t from {a} to {b} s", "help": "<div><h3>Purpose</h3><p>See how much error remains in steady state for step, ramp and parabola inputs according to the system type, and relate it to the constants K<sub>p</sub>, K<sub>v</sub> and K<sub>a</sub>. It only covers the error to changes in the reference. For a disturbance (for example, a step load), the error does not depend on the loop type, but on where the disturbance enters and on the integrators before that point, in the controller. You can see it in «PID loop response».</p></div><div><h3>How to use it</h3><ol><li>Choose a type 0, 1 or 2 system, or type G(s).</li><li>Choose the input (step, ramp or parabola) and its amplitude A.</li><li>Move K and watch the output, the error and its final value.</li><li>Compare the formula with the measured error and find the cell in the type × input table.</li></ol></div><div><h3>Try this</h3><ul><li>With type 0 and a step, raise K: the error decreases but never reaches zero.</li><li>With type 0 and a ramp, the error grows without bound; switch to type 1 and it settles to a finite value.</li><li>With type 2 and a parabola, look in the zoom at the constant gap between reference and output.</li><li>Raise K a lot in a three-pole system: what happens to the error when the loop becomes unstable?</li></ul></div><div class=\"refs\"><h3>Further reading</h3><ul lang=\"en\"><li>Nise, N. S. (2015). <i>Control systems engineering</i> (7th ed., Chapter 7). Wiley.</li><li>Ogata, K. (2010). <i>Modern control engineering</i> (5th ed., Chapter 5). Pearson.</li></ul></div>"},
-zh: {"ft_uni": "科尔多瓦大学（西班牙）", "ft_lic": "代码采用 MIT 许可证", "ft_all": "全部工具", "ft_code": "源代码与引用方式", "shT": "分享当前案例：链接和二维码", "shI": "此链接会以你当前的参数打开本工具。可以把它粘贴到幻灯片或讲义中，也可以下载二维码。", "shC": "复制链接", "shOk": "已复制 ✓", "shP": "下载二维码 (PNG)", "shS": "下载二维码 (SVG)", "shN": "保存的是各控件的数值：输入框、滑块、下拉列表和按钮。用鼠标拖动的内容只有反映在某个控件上时才会被保存。", "hlpT": "帮助：目的、用法和可以尝试的内容", "eInv": "表达式无效", "eExp": "指数无效", "eInc": "表达式不完整", "ePar": "缺少括号", "eSym": "意外的符号：", "eEnd": "末尾有多余内容", "eDen": "分母为零", "eNum": "分子为零", "eProp": "G(s) 必须是真有理函数（分子阶次 ≤ 分母阶次）", "eOrd": "最多 8 阶", "ePole": "G(s) 至少需要一个极点", "title": "稳态误差", "h1": "稳态误差", "sub": "选择参考输入和系统型别，看看响应稳定后还剩多少误差。把仿真中测得的结果与误差常数 K<sub>p</sub>、K<sub>v</sub> 和 K<sub>a</sub> 进行比较。", "c1a": "参考输入与输出", "eT": "误差 e(t) = r(t) − y(t)", "tabT": "参考输入下按系统型别和输入分类的稳态误差", "sys": "系统", "loop": "单位反馈闭环，增益 K 与 G(s) 串联。", "inp": "输入", "i0": "阶跃", "i1": "斜坡", "i2": "抛物线", "kT": "误差常数", "et0": "0 型", "et1": "I 型", "et2": "II 型", "typ": "型别", "oneInt": "一个积分环节", "noInt": "没有积分环节", "lim": "lim", "nInt": "{n} 个积分环节", "typNeg": "型别为负：G(s) 在 s = 0 处的零点多于极点", "unst": "该 K 值下闭环不稳定：稳态误差没有意义。", "lr": "参考输入 r(t)", "ly": "输出 y(t)", "mFin": "仿真实测：e({t} s) = {v}", "mGrow": "仿真实测：e({t} s) = {v}；误差无限增大", "mUnst": "没有实测值：响应发散。", "eTyp": "最多 III 型", "zoom": "放大：t 从 {a} 到 {b} s", "help": "<div><h3>目的</h3><p>根据系统型别，看看阶跃、斜坡和抛物线输入下稳态还剩多少误差，并把它与常数 K<sub>p</sub>、K<sub>v</sub> 和 K<sub>a</sub> 联系起来。本工具只讨论参考输入变化引起的误差。对于扰动（例如阶跃负载），误差与回路的型别无关，而取决于扰动从何处进入以及该点之前（控制器中）有多少积分环节；可在「PID 回路响应」工具中观察。</p></div><div><h3>用法</h3><ol><li>选择 0 型、I 型或 II 型系统，或输入 G(s)。</li><li>选择输入（阶跃、斜坡或抛物线）及其幅值 A。</li><li>移动 K，观察输出、误差及其终值。</li><li>比较公式与实测误差，并在「型别 × 输入」表中找到对应的格子。</li></ol></div><div><h3>试一试</h3><ul><li>0 型系统加阶跃输入时增大 K：误差减小，但永远不会为零。</li><li>0 型系统加斜坡输入时误差无限增大；换成 I 型，误差稳定在一个有限值。</li><li>II 型系统加抛物线输入时，在放大图中观察参考输入与输出之间的恒定差距。</li><li>在三极点系统中把 K 增得很大：回路不稳定时误差会怎样？</li></ul></div><div class=\"refs\"><h3>延伸阅读</h3><ul lang=\"en\"><li>Nise, N. S. (2015). <i>Control systems engineering</i> (7th ed., Chapter 7). Wiley.</li><li>Ogata, K. (2010). <i>Modern control engineering</i> (5th ed., Chapter 5). Pearson.</li></ul></div>"}
+es: {"ft_uni": "Universidad de Córdoba", "ft_lic": "Código bajo licencia MIT", "ft_all": "Todas las herramientas", "ft_code": "Código y cómo citar", "shT": "Compartir este caso: enlace y QR", "shI": "Este enlace abre la herramienta con los valores que tienes ahora. Pégalo en tus transparencias o apuntes, o descarga el QR.", "shC": "Copiar enlace", "shOk": "Copiado ✓", "shP": "Descargar QR (PNG)", "shS": "Descargar QR (SVG)", "shN": "Se guardan los valores de los controles: casillas, cursores, listas y botones. Lo que se arrastra con el ratón solo se guarda si queda reflejado en algún control.", "hlpT": "Ayuda: objetivo, cómo se usa y qué probar", "eInv": "Expresión no válida", "eExp": "Exponente no válido", "eInc": "Expresión incompleta", "ePar": "Falta un paréntesis", "eSym": "Símbolo inesperado: ", "eEnd": "Sobra algo al final", "eDen": "Denominador nulo", "eNum": "Numerador nulo", "eProp": "G(s) debe ser propia (grado del numerador ≤ grado del denominador)", "eOrd": "Como mucho, orden 8", "ePole": "G(s) necesita al menos un polo", "title": "Errores en régimen permanente", "h1": "Errores en régimen permanente", "sub": "Elige la entrada de referencia y el tipo del sistema y mira cuánto error queda cuando la respuesta se asienta. Compara lo que se mide en la simulación con las constantes de error K<sub>p</sub>, K<sub>v</sub> y K<sub>a</sub>.", "c1a": "Referencia y salida", "eT": "Error e(t) = r(t) − y(t)", "tabT": "Error en régimen permanente ante la referencia, según el tipo y la entrada", "sys": "Sistema", "loop": "Lazo cerrado con realimentación unitaria y la ganancia K en serie con G(s).", "inp": "Entrada", "i0": "Escalón", "i1": "Rampa", "i2": "Parábola", "kT": "Constantes de error", "et0": "Tipo 0", "et1": "Tipo 1", "et2": "Tipo 2", "typ": "Tipo", "oneInt": "un integrador", "noInt": "sin integradores", "lim": "lím", "nInt": "{n} integradores", "typNeg": "Tipo negativo: G(s) tiene más ceros que polos en s = 0", "unst": "El lazo cerrado no es estable con este K: el error en régimen permanente no tiene sentido.", "lr": "Referencia r(t)", "ly": "Salida y(t)", "mFin": "Medido en la simulación: e({t} s) = {v}", "mGrow": "Medido en la simulación: e({t} s) = {v}; el error crece sin límite", "mUnst": "Sin valor medido: el error no converge (crece o sigue oscilando).", "eTyp": "Como mucho, tipo 3", "zoom": "Ampliación: t de {a} a {b} s", "help": "<div><h3>Objetivo</h3><p>Ver cuánto error queda en régimen permanente ante escalón, rampa y parábola según el tipo del sistema, y relacionarlo con las constantes K<sub>p</sub>, K<sub>v</sub> y K<sub>a</sub>. Solo trata el error ante cambios en la referencia. Ante una perturbación (por ejemplo, una carga en escalón), el error no depende del tipo del lazo, sino de dónde entra la perturbación y de los integradores que haya antes de ese punto, en el controlador. Puedes verlo en «Respuesta de un lazo PID».</p></div><div><h3>Cómo se usa</h3><ol><li>Elige un sistema de tipo 0, 1 o 2, o escribe G(s).</li><li>Elige la entrada (escalón, rampa o parábola) y su amplitud A.</li><li>Mueve K y mira la salida, el error y su valor final.</li><li>Compara la fórmula con el error medido y busca la casilla en la tabla tipo × entrada.</li></ol></div><div><h3>Prueba esto</h3><ul><li>Con tipo 0 y escalón, sube K: el error baja, pero nunca llega a cero.</li><li>Con tipo 0 y rampa, el error crece sin límite; pasa a tipo 1 y se queda en un valor finito.</li><li>Con tipo 2 y parábola, mira en la lupa la separación constante entre referencia y salida.</li><li>Sube mucho K en un sistema con tres polos: ¿qué pasa con el error cuando el lazo se hace inestable?</li></ul></div><div class=\"refs\"><h3>Para saber más</h3><ul lang=\"en\"><li>Nise, N. S. (2015). <i>Control systems engineering</i> (7th ed., Chapter 7). Wiley.</li><li>Ogata, K. (2010). <i>Modern control engineering</i> (5th ed., Chapter 5). Pearson.</li></ul></div>"},
+en: {"ft_uni": "University of Córdoba", "ft_lic": "Code under the MIT license", "ft_all": "All the tools", "ft_code": "Code and how to cite", "shT": "Share this case: link and QR code", "shI": "This link opens the tool with your current values. Paste it into your slides or notes, or download the QR code.", "shC": "Copy link", "shOk": "Copied ✓", "shP": "Download QR (PNG)", "shS": "Download QR (SVG)", "shN": "The values of the controls are saved: boxes, sliders, lists and buttons. Anything dragged with the mouse is only saved if it is reflected in some control.", "hlpT": "Help: purpose, how to use it and what to try", "eInv": "Invalid expression", "eExp": "Invalid exponent", "eInc": "Incomplete expression", "ePar": "Missing parenthesis", "eSym": "Unexpected symbol: ", "eEnd": "Unexpected text at the end", "eDen": "Zero denominator", "eNum": "Zero numerator", "eProp": "G(s) must be proper (numerator degree ≤ denominator degree)", "eOrd": "At most order 8", "ePole": "G(s) needs at least one pole", "title": "Steady-state error", "h1": "Steady-state error", "sub": "Choose the reference input and the system type and see how much error remains once the response settles. Compare what is measured in the simulation with the error constants K<sub>p</sub>, K<sub>v</sub> and K<sub>a</sub>.", "c1a": "Reference and output", "eT": "Error e(t) = r(t) − y(t)", "tabT": "Steady-state error to the reference, by system type and input", "sys": "System", "loop": "Closed loop with unity feedback and the gain K in series with G(s).", "inp": "Input", "i0": "Step", "i1": "Ramp", "i2": "Parabola", "kT": "Error constants", "et0": "Type 0", "et1": "Type 1", "et2": "Type 2", "typ": "Type", "oneInt": "one integrator", "noInt": "no integrators", "lim": "lim", "nInt": "{n} integrators", "typNeg": "Negative type: G(s) has more zeros than poles at s = 0", "unst": "The closed loop is not stable with this K: the steady-state error is meaningless.", "lr": "Reference r(t)", "ly": "Output y(t)", "mFin": "Measured in the simulation: e({t} s) = {v}", "mGrow": "Measured in the simulation: e({t} s) = {v}; the error grows without bound", "mUnst": "No measured value: the error does not converge (it grows or keeps oscillating).", "eTyp": "At most type 3", "zoom": "Zoom: t from {a} to {b} s", "help": "<div><h3>Purpose</h3><p>See how much error remains in steady state for step, ramp and parabola inputs according to the system type, and relate it to the constants K<sub>p</sub>, K<sub>v</sub> and K<sub>a</sub>. It only covers the error to changes in the reference. For a disturbance (for example, a step load), the error does not depend on the loop type, but on where the disturbance enters and on the integrators before that point, in the controller. You can see it in «PID loop response».</p></div><div><h3>How to use it</h3><ol><li>Choose a type 0, 1 or 2 system, or type G(s).</li><li>Choose the input (step, ramp or parabola) and its amplitude A.</li><li>Move K and watch the output, the error and its final value.</li><li>Compare the formula with the measured error and find the cell in the type × input table.</li></ol></div><div><h3>Try this</h3><ul><li>With type 0 and a step, raise K: the error decreases but never reaches zero.</li><li>With type 0 and a ramp, the error grows without bound; switch to type 1 and it settles to a finite value.</li><li>With type 2 and a parabola, look in the zoom at the constant gap between reference and output.</li><li>Raise K a lot in a three-pole system: what happens to the error when the loop becomes unstable?</li></ul></div><div class=\"refs\"><h3>Further reading</h3><ul lang=\"en\"><li>Nise, N. S. (2015). <i>Control systems engineering</i> (7th ed., Chapter 7). Wiley.</li><li>Ogata, K. (2010). <i>Modern control engineering</i> (5th ed., Chapter 5). Pearson.</li></ul></div>"},
+zh: {"ft_uni": "科尔多瓦大学（西班牙）", "ft_lic": "代码采用 MIT 许可证", "ft_all": "全部工具", "ft_code": "源代码与引用方式", "shT": "分享当前案例：链接和二维码", "shI": "此链接会以你当前的参数打开本工具。可以把它粘贴到幻灯片或讲义中，也可以下载二维码。", "shC": "复制链接", "shOk": "已复制 ✓", "shP": "下载二维码 (PNG)", "shS": "下载二维码 (SVG)", "shN": "保存的是各控件的数值：输入框、滑块、下拉列表和按钮。用鼠标拖动的内容只有反映在某个控件上时才会被保存。", "hlpT": "帮助：目的、用法和可以尝试的内容", "eInv": "表达式无效", "eExp": "指数无效", "eInc": "表达式不完整", "ePar": "缺少括号", "eSym": "意外的符号：", "eEnd": "末尾有多余内容", "eDen": "分母为零", "eNum": "分子为零", "eProp": "G(s) 必须是真有理函数（分子阶次 ≤ 分母阶次）", "eOrd": "最多 8 阶", "ePole": "G(s) 至少需要一个极点", "title": "稳态误差", "h1": "稳态误差", "sub": "选择参考输入和系统型别，看看响应稳定后还剩多少误差。把仿真中测得的结果与误差常数 K<sub>p</sub>、K<sub>v</sub> 和 K<sub>a</sub> 进行比较。", "c1a": "参考输入与输出", "eT": "误差 e(t) = r(t) − y(t)", "tabT": "参考输入下按系统型别和输入分类的稳态误差", "sys": "系统", "loop": "单位反馈闭环，增益 K 与 G(s) 串联。", "inp": "输入", "i0": "阶跃", "i1": "斜坡", "i2": "抛物线", "kT": "误差常数", "et0": "0 型", "et1": "I 型", "et2": "II 型", "typ": "型别", "oneInt": "一个积分环节", "noInt": "没有积分环节", "lim": "lim", "nInt": "{n} 个积分环节", "typNeg": "型别为负：G(s) 在 s = 0 处的零点多于极点", "unst": "该 K 值下闭环不稳定：稳态误差没有意义。", "lr": "参考输入 r(t)", "ly": "输出 y(t)", "mFin": "仿真实测：e({t} s) = {v}", "mGrow": "仿真实测：e({t} s) = {v}；误差无限增大", "mUnst": "没有实测值：误差不收敛（增大或持续振荡）。", "eTyp": "最多 III 型", "zoom": "放大：t 从 {a} 到 {b} s", "help": "<div><h3>目的</h3><p>根据系统型别，看看阶跃、斜坡和抛物线输入下稳态还剩多少误差，并把它与常数 K<sub>p</sub>、K<sub>v</sub> 和 K<sub>a</sub> 联系起来。本工具只讨论参考输入变化引起的误差。对于扰动（例如阶跃负载），误差与回路的型别无关，而取决于扰动从何处进入以及该点之前（控制器中）有多少积分环节；可在「PID 回路响应」工具中观察。</p></div><div><h3>用法</h3><ol><li>选择 0 型、I 型或 II 型系统，或输入 G(s)。</li><li>选择输入（阶跃、斜坡或抛物线）及其幅值 A。</li><li>移动 K，观察输出、误差及其终值。</li><li>比较公式与实测误差，并在「型别 × 输入」表中找到对应的格子。</li></ol></div><div><h3>试一试</h3><ul><li>0 型系统加阶跃输入时增大 K：误差减小，但永远不会为零。</li><li>0 型系统加斜坡输入时误差无限增大；换成 I 型，误差稳定在一个有限值。</li><li>II 型系统加抛物线输入时，在放大图中观察参考输入与输出之间的恒定差距。</li><li>在三极点系统中把 K 增得很大：回路不稳定时误差会怎样？</li></ul></div><div class=\"refs\"><h3>延伸阅读</h3><ul lang=\"en\"><li>Nise, N. S. (2015). <i>Control systems engineering</i> (7th ed., Chapter 7). Wiley.</li><li>Ogata, K. (2010). <i>Modern control engineering</i> (5th ed., Chapter 5). Pearson.</li></ul></div>"}
 };
 // ---------------------------------------------------------------- shared/js/i18n.js
 // Languages. The build script defines I18N = {es: {...}, en: {...}, zh: {...}} before this file.
@@ -1024,8 +1024,8 @@ function drawMagnifier(x, X, Y, W, H, L, Tp, d, T, eT) {
 }
 
 // ---------- table of errors
-/** Table of errors by system type and input, with the current case highlighted. */
-function updateErrorTable(I) {
+/** Table of errors by system type and input, with the current case highlighted. st: the closed loop is stable. */
+function updateErrorTable(I, st) {
   const cell = (t, i) => {
     if (t < i) return '∞';
     if (t > i) return '0';
@@ -1036,7 +1036,7 @@ function updateErrorTable(I) {
     h += `<tr><td>${tr('typ')} ${t}</td>`;
     for (let i = 0; i < 3; i++) {
       const cur = t === Math.min(I.t, 2) && I.t >= 0 && I.t <= 2 && i === state.inp;
-      h += `<td class="${cur ? 'cur' : ''}">${cell(t, i)}${cur && t === i ? `<small>= ${formatValue(theoreticalError(I))}</small>` : ''}</td>`;
+      h += `<td class="${cur ? 'cur' : ''}">${cell(t, i)}${cur && t === i && st ? `<small>= ${formatValue(theoreticalError(I))}</small>` : ''}</td>`;
     }
     h += '</tr>';
   }
@@ -1065,7 +1065,7 @@ function update() {
     .join('');
   const ef = theoreticalError(I),
     fs = state.inp === 0 ? 'A/(1 + K<sub>p</sub>)' : state.inp === 1 ? 'A/K<sub>v</sub>' : 'A/K<sub>a</sub>';
-  $('ess').innerHTML = `e<sub>ss</sub> = ${fs} = ${formatValue(ef)}`;
+  $('ess').innerHTML = `e<sub>ss</sub> = ${st ? fs + ' = ' + formatValue(ef) : '—'}`;
   // time window (it only changes if needed)
   if (st) {
     const T0 = Math.min(1e4, roundUp(8 / Math.max(slowestPole(), 1e-4)));
@@ -1141,7 +1141,7 @@ function update() {
       x.fillText('eₛₛ = ' + formatValue(ef), r - 4, Y(ef) + (Y(ef) > 30 ? -5 : 14));
     }
   });
-  updateErrorTable(I);
+  updateErrorTable(I, st);
   updateLegend();
 }
 
@@ -1322,6 +1322,24 @@ redrawOnResize([$('c1')], () => state.G && update());
     if (box) showFormula(box, FORMULA_BOXES[id]);
   });
 })();
+</script>
+<script>
+// ---------------------------------------------------------------- shared/js/limits.js
+// Number boxes with min or max: a typed value (or one that comes in a link) out of the range changes to
+// the nearest limit before the tool reads it. The tools still reject by themselves the values that are not
+// valid inside the range, such as K = 0.
+document.querySelector('main').addEventListener('change', event => {
+  const box = event.target;
+  if (box.type !== 'number' || box.value === '') return;
+  const value = parseFloat(box.value);
+  if (value <= 0 && +box.min > 0 && box.max === '') return;      // the tool goes back to the previous value
+  let limited = value;
+  if (box.min !== '') limited = Math.max(limited, +box.min);
+  if (box.max !== '') limited = Math.min(limited, +box.max);
+  if (limited === value) return;
+  box.value = limited;
+  box.dispatchEvent(new Event('input', { bubbles: true }));
+}, true);
 </script>
 <script>
 // ---------------------------------------------------------------- shared/js/help.js
@@ -2237,9 +2255,12 @@ return {QRCode:req('index'),EC:req('QRErrorCorrectLevel')}})();
 // holds the controls that differ from their initial value (?id=value). In a group of buttons with
 // aria-pressed, '@id of the group' is the index of the pressed one. For this reason the ids of the
 // controls must not change: the links already shared would stop working.
+// An example changes other controls, so a control may need to be saved even with its initial value: the
+// one that the example would give is kept in 'defaults'.
 (function () {
   const main = document.querySelector('main');
   let initial = {};                                    // values of the controls when the page opens
+  const defaults = {};                                 // values given to the controls by the last example or G(s)
   const byId = id => document.getElementById(id);
 
   const controls = () => [...main.querySelectorAll('input[id],select[id],textarea[id]')]
@@ -2261,10 +2282,32 @@ return {QRCode:req('index'),EC:req('QRErrorCorrectLevel')}})();
     return values;
   }
 
+  // Changes made by an example, a process or a new G(s) in the other controls. The first listener runs
+  // before those of the tool and the second one after them.
+  const setsOthers = event => event.type === 'click' ? !!event.target.closest('#ej button, #cAp')
+    : event.target.tagName === 'SELECT' || isText(event.target);
+  let before = null;
+  for (const type of ['change', 'click']) {
+    main.addEventListener(type, event => { before = setsOthers(event) ? readControls() : null; }, true);
+    main.addEventListener(type, event => {
+      if (!before || !setsOthers(event)) return;
+      const after = readControls();
+      for (const key in after) if (after[key] !== before[key]) defaults[key] = after[key];
+      before = null;
+    });
+  }
+
   /** Address of the page with the current settings. */
   function currentUrl() {
     const query = new URLSearchParams(), values = readControls();
-    for (const key in values) if (initial[key] !== values[key]) query.set(key, values[key]);
+    for (const key in values) {
+      if (initial[key] !== values[key] || (key in defaults && defaults[key] !== values[key])) query.set(key, values[key]);
+    }
+    // a group that switches on another one (data-switch) needs its state too, also when it is off
+    main.querySelectorAll('[data-switch]').forEach(group => {
+      const key = '@' + group.dataset.switch;
+      if (query.has('@' + group.id) && !(key in values)) query.set(key, 'off');
+    });
     const text = query.toString();
     return location.href.split('#')[0].split('?')[0] + (text ? '?' + text : '');
   }
@@ -2284,11 +2327,27 @@ return {QRCode:req('index'),EC:req('QRErrorCorrectLevel')}})();
     const setAndFire = (e, value) => { e.value = value; fire(e, 'input'); fire(e, 'change'); };
     each(e => isText(e) || e.type === 'number', (e, value) => { e.value = value; });
     each(isText, setAndFire);
-    each(e => e.tagName === 'SELECT', (e, value) => { if (e.value !== value) { e.value = value; fire(e, 'change'); } });
+    // lists: first all the values, because a tool may read several of them together; then the events; and
+    // at the end those that another list has changed (a process can change the options of the time window)
+    const isList = e => e.tagName === 'SELECT';
+    const choose = (e, value) => {
+      const change = e.value !== value && [].some.call(e.options, option => option.value === value);
+      if (change) e.value = value;
+      return change;
+    };
+    const chosen = [];
+    each(isList, (e, value) => { if (choose(e, value)) chosen.push([e, value]); });
+    chosen.forEach(([e, value]) => { choose(e, value); fire(e, 'change'); });
+    each(isList, (e, value) => { if (choose(e, value)) fire(e, 'change'); });
     pairs.forEach(([key, value]) => {
       if (key.charAt(0) !== '@') return;
       const group = byId(key.slice(1)), button = group && group.children[+value];
       if (button && button.getAttribute('aria-pressed') !== 'true') button.click();
+    });
+    pairs.forEach(([key, value]) => {
+      const pressed = value === 'off' && key.charAt(0) === '@' && byId(key.slice(1)) &&
+        byId(key.slice(1)).querySelector('[aria-pressed="true"]');
+      if (pressed) pressed.click();
     });
     each(isToggle, (e, value) => { if (e.checked !== (value === '1')) e.click(); });
     each(e => e.type === 'number', setAndFire);

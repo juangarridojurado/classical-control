@@ -25,7 +25,7 @@ const angleFrom = (s, p) => Math.atan2(s[1] - p[1], s[0] - p[0]);
 
 /**
  * Angle and magnitude conditions at s: vectors (rows), total angle sa, nearest odd multiple of 180° tgt, error err and
- * gain K.
+ * gain K. at: 'z' or 'p' if s is a zero or a pole of G(s), where the angle is not defined and the locus ends or starts.
  */
 function evaluateConditions(s) {
   let sa = 0,
@@ -47,6 +47,9 @@ function evaluateConditions(s) {
     rows.push({ t: 'p', p, a, l });
   }
   if (state.k0 < 0) sa += Math.PI;
+  const zero = rows.some(r => r.t === 'z' && r.l < 1e-9),
+    pole = rows.some(r => r.t === 'p' && r.l < 1e-9);
+  if (zero !== pole) return { rows, sa, tgt: sa, err: 0, K: zero ? Infinity : 0, at: zero ? 'z' : 'p' };
   // error with respect to the nearest odd multiple of 180°
   const k = Math.round((sa / Math.PI - 1) / 2),
     tgt = (2 * k + 1) * Math.PI,
@@ -343,32 +346,34 @@ function updateSpecTable() {
 
 /** Tables and texts with the angle and magnitude conditions. */
 function updateResults(E) {
-  const s = state.s;
+  const s = state.s,
+    angle = r => (r.l < 1e-9 ? '—' : formatValue(toDegrees(r.a)) + '°');
   updateSpecTable();
   let h = `<tr><th></th><th>${tr('ang')}</th><th>${tr('len')}</th></tr>`;
   for (const r of E.rows) {
     const lab =
       (r.t === 'z' ? 'z' : 'p') +
       ` = ${formatValue(r.p[0])}${Math.abs(r.p[1]) > 1e-9 ? (r.p[1] > 0 ? ' + j' : ' − j') + formatValue(Math.abs(r.p[1])) : ''}`;
-    h += `<tr class="${r.t}"><td>${r.t === 'z' ? '○' : '×'} ${lab}</td><td>${r.t === 'z' ? 'θ' : 'φ'} = ${formatValue(toDegrees(r.a))}°</td><td>${formatValue(r.l)}</td></tr>`;
+    h += `<tr class="${r.t}"><td>${r.t === 'z' ? '○' : '×'} ${lab}</td><td>${r.t === 'z' ? 'θ' : 'φ'} = ${angle(r)}</td><td>${formatValue(r.l)}</td></tr>`;
   }
   $('tb').innerHTML = h;
-  const zs = E.rows.filter(r => r.t === 'z').map(r => formatValue(toDegrees(r.a)) + '°'),
-    ps = E.rows.filter(r => r.t === 'p').map(r => formatValue(toDegrees(r.a)) + '°');
+  const zs = E.rows.filter(r => r.t === 'z').map(angle),
+    ps = E.rows.filter(r => r.t === 'p').map(angle);
   $('ar').innerHTML =
-    `<b>${tr('argC')}</b><br>∠G(s₀) = ${zs.length ? '(' + zs.join(' + ') + ')' : '0'} − (${ps.join(' + ')})${state.k0 < 0 ? ' + 180°' : ''} = <b>${formatValue(toDegrees(E.sa))}°</b><br>${tr('tgt')} ${formatValue(toDegrees(E.tgt))}° &nbsp;→&nbsp; ${tr('errL')} ${Math.abs(toDegrees(E.err)) < 0.005 ? '0' : (+toDegrees(E.err).toFixed(2)).toString().replace('-', '−')}°`;
+    `<b>${tr('argC')}</b><br>∠G(s₀) = ${zs.length ? '(' + zs.join(' + ') + ')' : '0'} − (${ps.join(' + ')})${state.k0 < 0 ? ' + 180°' : ''} = ` +
+    (E.at ? `<b>—</b><br>${tr('undef')}` : `<b>${formatValue(toDegrees(E.sa))}°</b><br>${tr('tgt')} ${formatValue(toDegrees(E.tgt))}° &nbsp;→&nbsp; ${tr('errL')} ${Math.abs(toDegrees(E.err)) < 0.005 ? '0' : (+toDegrees(E.err).toFixed(2)).toString().replace('-', '−')}°`);
   const ok = Math.abs(toDegrees(E.err)) < 0.5,
     vd = $('vd');
   vd.className = 'verd ' + (ok ? 'ok' : 'no');
-  vd.textContent = ok ? tr('yes') : tr('no');
+  vd.textContent = E.at ? tr(E.at === 'z' ? 'atZ' : 'atP') : ok ? tr('yes') : tr('no');
   const pl = E.rows.filter(r => r.t === 'p').map(r => formatValue(r.l)),
     zl = E.rows.filter(r => r.t === 'z').map(r => formatValue(r.l));
   $('md').innerHTML =
-    `<b>${tr('modC')}</b><br>K = ${Math.abs(state.k0 - 1) > 1e-12 ? '1/|' + formatValue(state.k0) + '| · ' : ''}(${pl.join(' · ')})${zl.length ? ' / (' + zl.join(' · ') + ')' : ''} = <b>${formatValue(E.K)}</b>` +
+    `<b>${tr('modC')}</b><br>K = ${Math.abs(state.k0 - 1) > 1e-12 ? '1/|' + formatValue(state.k0) + '| · ' : ''}(${pl.join(' · ')})${zl.length ? ' / (' + zl.join(' · ') + ')' : ''} ${E.at === 'z' ? '→' : '='} <b>${formatValue(E.K)}</b>` +
     (ok ? '' : `<p class="note">${tr('modN')}</p>`);
   // check: closed-loop poles with that K
   let ck = '';
-  if (ok) {
+  if (ok && E.at !== 'z') {
     const rs = polyRoots(polyAdd(state.G.d, polyScale(state.G.n, E.K)));
     let best = Infinity;
     for (const r of rs) best = Math.min(best, Math.hypot(r[0] - s[0], r[1] - s[1]));

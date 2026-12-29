@@ -61,10 +61,10 @@
       "Cambia la estructura (PID, PI-D o I-PD) y el instante y tamaño de la carga.",
       "También puedes hacerlo sobre la gráfica: arrastra arriba o abajo el punto del escalón de consigna; arrastra a izquierda o derecha la línea de la carga, y arriba o abajo su etiqueta para cambiar su valor.",
       "Encima de las gráficas tienes el sobrepico y el tiempo de establecimiento t<sub>s</sub> ante la consigna (banda del ±2 %), y dos índices de toda la ventana (consigna y carga): el IAE, integral del error absoluto (cuanto menor, mejor se corrige el error), y la TV, suma de los cambios de la OP (cuanto menor, más suave el control). Para comparar, usa los mismos cambios y la misma ventana.",
-      "Pulsa «Fijar como referencia» para comparar con la respuesta anterior (en gris). La referencia se mantiene aunque cambies G(s) o el retardo, hasta que pulses «Borrar referencia» o elijas otro ejemplo."
+      "Pulsa «Fijar como referencia» para comparar con la respuesta anterior (en gris). La referencia se mantiene aunque cambies G(s) o el retardo, hasta que pulses «Borrar referencia» o elijas otro ejemplo. También se borra al cambiar la ventana, porque con ella cambian los instantes del escalón y de la carga."
     ],
     "tasks": [
-      "Fija una respuesta con PID y cambia a I-PD: el sobrepico ante la consigna desaparece, pero la respuesta a la carga es la misma.",
+      "Fija una respuesta con PID y cambia a I-PD: ¿cómo cambia el sobrepico ante la consigna? La respuesta a la carga es la misma.",
       "Vuelve a la estructura PID y sube K<sub>P</sub> poco a poco: al aumentarla, el lazo oscila cada vez más hasta hacerse inestable.",
       "Con la estructura PID, elige el proceso con integrador y quita la acción integral: ¿sigue la consigna? ¿Y queda error ante la carga?",
       "Con PID, activa el ruido y compara la OP con y sin filtro de la derivada. Después, con el ruido activado, cambia entre PID, PI-D e I-PD: el pico de la OP en el salto de consigna disminuye y acaba desapareciendo.",

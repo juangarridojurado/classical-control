@@ -832,13 +832,14 @@ function updateResults(M) {
   $('nn').innerHTML = n;
   const gm = M.gm,
     pm = M.pm,
-    ms = M.ms;
+    ms = M.ms,
+    touches = ms.d < 1e-6 * (1 + state.K); // the curve passes through −1
   $('mt').innerHTML =
     `<tr><td>${tr('gm')}</td><td>${gm ? formatValue(1 / gm.m) + ' <small>(' + formatValue(-20 * Math.log10(gm.m)) + ' dB)</small>' : '∞'}</td></tr>` +
     `<tr><td>ω<sub>180</sub></td><td>${gm ? formatValue(gm.w) + ' rad/s' : '—'}</td></tr>` +
     `<tr><td>${tr('pm')}</td><td>${pm ? formatValue(pm.pm) + '°' : '—'}</td></tr>` +
     `<tr><td>ω<sub>c</sub></td><td>${pm ? formatValue(pm.w) + ' rad/s' : '—'}</td></tr>` +
-    `<tr><td>${tr('sm1')}</td><td>${formatValue(ms.d)} <small>(M<sub>s</sub> = ${formatValue(1 / ms.d)})</small></td></tr>` +
+    `<tr><td>${tr('sm1')}</td><td>${touches ? '0' : formatValue(ms.d)} <small>(M<sub>s</sub> = ${touches ? '∞' : formatValue(1 / ms.d)})</small></td></tr>` +
     `<tr><td>ω<sub>s</sub></td><td>${formatValue(ms.w)} rad/s</td></tr>` +
     (gm && gm.m < 1 && I.P === 0 ? '' : '') +
     `<tr><td colspan="2"><small>${tr('kcr')} ${state.info.kcr.length ? state.info.kcr.map(v => formatValue(v)).join(', ') : '—'}</small></td></tr>`;
@@ -920,6 +921,7 @@ exampleButtons(EXAMPLES, e => setG(e[1], e[2], e[3], e[0]));
 $('gin').addEventListener('change', () => setG($('gin').value, state.L, state.K));
 $('nL').addEventListener('change', () => {
   const v = parseFloat($('nL').value);
+  if (v === state.L) return;
   if (Number.isFinite(v) && v >= 0) setG($('gin').value, v, state.K);
   else $('nL').value = state.L;
 });

@@ -381,7 +381,7 @@ function drawStep(M) {
   if (te.T < axisLimits.T / 5) axisLimits.T = te.T;
   const K = state.K,
     Z0 = state.hasZ && state.z === 0,
-    K0 = Math.abs(K) < 1e-9 || Z0;
+    K0 = Math.abs(K) < 1e-9 || Z0 || M.poles.some(([re]) => re > -1e-9); // without a final value to refer to
   const sim = T => {
     const d = stepResponse(M.num, M.den, T, fast);
     return [
@@ -627,8 +627,8 @@ function updateTable(m, mb) {
       trf = 1.8 / w;
     rows += `<tr><td>M<sub>p</sub></td><td>${formatWithUnit(m.Mp, ' %')}</td><td>${sub ? 'e<sup>−πξ/√(1−ξ²)</sup> = ' + formatWithUnit(Mpf, ' %') : '0 % (ξ ≥ 1)'}</td>${chk(sp.Mp[0], sp.Mp[1], m.Mp)}</tr>`;
     rows += `<tr><td>t<sub>p</sub></td><td>${formatWithUnit(m.tp, ' s')}</td><td>${sub ? 'π/ω<sub>d</sub> = ' + formatWithUnit(tpf, ' s') : '—'}</td>${chk(sp.Tp[0], sp.Tp[1], m.tp)}</tr>`;
-    rows += `<tr><td>t<sub>s</sub> (2 %)</td><td>${formatWithUnit(m.ts, ' s')}</td><td>4/(ξω<sub>n</sub>) = ${formatWithUnit(tsf, ' s')}</td>${chk(sp.Ts[0], sp.Ts[1], m.ts)}</tr>`;
-    rows += `<tr><td>t<sub>r</sub> (10–90 %)</td><td>${formatWithUnit(m.tr, ' s')}</td><td>1.8/ω<sub>n</sub> = ${formatWithUnit(trf, ' s')}</td>${chk(sp.Tr[0], sp.Tr[1], m.tr)}</tr>`;
+    rows += `<tr><td>t<sub>s</sub> (2 %)</td><td>${formatWithUnit(m.ts, ' s')}</td><td>${sub ? '4/(ξω<sub>n</sub>) = ' + formatWithUnit(tsf, ' s') : '— (ξ ≥ 1)'}</td>${chk(sp.Ts[0], sp.Ts[1], m.ts)}</tr>`;
+    rows += `<tr><td>t<sub>r</sub> (10–90 %)</td><td>${formatWithUnit(m.tr, ' s')}</td><td>${sub ? '1.8/ω<sub>n</sub> = ' + formatWithUnit(trf, ' s') : '— (ξ ≥ 1)'}</td>${chk(sp.Tr[0], sp.Tr[1], m.tr)}</tr>`;
   }
   if (state.hasZ && state.z === 0) rows += `<tr><td colspan="4" style="color:var(--acc)">${tr('z0note')}</td></tr>`;
   else if (m.under > 0.5)

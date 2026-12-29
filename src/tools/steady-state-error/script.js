@@ -268,8 +268,8 @@ function drawMagnifier(x, X, Y, W, H, L, Tp, d, T, eT) {
 }
 
 // ---------- table of errors
-/** Table of errors by system type and input, with the current case highlighted. */
-function updateErrorTable(I) {
+/** Table of errors by system type and input, with the current case highlighted. st: the closed loop is stable. */
+function updateErrorTable(I, st) {
   const cell = (t, i) => {
     if (t < i) return '∞';
     if (t > i) return '0';
@@ -280,7 +280,7 @@ function updateErrorTable(I) {
     h += `<tr><td>${tr('typ')} ${t}</td>`;
     for (let i = 0; i < 3; i++) {
       const cur = t === Math.min(I.t, 2) && I.t >= 0 && I.t <= 2 && i === state.inp;
-      h += `<td class="${cur ? 'cur' : ''}">${cell(t, i)}${cur && t === i ? `<small>= ${formatValue(theoreticalError(I))}</small>` : ''}</td>`;
+      h += `<td class="${cur ? 'cur' : ''}">${cell(t, i)}${cur && t === i && st ? `<small>= ${formatValue(theoreticalError(I))}</small>` : ''}</td>`;
     }
     h += '</tr>';
   }
@@ -309,7 +309,7 @@ function update() {
     .join('');
   const ef = theoreticalError(I),
     fs = state.inp === 0 ? 'A/(1 + K<sub>p</sub>)' : state.inp === 1 ? 'A/K<sub>v</sub>' : 'A/K<sub>a</sub>';
-  $('ess').innerHTML = `e<sub>ss</sub> = ${fs} = ${formatValue(ef)}`;
+  $('ess').innerHTML = `e<sub>ss</sub> = ${st ? fs + ' = ' + formatValue(ef) : '—'}`;
   // time window (it only changes if needed)
   if (st) {
     const T0 = Math.min(1e4, roundUp(8 / Math.max(slowestPole(), 1e-4)));
@@ -385,7 +385,7 @@ function update() {
       x.fillText('eₛₛ = ' + formatValue(ef), r - 4, Y(ef) + (Y(ef) > 30 ? -5 : 14));
     }
   });
-  updateErrorTable(I);
+  updateErrorTable(I, st);
   updateLegend();
 }
 

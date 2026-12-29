@@ -55,7 +55,7 @@ A file must be listed after those it needs.
 | `time-plot` | Axes and curves of a time plot |
 | `specs` | Panel of linked specifications |
 
-`i18n`, `help`, `share`, `stats` and `qrlib` are added to the pages by `page.py`, and `formula`, which shows as a fraction the transfer function typed in a box, to those with a box `gin`, `cg` or `cin`. `qrlib.min.js` is the minified version of `qrlib.js`.
+`i18n`, `limits`, `help`, `share`, `stats` and `qrlib` are added to the pages by `page.py`, and `formula`, which shows as a fraction the transfer function typed in a box, to those with a box `gin`, `cg` or `cin`. `qrlib.min.js` is the minified version of `qrlib.js`.
 
 ## Conventions
 

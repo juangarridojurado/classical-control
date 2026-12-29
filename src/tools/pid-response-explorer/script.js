@@ -196,12 +196,16 @@ function caseLabel() {
   return `G(s) = ${$('gin').value.trim()}${state.Ld > 0 ? ', L = ' + fx(state.Ld) : ''} · ${state.str === 'pid' ? 'PID' : state.str === 'pi_d' ? 'PI-D' : 'I-PD'}: K<sub>P</sub> = ${fx(state.K)}, T<sub>I</sub> = ${state.noI ? '∞' : fx(state.Ti)}, T<sub>D</sub> = ${fx(state.Td)}${state.Td > 0 && state.filt ? `, N = ${state.N}` : ''}`;
 }
 
-/** Overshoot and settling time (±2 % of the step) of the PV without noise after the set-point step. */
+/**
+ * Overshoot and settling time (±2 % of the step) of the PV without noise after the set-point step. Only the response
+ * before the load is used or, without load, the whole response. end: end of that interval.
+ */
 function stepMetrics(d) {
   const y0 = INITIAL_PV,
     dy = state.dsp;
   if (Math.abs(dy) < 1e-9) return null;
-  const seg = d.filter(q => q[0] >= stepTime && q[0] < loadTime && Number.isFinite(q[3]));
+  const end = Math.abs(state.load) < 1e-9 ? timeEnd : loadTime,
+    seg = d.filter(q => q[0] >= stepTime && (q[0] < end || end === timeEnd) && Number.isFinite(q[3]));
   if (seg.length < 3) return null;
   let mx = 0;
   for (const q of seg) {
@@ -218,7 +222,7 @@ function stepMetrics(d) {
   }
   const ok = j < seg.length - 1,
     ts = j < 0 ? 0 : ok ? seg[j + 1][0] - stepTime : null;
-  return { Mp: Math.max(0, (mx - 1) * 100), ts };
+  return { Mp: Math.max(0, (mx - 1) * 100), ts, end };
 }
 
 // ---------- drawing
@@ -324,11 +328,11 @@ function draw() {
   const fmtT = fm;
   let h = '';
   if (m)
-    h += `<span>${tr('mp')} <b>${fm(m.Mp)} %</b></span><span>${tr('ts')} <b>${m.ts == null ? '> ' + fmtT(loadTime - stepTime) + ' ' + state.unit : fm(m.ts) + ' ' + state.unit}</b></span>`;
+    h += `<span>${tr('mp')} <b>${fm(m.Mp)} %</b></span><span>${tr('ts')} <b>${m.ts == null ? '> ' + fmtT(m.end - stepTime) + ' ' + state.unit : fm(m.ts) + ' ' + state.unit}</b></span>`;
   const indices = z => `IAE <b>${fm(z.iae)} %·${state.unit}</b></span><span>TV <b>${fm(z.tv)} %</b>`;
   h += `<span>${indices(d)}</span>`;
   if (R)
-    h += `<span class="ref"><span>${tr('refS')}:</span>${mr ? `<span>${tr('mp')} <b>${fm(mr.Mp)} %</b></span><span>${tr('tsR')} <b>${mr.ts == null ? '> ' + fmtT(loadTime - stepTime) + ' ' + state.unit : fm(mr.ts) + ' ' + state.unit}</b></span>` : ''}<span>${indices(R)}</span></span>`;
+    h += `<span class="ref"><span>${tr('refS')}:</span>${mr ? `<span>${tr('mp')} <b>${fm(mr.Mp)} %</b></span><span>${tr('tsR')} <b>${mr.ts == null ? '> ' + fmtT(mr.end - stepTime) + ' ' + state.unit : fm(mr.ts) + ' ' + state.unit}</b></span>` : ''}<span>${indices(R)}</span></span>`;
   $('met').innerHTML = h;
   updateLegend();
 }
@@ -622,7 +626,7 @@ function loadExample(k) {
   $('gin').value = e[1];
   state.Ld = e[2];
   $('nLd').value = e[2];
-  state.unit = e[3];
+  state.unit = $('un').value = e[3];
   state.K = e[4];
   updateGainControls();
   setIntegralTime(e[5]);
@@ -639,12 +643,19 @@ $('gin').addEventListener('change', () => {
   state.ej = null;
   setG(true);
 });
+// time unit of the example, in a hidden list, so that the Share button keeps it for a G(s) typed by the user
+$('un').addEventListener('change', e => {
+  state.unit = e.target.value;
+  updateControls();
+  draw();
+});
 $('nLd').addEventListener('change', () => {
   const v = parseFloat($('nLd').value);
   if (!(v >= 0)) {
     $('nLd').value = state.Ld;
     return;
   }
+  if (v === state.Ld) return;
   state.Ld = v;
   state.ej = null;
   setG(true);

@@ -430,7 +430,7 @@ details p {
 </section>
 <section class="panel plots">
   <h2><span data-i18n="s2">2. Comparación en lazo cerrado (sobre el proceso real)</span>
-    <span class="ctl"><label><span data-i18n="dsp">Escalón SP (%)</span> <input type="number" id="dsp" step="1"></label><label><span data-i18n="ld">Carga (%)</span> <input type="number" id="ld" step="1"></label></span></h2>
+    <span class="ctl"><label><span data-i18n="dsp">Escalón SP (%)</span> <input type="number" id="dsp" min="-50" max="50" step="1"></label><label><span data-i18n="ld">Carga (%)</span> <input type="number" id="ld" min="-50" max="50" step="1"></label></span></h2>
   <p class="hint" data-i18n="hint2">Consigna en t = 1 min; carga (a la entrada del proceso) en la línea discontinua. Arrastra el punto del escalón (ΔSP), la línea (instante de la carga) o su etiqueta (valor de la carga). PID estándar con filtro en la derivada, N = 10.</p>
   <div class="leg" id="leg2"></div>
   <canvas id="c2" data-i18n-aria="c2a"></canvas>
@@ -870,19 +870,19 @@ function closedLoop(p) {
   return r;
 }
 
-/** Maximum sensitivity Ms = max |1/(1 + C·G)|, with the real process and a PID with derivative filter N = 10. */
+/**
+ * Maximum sensitivity Ms = max |1/(1 + C·G)|, with the real process and a PID with derivative filter N = 10. Returns
+ * null if the closed loop is unstable (Nyquist criterion; the processes are stable).
+ */
 function maxSensitivity(p) {
   const P = PROCESSES[state.proc],
     [Kp, Ti, Td] = p,
     N = 10,
-    K = Math.abs(P.K);
-  let best = 0;
-  const Ts = [].concat(P.T),
-    wmax = 200 / Math.min(...Ts.concat([P.L || 1]));
-  for (let i = 0; i <= 1600; i++) {
-    const w = 1e-4 * Math.pow(wmax / 1e-4, i / 1600);
-    let gr = K * Math.cos(-w * P.L),
-      gi = K * Math.sin(-w * P.L);
+    Ts = [].concat(P.T);
+  /** 1 + C·G at the frequency w: [real, imaginary]. */
+  const returnDifference = w => {
+    let gr = P.K * Math.cos(-w * P.L),
+      gi = P.K * Math.sin(-w * P.L);
     for (const T of Ts) {
       const d = 1 + w * w * T * T,
         ar = 1 / d,
@@ -899,12 +899,40 @@ function maxSensitivity(p) {
       cr += (Kp * Td * w * w * a) / d;
       ci += (Kp * Td * w) / d;
     }
-    const lr = 1 + cr * gr - ci * gi,
-      li = cr * gi + ci * gr,
-      m = 1 / Math.hypot(lr, li);
-    if (m > best) best = m;
+    return [1 + cr * gr - ci * gi, cr * gi + ci * gr];
+  };
+  const sensitivity = w => 1 / Math.hypot(...returnDifference(w));
+  const points = 1600,
+    wmin = 1e-4,
+    ratio = 200 / Math.min(...Ts.concat([P.L || 1])) / wmin,
+    frequency = i => wmin * Math.pow(ratio, i / points);
+  let best = 0,
+    peak = 0,
+    turn = 0, // angle turned by 1 + C·G
+    last = null;
+  for (let i = 0; i <= points; i++) {
+    const [re, im] = returnDifference(frequency(i)),
+      m = 1 / Math.hypot(re, im),
+      angle = Math.atan2(im, re);
+    if (last !== null) turn += Math.atan2(Math.sin(angle - last), Math.cos(angle - last));
+    last = angle;
+    if (m > best) {
+      best = m;
+      peak = i;
+    }
   }
-  return best;
+  // in a stable loop it turns 90° with integral action and 0° without it
+  if (Math.abs(turn - (Ti ? Math.PI / 2 : 0)) > 0.5) return null;
+  // refine the maximum between the neighbouring points
+  let a = Math.log(frequency(Math.max(0, peak - 1))),
+    b = Math.log(frequency(Math.min(points, peak + 1)));
+  for (let i = 0; i < 40; i++) {
+    const m1 = a + (b - a) / 3,
+      m2 = b - (b - a) / 3;
+    if (sensitivity(Math.exp(m1)) < sensitivity(Math.exp(m2))) a = m1;
+    else b = m2;
+  }
+  return Math.max(best, sensitivity(Math.exp((a + b) / 2)));
 }
 
 // ---------- drawing
@@ -1370,7 +1398,7 @@ function ruleName(r) {
 
 /** HTML of a box of the user's controller. The ids of this table are used in the links of the Share button. */
 const userInput = (k, v) =>
-  `<input type="number" class="myv" id="my-${k}" data-my="${k}" step="any" ${state.my.on ? '' : 'disabled'} value="${Number.isFinite(v) ? v : ''}">`;
+  `<input type="number" class="myv" id="my-${k}" data-my="${k}" step="any" ${k === 'K' ? '' : 'min="0"'} ${state.my.on ? '' : 'disabled'} value="${Number.isFinite(v) ? v : ''}">`;
 
 /** Table of controllers. */
 function updateTuningTable() {
@@ -1705,6 +1733,13 @@ $('tb').addEventListener('input', e => {
   state.my[k] = parseFloat(e.target.value);
   drawClosedLoop();
 });
+// without integral action the box of TI is empty
+$('tb').addEventListener('change', e => {
+  if (e.target.dataset.my === 'Ti' && !(parseFloat(e.target.value) > 0)) {
+    e.target.value = '';
+    state.my.Ti = NaN;
+  }
+});
 $('leg2').addEventListener('change', e => {
   const k = e.target.dataset.lr;
   if (!k) return;
@@ -1796,6 +1831,24 @@ $('nz').value = state.nz;
 setProcess('h');
 redrawOnResize([$('c1')], drawAll);
 }
+</script>
+<script>
+// ---------------------------------------------------------------- shared/js/limits.js
+// Number boxes with min or max: a typed value (or one that comes in a link) out of the range changes to
+// the nearest limit before the tool reads it. The tools still reject by themselves the values that are not
+// valid inside the range, such as K = 0.
+document.querySelector('main').addEventListener('change', event => {
+  const box = event.target;
+  if (box.type !== 'number' || box.value === '') return;
+  const value = parseFloat(box.value);
+  if (value <= 0 && +box.min > 0 && box.max === '') return;      // the tool goes back to the previous value
+  let limited = value;
+  if (box.min !== '') limited = Math.max(limited, +box.min);
+  if (box.max !== '') limited = Math.min(limited, +box.max);
+  if (limited === value) return;
+  box.value = limited;
+  box.dispatchEvent(new Event('input', { bubbles: true }));
+}, true);
 </script>
 <script>
 // ---------------------------------------------------------------- shared/js/help.js
@@ -2711,9 +2764,12 @@ return {QRCode:req('index'),EC:req('QRErrorCorrectLevel')}})();
 // holds the controls that differ from their initial value (?id=value). In a group of buttons with
 // aria-pressed, '@id of the group' is the index of the pressed one. For this reason the ids of the
 // controls must not change: the links already shared would stop working.
+// An example changes other controls, so a control may need to be saved even with its initial value: the
+// one that the example would give is kept in 'defaults'.
 (function () {
   const main = document.querySelector('main');
   let initial = {};                                    // values of the controls when the page opens
+  const defaults = {};                                 // values given to the controls by the last example or G(s)
   const byId = id => document.getElementById(id);
 
   const controls = () => [...main.querySelectorAll('input[id],select[id],textarea[id]')]
@@ -2735,10 +2791,32 @@ return {QRCode:req('index'),EC:req('QRErrorCorrectLevel')}})();
     return values;
   }
 
+  // Changes made by an example, a process or a new G(s) in the other controls. The first listener runs
+  // before those of the tool and the second one after them.
+  const setsOthers = event => event.type === 'click' ? !!event.target.closest('#ej button, #cAp')
+    : event.target.tagName === 'SELECT' || isText(event.target);
+  let before = null;
+  for (const type of ['change', 'click']) {
+    main.addEventListener(type, event => { before = setsOthers(event) ? readControls() : null; }, true);
+    main.addEventListener(type, event => {
+      if (!before || !setsOthers(event)) return;
+      const after = readControls();
+      for (const key in after) if (after[key] !== before[key]) defaults[key] = after[key];
+      before = null;
+    });
+  }
+
   /** Address of the page with the current settings. */
   function currentUrl() {
     const query = new URLSearchParams(), values = readControls();
-    for (const key in values) if (initial[key] !== values[key]) query.set(key, values[key]);
+    for (const key in values) {
+      if (initial[key] !== values[key] || (key in defaults && defaults[key] !== values[key])) query.set(key, values[key]);
+    }
+    // a group that switches on another one (data-switch) needs its state too, also when it is off
+    main.querySelectorAll('[data-switch]').forEach(group => {
+      const key = '@' + group.dataset.switch;
+      if (query.has('@' + group.id) && !(key in values)) query.set(key, 'off');
+    });
     const text = query.toString();
     return location.href.split('#')[0].split('?')[0] + (text ? '?' + text : '');
   }
@@ -2758,11 +2836,27 @@ return {QRCode:req('index'),EC:req('QRErrorCorrectLevel')}})();
     const setAndFire = (e, value) => { e.value = value; fire(e, 'input'); fire(e, 'change'); };
     each(e => isText(e) || e.type === 'number', (e, value) => { e.value = value; });
     each(isText, setAndFire);
-    each(e => e.tagName === 'SELECT', (e, value) => { if (e.value !== value) { e.value = value; fire(e, 'change'); } });
+    // lists: first all the values, because a tool may read several of them together; then the events; and
+    // at the end those that another list has changed (a process can change the options of the time window)
+    const isList = e => e.tagName === 'SELECT';
+    const choose = (e, value) => {
+      const change = e.value !== value && [].some.call(e.options, option => option.value === value);
+      if (change) e.value = value;
+      return change;
+    };
+    const chosen = [];
+    each(isList, (e, value) => { if (choose(e, value)) chosen.push([e, value]); });
+    chosen.forEach(([e, value]) => { choose(e, value); fire(e, 'change'); });
+    each(isList, (e, value) => { if (choose(e, value)) fire(e, 'change'); });
     pairs.forEach(([key, value]) => {
       if (key.charAt(0) !== '@') return;
       const group = byId(key.slice(1)), button = group && group.children[+value];
       if (button && button.getAttribute('aria-pressed') !== 'true') button.click();
+    });
+    pairs.forEach(([key, value]) => {
+      const pressed = value === 'off' && key.charAt(0) === '@' && byId(key.slice(1)) &&
+        byId(key.slice(1)).querySelector('[aria-pressed="true"]');
+      if (pressed) pressed.click();
     });
     each(isToggle, (e, value) => { if (e.checked !== (value === '1')) e.click(); });
     each(e => e.type === 'number', setAndFire);
