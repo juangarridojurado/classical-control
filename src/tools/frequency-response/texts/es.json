@@ -24,6 +24,7 @@
   "lin": "Entrada sen(ωt)",
   "lout": "Salida",
   "per": "Periodo 2π/ω",
+  "unb": "G(s) tiene polos en ±jω: no hay régimen permanente y la salida crece sin límite. Se ve con el transitorio.",
   "help": {
     "purpose": "Entender qué es la respuesta en frecuencia: con una senoide a la entrada, la salida en régimen permanente tiene amplitud |G(jω)| y desfase ∠G(jω), el mismo número complejo que se ve en el Bode y en el Nyquist.",
     "steps": [

@@ -67,6 +67,8 @@ const denominator = () => polyFromRoots(rootsOfType('p')),
 
 /** Gain with the sign of the locus (negative in the inverse one). */
 const signedGain = () => (state.inv ? -state.K : state.K);
+/** True if the angle of C·G without its gain must be 0° instead of 180°: only one of K and the leading gain is negative. */
+const isZeroAngleLocus = () => state.inv !== state.k0 < 0;
 
 /** Closed-loop characteristic polynomial with gain k. */
 const characteristicPolynomial = k => polyAdd(denominator(), polyScale(numerator(), k));
@@ -197,7 +199,7 @@ function rootLocus() {
 
 /** Segments of the real axis that belong to the locus. */
 function realAxisSegments() {
-  const sg = state.inv ? 0 : 1;
+  const sg = isZeroAngleLocus() ? 0 : 1;
   const pts = [];
   for (const e of state.E) if (e.im <= 1e-12) pts.push(e.re);
   pts.sort((a, b) => a - b);
@@ -222,7 +224,7 @@ function asymptotes() {
   if (q <= 0) return null;
   const sa = (P.reduce((s, p) => s + p[0], 0) - Z.reduce((s, z) => s + z[0], 0)) / q;
   const ang = [];
-  for (let k = 0; k < q; k++) ang.push(state.inv ? (360 * k) / q : ((2 * k + 1) * 180) / q);
+  for (let k = 0; k < q; k++) ang.push(isZeroAngleLocus() ? (360 * k) / q : ((2 * k + 1) * 180) / q);
   return { sa, ang, q };
 }
 
@@ -298,7 +300,7 @@ function axisCrossings() {
  * pole of multiplicity m there are m branches, 360°/m apart.
  */
 function departureAngles() {
-  const sgA = state.inv ? 0 : 180,
+  const sgA = isZeroAngleLocus() ? 0 : 180,
     out = [];
   const P = rootsOfType('p'),
     Z = rootsOfType('z'),
@@ -1057,9 +1059,11 @@ $('rK').addEventListener('change', () => {
   draw(false);
 });
 $('nK').addEventListener('change', () => {
-  let v = Math.abs(parseFloat($('nK').value));
+  const typed = parseFloat($('nK').value),
+    v = Math.abs(typed);
   if (v > 0) {
-    setK(v, 'n');
+    // the direct or inverse locus gives the sign of K: a different one is corrected in the box
+    setK(v, typed === (state.inv ? -v : v) ? 'n' : null);
     growPlane(state.clr);
     draw(false);
   } else $('nK').value = +(state.inv ? -state.K : state.K).toPrecision(3);

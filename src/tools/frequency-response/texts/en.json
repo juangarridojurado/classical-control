@@ -23,6 +23,7 @@
   "lin": "Input sin(ωt)",
   "lout": "Output",
   "per": "Period 2π/ω",
+  "unb": "G(s) has poles at ±jω: there is no steady state and the output grows without limit. The transient shows it.",
   "help": {
     "purpose": "Understand what the frequency response is: with a sine wave at the input, the steady-state output has amplitude |G(jω)| and phase shift ∠G(jω), the same complex number seen on the Bode and Nyquist plots.",
     "steps": [

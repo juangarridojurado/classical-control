@@ -1,4 +1,4 @@
-/* @include dom examples format canvas pointer polynomial transfer-function plant */
+/* @include dom examples format canvas pointer polynomial complex transfer-function plant */
 
 // ---------- state
 /** Examples: [key, G(s), dead time]. */
@@ -34,6 +34,7 @@ function frequencyResponse(w) {
     }
     return [re, im];
   };
+  if (isUnbounded(w)) return [Infinity, 0];
   const [a, b] = ev(state.G.n),
     [c, d] = ev(state.G.d),
     den = c * c + d * d || 1e-300;
@@ -47,7 +48,23 @@ function frequencyResponse(w) {
   return [re, im];
 }
 
-/** Frequency grid from w0 to w1 with modulus m and continuous phase ph at each point. */
+/** True if G(s) has a pole at jω: the output grows without limit and G(jω) is not defined. */
+function isUnbounded(w) {
+  const d = state.G.d,
+    value = polyEval(d, [0, w]);
+  return Math.hypot(...value) <= 1e-14 * d.reduce((sum, v, i) => sum + Math.abs(v) * w ** i, 0);
+}
+
+/** Phase of G without dead time, between −π and π. */
+function rationalPhase(w) {
+  const g = complexDiv(polyEval(state.G.n, [0, w]), polyEval(state.G.d, [0, w]));
+  return Math.atan2(g[1], g[0]);
+}
+
+/**
+ * Frequency grid from w0 to w1 with modulus m and continuous phase ph at each point; pr is the phase without the dead
+ * time, which could turn several times between two points.
+ */
 function buildGrid() {
   const rs = polyRoots(state.G.d)
     .concat(polyRoots(state.G.n))
@@ -63,39 +80,51 @@ function buildGrid() {
     w1 = Math.min(w1, Math.max(10 ** Math.ceil(Math.log10(5 / state.L)), 10 ** Math.ceil(Math.log10(3 * hp))));
   const N = 800,
     pts = [];
+  const ratio = Math.log(w1 / w0) / N,
+    ws = [];
+  for (let i = 0; i <= N; i++) ws.push(w0 * (w1 / w0) ** (i / N));
+  // at high frequencies, points close enough to follow the dead time
+  const first = state.L > 0 ? 1.5 / state.L / ratio : Infinity;
+  if (first < w1) {
+    while (ws.length && ws[ws.length - 1] > first) ws.pop();
+    for (let w = first; w < w1; w += Math.max(1.5 / state.L, w1 / 20000)) ws.push(w);
+    ws.push(w1);
+  }
   let prev = null,
     off = 0;
-  for (let i = 0; i <= N; i++) {
-    const w = w0 * (w1 / w0) ** (i / N),
-      g = frequencyResponse(w),
+  for (const w of ws) {
+    if (isUnbounded(w)) continue;
+    const g = frequencyResponse(w),
       m = Math.hypot(g[0], g[1]);
-    let ph = Math.atan2(g[1], g[0]);
+    let ph = rationalPhase(w);
     if (prev !== null) {
       while (ph + off - prev > Math.PI) off -= 2 * Math.PI;
       while (ph + off - prev < -Math.PI) off += 2 * Math.PI;
     }
     ph += off;
     prev = ph;
-    pts.push({ w, re: g[0], im: g[1], m, ph });
+    pts.push({ w, re: g[0], im: g[1], m, ph: ph - w * state.L, pr: ph });
   }
   // initial phase in (−360°, 0°], unless it clearly starts with phase lead
   const s0 = pts[0].ph;
   let k = 0;
   if (s0 > 1e-6 + Math.PI / 2) k = -Math.ceil((s0 - Math.PI / 2) / (2 * Math.PI));
   else if (s0 < -2 * Math.PI) k = Math.floor(-s0 / (2 * Math.PI));
-  for (const p of pts) p.ph += 2 * Math.PI * k;
+  for (const p of pts) {
+    p.ph += 2 * Math.PI * k;
+    p.pr += 2 * Math.PI * k;
+  }
   state.grid = { w0, w1, pts };
 }
 
 /** Phase of G(jω) in radians, on the same branch as the continuous phase of the grid. */
 function phaseAt(w) {
-  const g = frequencyResponse(w),
-    raw = Math.atan2(g[1], g[0]),
+  const raw = rationalPhase(w),
     P = state.grid.pts;
   let i = 0;
   while (i < P.length - 1 && P[i + 1].w < w) i++;
-  const ref = P[Math.min(i, P.length - 1)].ph;
-  return raw + 2 * Math.PI * Math.round((ref - raw) / (2 * Math.PI));
+  const ref = P[Math.min(i, P.length - 1)].pr;
+  return raw + 2 * Math.PI * Math.round((ref - raw) / (2 * Math.PI)) - w * state.L;
 }
 
 // ---------- format and drawing
@@ -127,7 +156,7 @@ function timeData() {
     for (let i = 0; i <= N; i++) {
       const t = i * dt;
       inp.push([t, Math.sin(w * t)]);
-      out.push([t, M * Math.sin(w * t + ph)]);
+      if (Number.isFinite(M)) out.push([t, M * Math.sin(w * t + ph)]); // if not, there is no steady state
     }
   } else {
     const pl = makePlant(state.G.n, state.G.d);
@@ -163,7 +192,7 @@ function drawTime() {
     R = 10,
     Tp = 10,
     B = 24;
-  let A = Math.max(1, D.M);
+  let A = Math.max(1, Number.isFinite(D.M) ? D.M : 1);
   if (state.tr) for (const [, y] of D.out) if (Number.isFinite(y)) A = Math.max(A, Math.abs(y));
   A *= 1.3;
   const X = t => L + (t / D.T) * (W - L - R),
@@ -216,7 +245,7 @@ function drawTime() {
   path(D.inp, cR, 2);
   path(D.out, acc, 2.4);
   // marks: amplitudes and delay between peaks (in steady state)
-  if (!state.tr) {
+  if (!state.tr && Number.isFinite(D.M)) {
     const w = state.w,
       nP = Math.floor(D.T / D.P);
     let del = D.ph <= 0 ? (-D.ph % (2 * Math.PI)) / w : -D.ph / w;
@@ -562,6 +591,10 @@ function updateTable(D) {
   const g = frequencyResponse(state.w),
     M = Math.hypot(g[0], g[1]),
     ph = phaseAt(state.w);
+  if (!Number.isFinite(M)) {
+    $('kt').innerHTML = `<tr><td>|G(jω)|</td><td>∞</td></tr><tr><td colspan="2"><small>${tr('unb')}</small></td></tr>`;
+    return;
+  }
   $('kt').innerHTML =
     `<tr><td>|G(jω)|</td><td>${formatValue(M)} &nbsp;(${formatValue(20 * Math.log10(M))} dB)</td></tr><tr><td>φ = ∠G(jω)</td><td>${formatValue((ph * 180) / Math.PI)}°</td></tr>` +
     `<tr><td>Re G(jω)</td><td>${formatValue(g[0])}</td></tr><tr><td>Im G(jω)</td><td>${formatValue(g[1])}</td></tr>` +
@@ -580,7 +613,9 @@ function draw() {
 // ---------- controls
 /** Change ω. from: control that made the change ('r' slider, 'n' number box), which is not rewritten. */
 function setFrequency(w, from) {
+  const asked = w;
   w = Math.min(state.grid.w1, Math.max(state.grid.w0, w));
+  if (w !== asked) from = from === 'n' ? null : from; // the box shows the limit used in the calculations
   state.w = w;
   if (from !== 'r') $('rW').value = Math.log10(w);
   if (from !== 'n') $('nW').value = +w.toPrecision(3);

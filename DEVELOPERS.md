@@ -49,6 +49,7 @@ A file must be listed after those it needs.
 | `polynomial`, `complex` | Polynomials and their roots, complex numbers |
 | `transfer-function` | Parser of expressions in *s* |
 | `plant` | Simulation of a transfer function |
+| `jw-axis` | Gains with a closed-loop pole on the jω axis |
 | `loop` | Closed-loop simulation with dead time, accurate with few steps |
 | `unstable` | Time window and axis of the response of an unstable loop |
 | `process` | Gain sign and time scales of a process |
@@ -56,6 +57,22 @@ A file must be listed after those it needs.
 | `specs` | Panel of linked specifications |
 
 `i18n`, `limits`, `help`, `share`, `stats` and `qrlib` are added to the pages by `page.py`, and `formula`, which shows as a fraction the transfer function typed in a box, to those with a box `gin`, `cg` or `cin`. `qrlib.min.js` is the minified version of `qrlib.js`.
+
+## Numerical methods
+
+The calculations use double precision (about 16 digits). The tests include processes of up to order 7.
+
+| Calculation | Method | Tolerances | Limits |
+|---|---|---|---|
+| Roots of a polynomial (`polynomial.js`) | Durand–Kerner, up to 800 iterations. Close roots are joined as a multiple root, refined with Newton's method on a derivative | Roots are only joined if the resulting polynomial equals the original one within 1e-11 (relative). A real part or an imaginary part that is only rounding error is set to zero | Six or more equal roots, or five with another one closer than 10 %, may be shown as close but different roots |
+| Closed-loop stability without dead time | Closed-loop poles | A pole is on the jω axis if its real part is below 1e-9 of its modulus | Loops whose characteristic polynomial loses degree, such as (s+2)/(s+1) with K = −1, are not reported as improper |
+| Routh array | Elements as rational functions of K, or of ε in the special cases | An element is zero if its two terms cancel within 1e-9 (relative) | The verdict is always that of the poles |
+| Range of K for stability (`jw-axis.js`) | Gains with a pole at 0, at infinity or at ±jω, from the roots of a polynomial in ω²; stability is checked between them | A limit is shown as a fraction if they agree within 1e-9 | |
+| Crossover frequencies and margins | Change of sign in a logarithmic grid (700 to 1,200 points), refined by bisection or interpolation. The grid is extended by decades if the crossover is out of it. The phase of the dead time is added exactly | | A curve that touches the unit circle or the negative real axis without crossing it is not detected. If there are as many zeros as poles the grid is not extended, and a crossover far from the poles and zeros may be missed |
+| Encirclements of −1 (`nyquist-stability`) | Change of angle along the contour, divided while it is large; the contour goes from 1e-4 of the slowest pole or zero to 1e4 times the fastest one | | With extreme gains a pole may be outside the contour. The page compares the result with the closed-loop poles and shows ✗ if they differ. With dead time the comparison uses a Padé approximation, and it is not shown where it is not valid |
+| Closed-loop stability with dead time (`phase-margin-response`) | Nyquist criterion with the exact dead time | | |
+| Closed-loop response (`loop.js`) | Second-order method with the exact dead time; the process is integrated with fourth-order Runge–Kutta, or with the matrix exponential if a pole is much faster than the step | At most 120,000 steps in the PID tools | Loops with a crossover faster than the step show a warning. See the errors in [tests/README.md](tests/README.md) |
+| Transfer function typed by the user (`transfer-function.js`) | Recursive parser; the result is one quotient of polynomials | Coefficients below 1e-14 that would give a root above 1e7 or below 1e-7 are taken as rounding errors | Processes with time constants of about 1e-8 s may lose an order: use other time units. The asymptotic Bode plot is wrong if the first coefficient is below 1e-14, as in (s+0.001)^5 |
 
 ## Conventions
 

@@ -299,13 +299,16 @@ function closedLoopPoles(K) {
   return polyRoots(characteristicPolynomial(K));
 }
 
-/** Position of a pole: −1 in the left half-plane, 0 on the jω axis and 1 in the right half-plane. */
-const poleSide = ([re, im]) => (Math.abs(re) <= 1e-9 * Math.hypot(re, im) ? 0 : Math.sign(re));
+/**
+ * Position of a pole: −1 in the left half-plane, 0 on the jω axis and 1 in the right half-plane. tolerance: real part of
+ * the poles taken as on the axis, relative to their modulus.
+ */
+const poleSide = ([re, im], tolerance = 1e-9) => (Math.abs(re) <= tolerance * Math.hypot(re, im) ? 0 : Math.sign(re));
 
 /** True if the closed loop is stable for a value of K. */
-function isStableAt(K) {
+function isStableAt(K, tolerance) {
   const c = characteristicPolynomial(K);
-  return c[c.length - 1] !== 0 && polyRoots(c).every(p => poleSide(p) < 0);
+  return c[c.length - 1] !== 0 && polyRoots(c).every(p => poleSide(p, tolerance) < 0);
 }
 
 /**
@@ -353,7 +356,8 @@ function stableIntervals() {
     pts.push([B[B.length - 1], Infinity, B[B.length - 1] + 1 + Math.abs(B[B.length - 1])]);
     for (const [lo, hi, mid] of pts)
       if (isStableAt(mid)) {
-        if (iv.length && iv[iv.length - 1][1] === lo) iv[iv.length - 1][1] = hi;
+        // two intervals are only one if the loop is also stable between them, and not just marginally stable
+        if (iv.length && iv[iv.length - 1][1] === lo && isStableAt(lo, 1e-6)) iv[iv.length - 1][1] = hi;
         else iv.push([lo, hi]);
       }
   }
@@ -451,7 +455,9 @@ function formatInterval([lo, hi]) {
 
 /** Intervals of K where r(K) > 0. */
 function positiveIntervals(r) {
-  const pts = [...realRoots(r.n), ...realRoots(r.d)].sort((a, b) => a - b);
+  const pts = [...realRoots(r.n), ...realRoots(r.d)]
+    .sort((a, b) => a - b)
+    .filter((v, i, all) => !i || Math.abs(v - all[i - 1]) > 1e-9 * Math.abs(v));
   const iv = [];
   const test = v => rationalValue(r, v) > 0;
   if (!pts.length) return test(0) ? [[-Infinity, Infinity]] : [];
@@ -460,8 +466,7 @@ function positiveIntervals(r) {
   seg.push([pts[pts.length - 1], Infinity, pts[pts.length - 1] + 1 + Math.abs(pts[pts.length - 1])]);
   for (const [lo, hi, mid] of seg)
     if (test(mid)) {
-      if (iv.length && iv[iv.length - 1][1] === lo) iv[iv.length - 1][1] = hi;
-      else iv.push([lo, hi]);
+      iv.push([lo, hi]); // the limits are not included, even between two consecutive intervals
     }
   return iv.map(([lo, hi]) => [snapToFraction(lo), snapToFraction(hi)]);
 }

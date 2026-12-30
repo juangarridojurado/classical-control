@@ -362,9 +362,9 @@ small {
 </div></footer>
 <script>
 var I18N = {
-es: {"ft_uni": "Universidad de Córdoba", "ft_lic": "Código bajo licencia MIT", "ft_all": "Todas las herramientas", "ft_code": "Código y cómo citar", "shT": "Compartir este caso: enlace y QR", "shI": "Este enlace abre la herramienta con los valores que tienes ahora. Pégalo en tus transparencias o apuntes, o descarga el QR.", "shC": "Copiar enlace", "shOk": "Copiado ✓", "shP": "Descargar QR (PNG)", "shS": "Descargar QR (SVG)", "shN": "Se guardan los valores de los controles: casillas, cursores, listas y botones. Lo que se arrastra con el ratón solo se guarda si queda reflejado en algún control.", "hlpT": "Ayuda: objetivo, cómo se usa y qué probar", "eInv": "Expresión no válida", "eExp": "Exponente no válido", "eInc": "Expresión incompleta", "ePar": "Falta un paréntesis", "eSym": "Símbolo inesperado: ", "eEnd": "Sobra algo al final", "eDen": "Denominador nulo", "eNum": "Numerador nulo", "eProp": "G(s) debe ser propia (grado del numerador ≤ grado del denominador)", "eOrd": "Como mucho, orden 8", "ePole": "G(s) necesita al menos un polo", "title": "Respuesta en frecuencia", "h1": "Respuesta en frecuencia", "sub": "Mete una senoide de frecuencia ω y mira la salida en régimen permanente: su amplitud es |G(jω)| y su desfase es ∠G(jω). Es el mismo número complejo que se ve como punto en el Bode y como vector en el Nyquist.", "tT": "Respuesta a una senoide", "clk": "pulsa o arrastra para cambiar ω", "clk2": "pulsa sobre la curva", "ma": "Bode de módulo", "fa": "Bode de fase", "na": "Diagrama de Nyquist", "sys": "Sistema", "dl": "Retardo L", "wU": "ω en rad/s (escala logarítmica).", "swp": "Barrer ω", "stop": "Parar", "trn": "Ver también el transitorio inicial (entrada aplicada en t = 0)", "ep1": "Primer orden", "ep2": "Resonancia (ξ = 0.2)", "ep3": "Con integrador", "ep4": "Con un cero", "ep5": "Con retardo", "ep6": "Fase no mínima", "lin": "Entrada sen(ωt)", "lout": "Salida", "per": "Periodo 2π/ω", "help": "<div><h3>Objetivo</h3><p>Entender qué es la respuesta en frecuencia: con una senoide a la entrada, la salida en régimen permanente tiene amplitud |G(jω)| y desfase ∠G(jω), el mismo número complejo que se ve en el Bode y en el Nyquist.</p></div><div><h3>Cómo se usa</h3><ol><li>Elige un ejemplo o escribe G(s) y, si quieres, un retardo.</li><li>Mueve ω con el cursor, pulsando en el Bode o sobre la curva de Nyquist.</li><li>Mira a la vez la senoide de salida, el punto en el Bode y el vector en el Nyquist.</li><li>Pulsa «Barrer ω» para recorrer todas las frecuencias.</li></ol></div><div><h3>Prueba esto</h3><ul><li>En «Primer orden», mueve ω por debajo y por encima de 1/τ: a frecuencias bajas la salida sigue a la entrada casi sin retraso; a frecuencias altas se atenúa cada vez más y el retraso se acerca a 90°.</li><li>En «Resonancia», aleja ω de la frecuencia de resonancia hacia arriba y hacia abajo: la salida solo es mayor que la entrada en una banda estrecha alrededor del pico.</li><li>Compara «Primer orden» con «Con retardo» (el mismo G(s) con un retardo añadido): el diagrama de módulo del Bode es idéntico, pero el desfase crece sin límite con ω y el Nyquist se enrosca hacia el origen.</li><li>Activa el transitorio con el integrador: la salida tiene una componente continua que no desaparece.</li></ul></div><div class=\"refs\"><h3>Para saber más</h3><ul lang=\"en\"><li>Franklin, G. F., Powell, J. D., & Emami-Naeini, A. (2015). <i>Feedback control of dynamic systems</i> (7th ed., Chapter 6). Pearson.</li><li>Ogata, K. (2010). <i>Modern control engineering</i> (5th ed., Chapter 7). Pearson.</li></ul></div>"},
-en: {"ft_uni": "University of Córdoba", "ft_lic": "Code under the MIT license", "ft_all": "All the tools", "ft_code": "Code and how to cite", "shT": "Share this case: link and QR code", "shI": "This link opens the tool with your current values. Paste it into your slides or notes, or download the QR code.", "shC": "Copy link", "shOk": "Copied ✓", "shP": "Download QR (PNG)", "shS": "Download QR (SVG)", "shN": "The values of the controls are saved: boxes, sliders, lists and buttons. Anything dragged with the mouse is only saved if it is reflected in some control.", "hlpT": "Help: purpose, how to use it and what to try", "eInv": "Invalid expression", "eExp": "Invalid exponent", "eInc": "Incomplete expression", "ePar": "Missing parenthesis", "eSym": "Unexpected symbol: ", "eEnd": "Unexpected text at the end", "eDen": "Zero denominator", "eNum": "Zero numerator", "eProp": "G(s) must be proper (numerator degree ≤ denominator degree)", "eOrd": "At most order 8", "ePole": "G(s) needs at least one pole", "title": "Frequency response", "h1": "Frequency response", "sub": "Feed a sine wave of frequency ω and look at the steady-state output: its amplitude is |G(jω)| and its phase shift is ∠G(jω). It is the same complex number seen as a point on the Bode plot and as a vector on the Nyquist plot.", "tT": "Response to a sine wave", "clk": "click or drag to change ω", "clk2": "click on the curve", "ma": "Bode magnitude plot", "fa": "Bode phase plot", "na": "Nyquist plot", "sys": "System", "dl": "Dead time L", "wU": "ω in rad/s (logarithmic scale).", "swp": "Sweep ω", "stop": "Stop", "trn": "Also show the initial transient (input applied at t = 0)", "ep1": "First order", "ep2": "Resonance (ζ = 0.2)", "ep3": "With integrator", "ep4": "With a zero", "ep5": "With dead time", "ep6": "Non-minimum phase", "lin": "Input sin(ωt)", "lout": "Output", "per": "Period 2π/ω", "help": "<div><h3>Purpose</h3><p>Understand what the frequency response is: with a sine wave at the input, the steady-state output has amplitude |G(jω)| and phase shift ∠G(jω), the same complex number seen on the Bode and Nyquist plots.</p></div><div><h3>How to use it</h3><ol><li>Choose an example or type G(s) and, if you wish, a dead time.</li><li>Move ω with the slider, by clicking on the Bode plot or on the Nyquist curve.</li><li>Watch at the same time the output sine wave, the point on the Bode plot and the vector on the Nyquist plot.</li><li>Click «Sweep ω» to go through all frequencies.</li></ol></div><div><h3>Try this</h3><ul><li>In «First order», move ω below and above 1/τ: at low frequencies the output follows the input almost without lag; at high frequencies it is attenuated more and more and the lag approaches 90°.</li><li>In «Resonance», move ω away from the resonant frequency, up and down: the output is larger than the input only in a narrow band around the peak.</li><li>Compare «First order» with «With dead time» (the same G(s) with a dead time added): the Bode magnitude plot is identical, but the phase lag grows without bound with ω and the Nyquist plot spirals towards the origin.</li><li>Turn on the transient with the integrator: the output has a DC component that does not vanish.</li></ul></div><div class=\"refs\"><h3>Further reading</h3><ul lang=\"en\"><li>Franklin, G. F., Powell, J. D., & Emami-Naeini, A. (2015). <i>Feedback control of dynamic systems</i> (7th ed., Chapter 6). Pearson.</li><li>Ogata, K. (2010). <i>Modern control engineering</i> (5th ed., Chapter 7). Pearson.</li></ul></div>"},
-zh: {"ft_uni": "科尔多瓦大学（西班牙）", "ft_lic": "代码采用 MIT 许可证", "ft_all": "全部工具", "ft_code": "源代码与引用方式", "shT": "分享当前案例：链接和二维码", "shI": "此链接会以你当前的参数打开本工具。可以把它粘贴到幻灯片或讲义中，也可以下载二维码。", "shC": "复制链接", "shOk": "已复制 ✓", "shP": "下载二维码 (PNG)", "shS": "下载二维码 (SVG)", "shN": "保存的是各控件的数值：输入框、滑块、下拉列表和按钮。用鼠标拖动的内容只有反映在某个控件上时才会被保存。", "hlpT": "帮助：目的、用法和可以尝试的内容", "eInv": "表达式无效", "eExp": "指数无效", "eInc": "表达式不完整", "ePar": "缺少括号", "eSym": "意外的符号：", "eEnd": "末尾有多余内容", "eDen": "分母为零", "eNum": "分子为零", "eProp": "G(s) 必须是真有理函数（分子阶次 ≤ 分母阶次）", "eOrd": "最多 8 阶", "ePole": "G(s) 至少需要一个极点", "title": "频率响应", "h1": "频率响应", "sub": "输入频率为 ω 的正弦波，观察稳态输出：其幅值为 |G(jω)|，相移为 ∠G(jω)。这是同一个复数，在伯德图上看是一个点，在奈奎斯特图上看是一个向量。", "tT": "正弦输入的响应", "clk": "点击或拖动以改变 ω", "clk2": "点击曲线", "ma": "伯德幅频图", "fa": "伯德相频图", "na": "奈奎斯特图", "sys": "系统", "dl": "纯滞后 L", "wU": "ω 以 rad/s 计（对数刻度）。", "swp": "扫描 ω", "stop": "停止", "trn": "同时显示初始暂态（输入在 t = 0 时加入）", "ep1": "一阶", "ep2": "谐振 (ζ = 0.2)", "ep3": "带积分环节", "ep4": "带一个零点", "ep5": "带纯滞后", "ep6": "非最小相位", "lin": "输入 sin(ωt)", "lout": "输出", "per": "周期 2π/ω", "help": "<div><h3>目的</h3><p>理解什么是频率响应：输入正弦波时，稳态输出的幅值为 |G(jω)|，相移为 ∠G(jω)，这与伯德图和奈奎斯特图上看到的是同一个复数。</p></div><div><h3>用法</h3><ol><li>选择一个示例或输入 G(s)，如有需要再加纯滞后。</li><li>用滑块、点击伯德图或点击奈奎斯特曲线来改变 ω。</li><li>同时观察输出正弦波、伯德图上的点和奈奎斯特图上的向量。</li><li>点击「扫描 ω」遍历所有频率。</li></ol></div><div><h3>试一试</h3><ul><li>在「一阶」中，把 ω 移到 1/τ 以下和以上：低频时输出几乎无滞后地跟随输入；高频时输出衰减得越来越厉害，相位滞后趋近 90°。</li><li>在「谐振」中，把 ω 从谐振频率向上、向下移开：只有在峰值附近的一个窄频带内，输出才大于输入。</li><li>比较「一阶」和「带纯滞后」（同一个 G(s) 加上纯滞后）：伯德幅频图完全相同，但相位滞后随 ω 无限增大，奈奎斯特曲线向原点绕成螺旋。</li><li>对带积分环节的系统打开暂态显示：输出有一个不会消失的直流分量。</li></ul></div><div class=\"refs\"><h3>延伸阅读</h3><ul lang=\"en\"><li>Franklin, G. F., Powell, J. D., & Emami-Naeini, A. (2015). <i>Feedback control of dynamic systems</i> (7th ed., Chapter 6). Pearson.</li><li>Ogata, K. (2010). <i>Modern control engineering</i> (5th ed., Chapter 7). Pearson.</li></ul></div>"}
+es: {"ft_uni": "Universidad de Córdoba", "ft_lic": "Código bajo licencia MIT", "ft_all": "Todas las herramientas", "ft_code": "Código y cómo citar", "shT": "Compartir este caso: enlace y QR", "shI": "Este enlace abre la herramienta con los valores que tienes ahora. Pégalo en tus transparencias o apuntes, o descarga el QR.", "shC": "Copiar enlace", "shOk": "Copiado ✓", "shP": "Descargar QR (PNG)", "shS": "Descargar QR (SVG)", "shN": "Se guardan los valores de los controles: casillas, cursores, listas y botones. Lo que se arrastra con el ratón solo se guarda si queda reflejado en algún control.", "hlpT": "Ayuda: objetivo, cómo se usa y qué probar", "eInv": "Expresión no válida", "eExp": "Exponente no válido", "eInc": "Expresión incompleta", "ePar": "Falta un paréntesis", "eSym": "Símbolo inesperado: ", "eEnd": "Sobra algo al final", "eDen": "Denominador nulo", "eNum": "Numerador nulo", "eProp": "G(s) debe ser propia (grado del numerador ≤ grado del denominador)", "eOrd": "Como mucho, orden 8", "ePole": "G(s) necesita al menos un polo", "title": "Respuesta en frecuencia", "h1": "Respuesta en frecuencia", "sub": "Mete una senoide de frecuencia ω y mira la salida en régimen permanente: su amplitud es |G(jω)| y su desfase es ∠G(jω). Es el mismo número complejo que se ve como punto en el Bode y como vector en el Nyquist.", "tT": "Respuesta a una senoide", "clk": "pulsa o arrastra para cambiar ω", "clk2": "pulsa sobre la curva", "ma": "Bode de módulo", "fa": "Bode de fase", "na": "Diagrama de Nyquist", "sys": "Sistema", "dl": "Retardo L", "wU": "ω en rad/s (escala logarítmica).", "swp": "Barrer ω", "stop": "Parar", "trn": "Ver también el transitorio inicial (entrada aplicada en t = 0)", "ep1": "Primer orden", "ep2": "Resonancia (ξ = 0.2)", "ep3": "Con integrador", "ep4": "Con un cero", "ep5": "Con retardo", "ep6": "Fase no mínima", "lin": "Entrada sen(ωt)", "lout": "Salida", "per": "Periodo 2π/ω", "unb": "G(s) tiene polos en ±jω: no hay régimen permanente y la salida crece sin límite. Se ve con el transitorio.", "help": "<div><h3>Objetivo</h3><p>Entender qué es la respuesta en frecuencia: con una senoide a la entrada, la salida en régimen permanente tiene amplitud |G(jω)| y desfase ∠G(jω), el mismo número complejo que se ve en el Bode y en el Nyquist.</p></div><div><h3>Cómo se usa</h3><ol><li>Elige un ejemplo o escribe G(s) y, si quieres, un retardo.</li><li>Mueve ω con el cursor, pulsando en el Bode o sobre la curva de Nyquist.</li><li>Mira a la vez la senoide de salida, el punto en el Bode y el vector en el Nyquist.</li><li>Pulsa «Barrer ω» para recorrer todas las frecuencias.</li></ol></div><div><h3>Prueba esto</h3><ul><li>En «Primer orden», mueve ω por debajo y por encima de 1/τ: a frecuencias bajas la salida sigue a la entrada casi sin retraso; a frecuencias altas se atenúa cada vez más y el retraso se acerca a 90°.</li><li>En «Resonancia», aleja ω de la frecuencia de resonancia hacia arriba y hacia abajo: la salida solo es mayor que la entrada en una banda estrecha alrededor del pico.</li><li>Compara «Primer orden» con «Con retardo» (el mismo G(s) con un retardo añadido): el diagrama de módulo del Bode es idéntico, pero el desfase crece sin límite con ω y el Nyquist se enrosca hacia el origen.</li><li>Activa el transitorio con el integrador: la salida tiene una componente continua que no desaparece.</li></ul></div><div class=\"refs\"><h3>Para saber más</h3><ul lang=\"en\"><li>Franklin, G. F., Powell, J. D., & Emami-Naeini, A. (2015). <i>Feedback control of dynamic systems</i> (7th ed., Chapter 6). Pearson.</li><li>Ogata, K. (2010). <i>Modern control engineering</i> (5th ed., Chapter 7). Pearson.</li></ul></div>"},
+en: {"ft_uni": "University of Córdoba", "ft_lic": "Code under the MIT license", "ft_all": "All the tools", "ft_code": "Code and how to cite", "shT": "Share this case: link and QR code", "shI": "This link opens the tool with your current values. Paste it into your slides or notes, or download the QR code.", "shC": "Copy link", "shOk": "Copied ✓", "shP": "Download QR (PNG)", "shS": "Download QR (SVG)", "shN": "The values of the controls are saved: boxes, sliders, lists and buttons. Anything dragged with the mouse is only saved if it is reflected in some control.", "hlpT": "Help: purpose, how to use it and what to try", "eInv": "Invalid expression", "eExp": "Invalid exponent", "eInc": "Incomplete expression", "ePar": "Missing parenthesis", "eSym": "Unexpected symbol: ", "eEnd": "Unexpected text at the end", "eDen": "Zero denominator", "eNum": "Zero numerator", "eProp": "G(s) must be proper (numerator degree ≤ denominator degree)", "eOrd": "At most order 8", "ePole": "G(s) needs at least one pole", "title": "Frequency response", "h1": "Frequency response", "sub": "Feed a sine wave of frequency ω and look at the steady-state output: its amplitude is |G(jω)| and its phase shift is ∠G(jω). It is the same complex number seen as a point on the Bode plot and as a vector on the Nyquist plot.", "tT": "Response to a sine wave", "clk": "click or drag to change ω", "clk2": "click on the curve", "ma": "Bode magnitude plot", "fa": "Bode phase plot", "na": "Nyquist plot", "sys": "System", "dl": "Dead time L", "wU": "ω in rad/s (logarithmic scale).", "swp": "Sweep ω", "stop": "Stop", "trn": "Also show the initial transient (input applied at t = 0)", "ep1": "First order", "ep2": "Resonance (ζ = 0.2)", "ep3": "With integrator", "ep4": "With a zero", "ep5": "With dead time", "ep6": "Non-minimum phase", "lin": "Input sin(ωt)", "lout": "Output", "per": "Period 2π/ω", "unb": "G(s) has poles at ±jω: there is no steady state and the output grows without limit. The transient shows it.", "help": "<div><h3>Purpose</h3><p>Understand what the frequency response is: with a sine wave at the input, the steady-state output has amplitude |G(jω)| and phase shift ∠G(jω), the same complex number seen on the Bode and Nyquist plots.</p></div><div><h3>How to use it</h3><ol><li>Choose an example or type G(s) and, if you wish, a dead time.</li><li>Move ω with the slider, by clicking on the Bode plot or on the Nyquist curve.</li><li>Watch at the same time the output sine wave, the point on the Bode plot and the vector on the Nyquist plot.</li><li>Click «Sweep ω» to go through all frequencies.</li></ol></div><div><h3>Try this</h3><ul><li>In «First order», move ω below and above 1/τ: at low frequencies the output follows the input almost without lag; at high frequencies it is attenuated more and more and the lag approaches 90°.</li><li>In «Resonance», move ω away from the resonant frequency, up and down: the output is larger than the input only in a narrow band around the peak.</li><li>Compare «First order» with «With dead time» (the same G(s) with a dead time added): the Bode magnitude plot is identical, but the phase lag grows without bound with ω and the Nyquist plot spirals towards the origin.</li><li>Turn on the transient with the integrator: the output has a DC component that does not vanish.</li></ul></div><div class=\"refs\"><h3>Further reading</h3><ul lang=\"en\"><li>Franklin, G. F., Powell, J. D., & Emami-Naeini, A. (2015). <i>Feedback control of dynamic systems</i> (7th ed., Chapter 6). Pearson.</li><li>Ogata, K. (2010). <i>Modern control engineering</i> (5th ed., Chapter 7). Pearson.</li></ul></div>"},
+zh: {"ft_uni": "科尔多瓦大学（西班牙）", "ft_lic": "代码采用 MIT 许可证", "ft_all": "全部工具", "ft_code": "源代码与引用方式", "shT": "分享当前案例：链接和二维码", "shI": "此链接会以你当前的参数打开本工具。可以把它粘贴到幻灯片或讲义中，也可以下载二维码。", "shC": "复制链接", "shOk": "已复制 ✓", "shP": "下载二维码 (PNG)", "shS": "下载二维码 (SVG)", "shN": "保存的是各控件的数值：输入框、滑块、下拉列表和按钮。用鼠标拖动的内容只有反映在某个控件上时才会被保存。", "hlpT": "帮助：目的、用法和可以尝试的内容", "eInv": "表达式无效", "eExp": "指数无效", "eInc": "表达式不完整", "ePar": "缺少括号", "eSym": "意外的符号：", "eEnd": "末尾有多余内容", "eDen": "分母为零", "eNum": "分子为零", "eProp": "G(s) 必须是真有理函数（分子阶次 ≤ 分母阶次）", "eOrd": "最多 8 阶", "ePole": "G(s) 至少需要一个极点", "title": "频率响应", "h1": "频率响应", "sub": "输入频率为 ω 的正弦波，观察稳态输出：其幅值为 |G(jω)|，相移为 ∠G(jω)。这是同一个复数，在伯德图上看是一个点，在奈奎斯特图上看是一个向量。", "tT": "正弦输入的响应", "clk": "点击或拖动以改变 ω", "clk2": "点击曲线", "ma": "伯德幅频图", "fa": "伯德相频图", "na": "奈奎斯特图", "sys": "系统", "dl": "纯滞后 L", "wU": "ω 以 rad/s 计（对数刻度）。", "swp": "扫描 ω", "stop": "停止", "trn": "同时显示初始暂态（输入在 t = 0 时加入）", "ep1": "一阶", "ep2": "谐振 (ζ = 0.2)", "ep3": "带积分环节", "ep4": "带一个零点", "ep5": "带纯滞后", "ep6": "非最小相位", "lin": "输入 sin(ωt)", "lout": "输出", "per": "周期 2π/ω", "unb": "G(s) 在 ±jω 处有极点：不存在稳态，输出无限增大。可通过瞬态过程观察。", "help": "<div><h3>目的</h3><p>理解什么是频率响应：输入正弦波时，稳态输出的幅值为 |G(jω)|，相移为 ∠G(jω)，这与伯德图和奈奎斯特图上看到的是同一个复数。</p></div><div><h3>用法</h3><ol><li>选择一个示例或输入 G(s)，如有需要再加纯滞后。</li><li>用滑块、点击伯德图或点击奈奎斯特曲线来改变 ω。</li><li>同时观察输出正弦波、伯德图上的点和奈奎斯特图上的向量。</li><li>点击「扫描 ω」遍历所有频率。</li></ol></div><div><h3>试一试</h3><ul><li>在「一阶」中，把 ω 移到 1/τ 以下和以上：低频时输出几乎无滞后地跟随输入；高频时输出衰减得越来越厉害，相位滞后趋近 90°。</li><li>在「谐振」中，把 ω 从谐振频率向上、向下移开：只有在峰值附近的一个窄频带内，输出才大于输入。</li><li>比较「一阶」和「带纯滞后」（同一个 G(s) 加上纯滞后）：伯德幅频图完全相同，但相位滞后随 ω 无限增大，奈奎斯特曲线向原点绕成螺旋。</li><li>对带积分环节的系统打开暂态显示：输出有一个不会消失的直流分量。</li></ul></div><div class=\"refs\"><h3>延伸阅读</h3><ul lang=\"en\"><li>Franklin, G. F., Powell, J. D., & Emami-Naeini, A. (2015). <i>Feedback control of dynamic systems</i> (7th ed., Chapter 6). Pearson.</li><li>Ogata, K. (2010). <i>Modern control engineering</i> (5th ed., Chapter 7). Pearson.</li></ul></div>"}
 };
 // ---------------------------------------------------------------- shared/js/i18n.js
 // Languages. The build script defines I18N = {es: {...}, en: {...}, zh: {...}} before this file.
@@ -722,6 +722,24 @@ function cleanRoots(c, r) {
   }
   return symmetric(r);
 }
+// ---------------------------------------------------------------- shared/js/complex.js
+// A complex number is a pair [real, imaginary].
+
+/** Product of two complex numbers. */
+const complexMul = (a, b) => [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]];
+
+/** Quotient of two complex numbers. */
+function complexDiv(a, b) {
+  const d = b[0] * b[0] + b[1] * b[1] || 1e-300;
+  return [(a[0] * b[0] + a[1] * b[1]) / d, (a[1] * b[0] - a[0] * b[1]) / d];
+}
+
+/** Value of a polynomial (ascending coefficients) at the complex number s. */
+function polyEval(p, s) {
+  let r = [0, 0];
+  for (let k = p.length - 1; k >= 0; k--) r = [r[0] * s[0] - r[1] * s[1] + p[k], r[0] * s[1] + r[1] * s[0]];
+  return r;
+}
 // ---------------------------------------------------------------- shared/js/transfer-function.js
 // A rational function is {n, d}: numerator and denominator polynomials. Needs polynomial.js.
 
@@ -932,6 +950,7 @@ function frequencyResponse(w) {
     }
     return [re, im];
   };
+  if (isUnbounded(w)) return [Infinity, 0];
   const [a, b] = ev(state.G.n),
     [c, d] = ev(state.G.d),
     den = c * c + d * d || 1e-300;
@@ -945,7 +964,23 @@ function frequencyResponse(w) {
   return [re, im];
 }
 
-/** Frequency grid from w0 to w1 with modulus m and continuous phase ph at each point. */
+/** True if G(s) has a pole at jω: the output grows without limit and G(jω) is not defined. */
+function isUnbounded(w) {
+  const d = state.G.d,
+    value = polyEval(d, [0, w]);
+  return Math.hypot(...value) <= 1e-14 * d.reduce((sum, v, i) => sum + Math.abs(v) * w ** i, 0);
+}
+
+/** Phase of G without dead time, between −π and π. */
+function rationalPhase(w) {
+  const g = complexDiv(polyEval(state.G.n, [0, w]), polyEval(state.G.d, [0, w]));
+  return Math.atan2(g[1], g[0]);
+}
+
+/**
+ * Frequency grid from w0 to w1 with modulus m and continuous phase ph at each point; pr is the phase without the dead
+ * time, which could turn several times between two points.
+ */
 function buildGrid() {
   const rs = polyRoots(state.G.d)
     .concat(polyRoots(state.G.n))
@@ -961,39 +996,51 @@ function buildGrid() {
     w1 = Math.min(w1, Math.max(10 ** Math.ceil(Math.log10(5 / state.L)), 10 ** Math.ceil(Math.log10(3 * hp))));
   const N = 800,
     pts = [];
+  const ratio = Math.log(w1 / w0) / N,
+    ws = [];
+  for (let i = 0; i <= N; i++) ws.push(w0 * (w1 / w0) ** (i / N));
+  // at high frequencies, points close enough to follow the dead time
+  const first = state.L > 0 ? 1.5 / state.L / ratio : Infinity;
+  if (first < w1) {
+    while (ws.length && ws[ws.length - 1] > first) ws.pop();
+    for (let w = first; w < w1; w += Math.max(1.5 / state.L, w1 / 20000)) ws.push(w);
+    ws.push(w1);
+  }
   let prev = null,
     off = 0;
-  for (let i = 0; i <= N; i++) {
-    const w = w0 * (w1 / w0) ** (i / N),
-      g = frequencyResponse(w),
+  for (const w of ws) {
+    if (isUnbounded(w)) continue;
+    const g = frequencyResponse(w),
       m = Math.hypot(g[0], g[1]);
-    let ph = Math.atan2(g[1], g[0]);
+    let ph = rationalPhase(w);
     if (prev !== null) {
       while (ph + off - prev > Math.PI) off -= 2 * Math.PI;
       while (ph + off - prev < -Math.PI) off += 2 * Math.PI;
     }
     ph += off;
     prev = ph;
-    pts.push({ w, re: g[0], im: g[1], m, ph });
+    pts.push({ w, re: g[0], im: g[1], m, ph: ph - w * state.L, pr: ph });
   }
   // initial phase in (−360°, 0°], unless it clearly starts with phase lead
   const s0 = pts[0].ph;
   let k = 0;
   if (s0 > 1e-6 + Math.PI / 2) k = -Math.ceil((s0 - Math.PI / 2) / (2 * Math.PI));
   else if (s0 < -2 * Math.PI) k = Math.floor(-s0 / (2 * Math.PI));
-  for (const p of pts) p.ph += 2 * Math.PI * k;
+  for (const p of pts) {
+    p.ph += 2 * Math.PI * k;
+    p.pr += 2 * Math.PI * k;
+  }
   state.grid = { w0, w1, pts };
 }
 
 /** Phase of G(jω) in radians, on the same branch as the continuous phase of the grid. */
 function phaseAt(w) {
-  const g = frequencyResponse(w),
-    raw = Math.atan2(g[1], g[0]),
+  const raw = rationalPhase(w),
     P = state.grid.pts;
   let i = 0;
   while (i < P.length - 1 && P[i + 1].w < w) i++;
-  const ref = P[Math.min(i, P.length - 1)].ph;
-  return raw + 2 * Math.PI * Math.round((ref - raw) / (2 * Math.PI));
+  const ref = P[Math.min(i, P.length - 1)].pr;
+  return raw + 2 * Math.PI * Math.round((ref - raw) / (2 * Math.PI)) - w * state.L;
 }
 
 // ---------- format and drawing
@@ -1025,7 +1072,7 @@ function timeData() {
     for (let i = 0; i <= N; i++) {
       const t = i * dt;
       inp.push([t, Math.sin(w * t)]);
-      out.push([t, M * Math.sin(w * t + ph)]);
+      if (Number.isFinite(M)) out.push([t, M * Math.sin(w * t + ph)]); // if not, there is no steady state
     }
   } else {
     const pl = makePlant(state.G.n, state.G.d);
@@ -1061,7 +1108,7 @@ function drawTime() {
     R = 10,
     Tp = 10,
     B = 24;
-  let A = Math.max(1, D.M);
+  let A = Math.max(1, Number.isFinite(D.M) ? D.M : 1);
   if (state.tr) for (const [, y] of D.out) if (Number.isFinite(y)) A = Math.max(A, Math.abs(y));
   A *= 1.3;
   const X = t => L + (t / D.T) * (W - L - R),
@@ -1114,7 +1161,7 @@ function drawTime() {
   path(D.inp, cR, 2);
   path(D.out, acc, 2.4);
   // marks: amplitudes and delay between peaks (in steady state)
-  if (!state.tr) {
+  if (!state.tr && Number.isFinite(D.M)) {
     const w = state.w,
       nP = Math.floor(D.T / D.P);
     let del = D.ph <= 0 ? (-D.ph % (2 * Math.PI)) / w : -D.ph / w;
@@ -1460,6 +1507,10 @@ function updateTable(D) {
   const g = frequencyResponse(state.w),
     M = Math.hypot(g[0], g[1]),
     ph = phaseAt(state.w);
+  if (!Number.isFinite(M)) {
+    $('kt').innerHTML = `<tr><td>|G(jω)|</td><td>∞</td></tr><tr><td colspan="2"><small>${tr('unb')}</small></td></tr>`;
+    return;
+  }
   $('kt').innerHTML =
     `<tr><td>|G(jω)|</td><td>${formatValue(M)} &nbsp;(${formatValue(20 * Math.log10(M))} dB)</td></tr><tr><td>φ = ∠G(jω)</td><td>${formatValue((ph * 180) / Math.PI)}°</td></tr>` +
     `<tr><td>Re G(jω)</td><td>${formatValue(g[0])}</td></tr><tr><td>Im G(jω)</td><td>${formatValue(g[1])}</td></tr>` +
@@ -1478,7 +1529,9 @@ function draw() {
 // ---------- controls
 /** Change ω. from: control that made the change ('r' slider, 'n' number box), which is not rewritten. */
 function setFrequency(w, from) {
+  const asked = w;
   w = Math.min(state.grid.w1, Math.max(state.grid.w0, w));
+  if (w !== asked) from = from === 'n' ? null : from; // the box shows the limit used in the calculations
   state.w = w;
   if (from !== 'r') $('rW').value = Math.log10(w);
   if (from !== 'n') $('nW').value = +w.toPrecision(3);
@@ -2896,7 +2949,11 @@ return {QRCode:req('index'),EC:req('QRErrorCorrectLevel')}})();
 // nothing is sent from a downloaded copy or from another server.
 if (location.hostname === 'juangarridojurado.github.io') {
   // count each page once, whatever the settings of a shared link (?...)
-  window.goatcounter = { path: function (path) { return path.split('?')[0].replace(/index\.html$/, ''); } };
+  // and with its English title, whatever the language of the visitor
+  window.goatcounter = {
+    path: function (path) { return path.split('?')[0].replace(/index\.html$/, ''); },
+    title: I18N.en.title
+  };
   var statsScript = document.createElement('script');
   statsScript.async = true;
   statsScript.setAttribute('data-goatcounter', 'https://ucontrol.goatcounter.com/count');

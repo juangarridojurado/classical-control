@@ -1196,6 +1196,12 @@ function continuousPhase(W) {
 }
 
 /**
+ * Phase margin, in degrees, for a phase in degrees at the crossover: distance down to −180°. With a phase above 90°, which
+ * unstable poles may give, −1 is reached before, at 180°, and the margin is the distance to it.
+ */
+const phaseMargin = phase => phase + 180 - 360 * Math.max(0, Math.ceil((phase - 90 - 1e-6) / 360));
+
+/**
  * Frequency analysis: grid W, phase ph, magnitude mag, closed loop T, phase margin pm, resonance Mr at wr and
  * bandwidth wbw.
  */
@@ -1224,8 +1230,9 @@ function analyseLoop() {
       const wc = Math.sqrt(a * b),
         f = (wc - W[i - 1]) / (W[i] - W[i - 1]),
         p = ph[i - 1] + f * (ph[i] - ph[i - 1]);
-      const PM = 180 + (p * 180) / Math.PI;
-      if (!pm || PM < pm.pm) pm = { wc, pm: PM };
+      const phase = (p * 180) / Math.PI,
+        PM = phaseMargin(phase);
+      if (!pm || PM < pm.pm) pm = { wc, pm: PM, phase };
     }
   }
   // closed loop
@@ -1249,6 +1256,8 @@ function analyseLoop() {
       wbw = W[i - 1] + ((W[i] - W[i - 1]) * (T[i - 1] - T0 / Math.SQRT2)) / (T[i - 1] - T[i]);
       break;
     }
+  // with a zero at the origin the closed loop has no static gain, the reference of the resonance peak and the bandwidth
+  if (state.G.fin === 0) return { W, ph, mag, T, pm, Mr: null, wr, wbw: null };
   return { W, ph, mag, T, pm, Mr: Mr / T0, wr, wbw };
 }
 
@@ -1286,9 +1295,10 @@ function isStableWithDelay() {
     if (delayed > 100) return false; // tens of encirclements of −1, more than the poles and zeros can undo
     total += turn(p, q, 0);
     p = q;
-    if (p.w > 30 * hi && p.m < 0.02) break;
+    // with as many zeros as poles |K·G| does not end at 0, but it does not change any more
+    if (p.w > 30 * hi && (p.m < 0.02 || state.G.n.length === state.G.d.length)) break;
   }
-  total += Math.atan2(-p.im, p.re); // up to ω = ∞, where 1 + K·G = 1
+  total += Math.atan2(-p.im, p.re); // up to ω = ∞: 1 + K·G ends at 1, or stays around it if |K·G| < 1
   return p.m < 1 && Math.round(P + n0 / 2 - total / Math.PI) === 0;
 }
 
@@ -1498,7 +1508,7 @@ function drawBode(A) {
     x.stroke();
     x.setLineDash([]);
   };
-  const ref180 = pm ? -180 + 360 * Math.round((pm.pm - 180 + 180) / 360) : -180;
+  const ref180 = pm ? -180 + 360 * Math.round((pm.phase + 180) / 360) : -180;
   handles.cm = handles.cf = null;
   one($('cm'), [[db, acc, 2.2]].concat(cc ? [[dbT, cA, 2, [6, 3]]] : []), D0, D1, s, 'dB', 0, (x, X, Y, t, b) => {
     vline(x, X, t, b);
@@ -1543,7 +1553,7 @@ function drawBode(A) {
   one($('cf'), [[phd, acc, 2.2]], F0, F1, ps, '∠ (°)', ref180, (x, X, Y, t, b) => {
     vline(x, X, t, b);
     if (pm) {
-      const p = pm.pm - 180;
+      const p = pm.phase;
       x.strokeStyle = cB;
       x.fillStyle = cB;
       x.lineWidth = 2;
@@ -1686,7 +1696,7 @@ function updateTable(A, m, st) {
   h += `<tr><td>t<sub>r</sub> (10–90 %)</td><td>${st && m.tr1090 != null ? formatValue(m.tr1090) + ' s' : '—'}</td></tr>`;
   h += `<tr><td>t<sub>s</sub> (2 %)</td><td>${st && m.ts != null ? formatValue(m.ts) + ' s' : '—'}</td><td>—</td></tr>`;
   if (cc)
-    h += `<tr><td>M<sub>r</sub></td><td>${formatValue(A.Mr)} (${formatValue(20 * Math.log10(A.Mr))} dB)</td><td>—</td></tr><tr><td>ω<sub>BW</sub></td><td>${formatValue(A.wbw)} rad/s</td><td>${A.pm ? `ω<sub>c</sub> … 2ω<sub>c</sub> = ${formatValue(A.pm.wc)} … ${formatValue(2 * A.pm.wc)} rad/s` : '—'}</td></tr>`;
+    h += `<tr><td>M<sub>r</sub></td><td>${A.Mr == null ? '—' : `${formatValue(A.Mr)} (${formatValue(20 * Math.log10(A.Mr))} dB)`}</td><td>—</td></tr><tr><td>ω<sub>BW</sub></td><td>${A.Mr == null ? '—' : formatValue(A.wbw) + ' rad/s'}</td><td>${A.pm ? `ω<sub>c</sub> … 2ω<sub>c</sub> = ${formatValue(A.pm.wc)} … ${formatValue(2 * A.pm.wc)} rad/s` : '—'}</td></tr>`;
   $('tb').innerHTML = h;
 }
 
@@ -3132,7 +3142,11 @@ return {QRCode:req('index'),EC:req('QRErrorCorrectLevel')}})();
 // nothing is sent from a downloaded copy or from another server.
 if (location.hostname === 'juangarridojurado.github.io') {
   // count each page once, whatever the settings of a shared link (?...)
-  window.goatcounter = { path: function (path) { return path.split('?')[0].replace(/index\.html$/, ''); } };
+  // and with its English title, whatever the language of the visitor
+  window.goatcounter = {
+    path: function (path) { return path.split('?')[0].replace(/index\.html$/, ''); },
+    title: I18N.en.title
+  };
   var statsScript = document.createElement('script');
   statsScript.async = true;
   statsScript.setAttribute('data-goatcounter', 'https://ucontrol.goatcounter.com/count');

@@ -268,9 +268,11 @@ function stabilityMargins(m, f) {
       const ref = -180 + 360 * Math.round((fc + 180) / 360);
       mf.push({ w: wc, MF: fc - ref, f: fc });
     }
-    const k = Math.floor((f[i] + 180) / 360);
-    const ref = -180 + 360 * k;
-    if (f[i] !== f[i + 1] && ((f[i] - ref) * (f[i + 1] - ref) < 0 || f[i + 1] === ref)) {
+    // the phase may cross −180° (or −180° ± 360°) downwards or upwards, as with unstable processes. The asymptotic one
+    // may also reach it from above and stay there
+    const turn = v => Math.floor((v + 180) / 360);
+    const ref = -180 + 360 * Math.max(turn(f[i]), turn(f[i + 1]));
+    if (f[i] !== f[i + 1] && ((f[i] - ref) * (f[i + 1] - ref) < 0 || (f[i + 1] === ref && f[i] > ref))) {
       const t = (ref - f[i]) / (f[i + 1] - f[i]);
       const wp = 10 ** (Math.log10(w[i]) + t * Math.log10(w[i + 1] / w[i]));
       const mp = m[i] + t * (m[i + 1] - m[i]);

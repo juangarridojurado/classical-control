@@ -80,9 +80,9 @@ function buildGrid(range) {
   if (range) ({ w0, w1 } = range);
   const N = Math.round(Math.log(w1 / w0) / ratio);
   for (let i = 0; i <= N; i++) ws.push(w0 * (w1 / w0) ** (i / N));
-  if (range && state.L > 0) {
+  const first = state.L > 0 ? 1.5 / state.L / ratio : Infinity;
+  if (first < w1) {
     // at high frequencies, points close enough to follow the phase of the dead time
-    const first = 1.5 / state.L / ratio;
     while (ws.length && ws[ws.length - 1] > first) ws.pop();
     for (let w = first; w < w1; w += 1.5 / state.L) ws.push(w);
     ws.push(w1);
@@ -260,6 +260,12 @@ function endCrossings() {
   return out;
 }
 
+/**
+ * Phase margin, in degrees, for a phase in degrees at the crossover: distance down to −180°. With a phase above 90°, which
+ * unstable poles may give, −1 is reached before, at 180°, and the margin is the distance to it.
+ */
+const phaseMargin = phase => phase + 180 - 360 * Math.max(0, Math.ceil((phase - 90 - 1e-6) / 360));
+
 /** Margins of K·G: gain gm {w, m}, phase pm {w, pm} and sensitivity ms {w, d}. */
 function stabilityMargins(K) {
   const P = state.grid.pts,
@@ -295,7 +301,7 @@ function stabilityMargins(K) {
         P[i - 1].w,
         P[i].w
       );
-      pc.push({ w, pm: 180 + (phaseAt(w) * 180) / Math.PI });
+      pc.push({ w, pm: phaseMargin((phaseAt(w) * 180) / Math.PI) });
     }
   }
   if (pc.length) {
@@ -891,7 +897,7 @@ function updateResults(M) {
     `<tr><td>${tr('sm1')}</td><td>${touches ? '0' : ms ? formatValue(ms.d) : '—'} <small>(M<sub>s</sub> = ${touches ? '∞' : ms ? formatValue(1 / ms.d) : '—'})</small></td></tr>` +
     `<tr><td>ω<sub>s</sub></td><td>${!ms ? '—' : ms.end ? '∞' : formatValue(ms.w) + ' rad/s'}</td></tr>` +
     (gm && gm.m < 1 && I.P === 0 ? '' : '') +
-    `<tr><td colspan="2"><small>${tr('kcr')} ${state.info.kcr.length ? state.info.kcr.map(v => formatValue(v)).join(', ') : '—'}</small></td></tr>`;
+    `<tr><td colspan="2"><small>${tr('kcr')} ${state.info.kcr.length ? state.info.kcr.slice(0, 10).map(v => formatValue(v)).join(', ') + (state.info.kcr.length > 10 ? ', …' : '') : '—'}</small></td></tr>`;
 }
 
 /** Recalculate the margins and redraw everything. */

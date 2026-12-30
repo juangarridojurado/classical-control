@@ -101,6 +101,7 @@ numerical method is more likely to fail:
 - coefficients of very different sizes in `routh-stability`, also with 300 random systems with poles from 0.1 to 10 000;
 - very fast processes in `pid-response-explorer`, `pid-antiwindup` and `phase-margin-response`: time to calculate them;
 - crossover frequencies far from the poles, poles that move along the jω axis and the limit cases of the pendulum;
+- processes with a negative gain, two unstable poles, poles on the jω axis, as many zeros as poles or a zero at the origin;
 - expressions that must be accepted or rejected.
 
 ## Comparison with MATLAB

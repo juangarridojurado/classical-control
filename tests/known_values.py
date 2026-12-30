@@ -240,6 +240,67 @@ def check_crossover(run):
     check('Nyquist check with dead time', '✗' not in r[0]['note'] and '✓' in r[1]['note'], r)
 
 
+# ---------------------------------------------------------------- unstable, marginal and biproper processes
+FREQUENCY = '''q => {
+  const change = (id, v) => { $(id).value = v; $(id).dispatchEvent(new Event('change', { bubbles: true })); };
+  change('gin', q.G); change('nL', q.L || 0); change('nW', q.w);
+  return { box: +$('nW').value, w: state.w, phase: phaseAt(state.w) * 180 / Math.PI, table: $('kt').textContent };
+}'''
+BODE_MARGINS = '''q => {
+  $('gin').value = q.G; $('gin').dispatchEvent(new Event('change'));
+  state.tipo = 'P'; state.v.Kp = q.K; setFrequencies(); draw(true);
+  return [curves.Mr.MG && curves.Mr.MG.MG, curves.Mr.MF && curves.Mr.MF.MF];
+}'''
+GAIN_BOX = '''q => {
+  loadController('1'); loadProcess(q[0], 1, null);
+  $('nK').value = q[1]; $('nK').dispatchEvent(new Event('change', { bubbles: true }));
+  return [+$('nK').value, state.K];
+}'''
+CLOSED_LOOP = '''q => {
+  setG(q.G, 0, q.K, null); if (q.L) setDelay(q.L);
+  $('cc').checked = true; draw();
+  return { mr: analyseLoop().Mr, warning: $('wr').textContent, end: state.cur.d[state.cur.d.length - 1][1] };
+}'''
+
+
+def check_special_processes(run):
+    g = '(s^2+s+4)/(s^3+s^2+s)'
+    r = run('routh-stability', ROUTH, [{'G': g}])[0]
+    check(f'stable range of {g}, marginal for K = 1', close(r['intervals'], [[0, 1], [1, 1e300]]), r)
+    # negative leading gain in the root locus
+    cases = [('-1/(s+1)', '1', [0]), ('-1/((s+1)(s+2)(s+3))', '1', [0, 120, 240]), ('-1/(s+1)', '-1', [180]),
+             ('1/(s+1)', '-1', [0])]
+    for (g, c, angles), r in zip(cases, run('root-locus', LOCUS, [{'G': c[0], 'C': c[1]} for c in cases])):
+        check(f'asymptotes of {g} with C = {c}', close(r['angles'], angles), r)
+    box, used = run('root-locus', GAIN_BOX, [['1/(s+1)', -2]])[0]
+    check('root locus: K shown and used', box == used == 2, (box, used))
+    # margins of a process with two unstable poles
+    g = '(s+1)/(s-1)^2'
+    for k, margin in ((3, 31.586), (2, 0)):
+        gain_margin = 20 * np.log10(2 / k)
+        r = run('bode-controller-design', BODE_MARGINS, [{'G': g, 'K': k}])[0]
+        check(f'Bode margins of {g} with K = {k}', r[0] is not None and abs(r[0] - gain_margin) < 0.01
+              and abs(r[1] - margin) < 0.01, r)
+        for tool, function in (('nyquist-stability', NYQUIST), ('phase-margin-response', PHASE_MARGIN)):
+            r = run(tool, function, [{'G': g, 'K': k}])[0]
+            check(f'{tool}: phase margin of {g} with K = {k}', abs(r['margin'] - margin) < 0.01, r)
+    # frequency response
+    r = run('frequency-response', FREQUENCY, [{'G': '1/(s^2+1)', 'w': 1}])[0]
+    check('frequency response at the resonance', '∞' in r['table'], r)
+    r = run('frequency-response', FREQUENCY, [{'G': '1/(s+1)', 'L': 10, 'w': 100}])[0]
+    check('frequency response: ω shown and used', close(r['box'], r['w']), r)
+    for w in (5, 50):
+        r = run('frequency-response', FREQUENCY, [{'G': '1/(0.1s+1)', 'L': 10, 'w': w}])[0]
+        check(f'phase with a long dead time, ω = {w}', close(r['phase'], -np.degrees(np.arctan(0.1 * w) + 10 * w)), r)
+    # as many zeros as poles with dead time, and no static gain
+    for k, stable in ((0.8, True), (1.5, False)):
+        r = run('phase-margin-response', CLOSED_LOOP, [{'G': '(s+1)/(s+2)', 'K': k, 'L': 1}])[0]
+        check(f'(s+1)/(s+2) with dead time and K = {k}', (not r['warning'].strip()) == stable
+              and (not stable or close(r['end'], 0.4 / 1.4, 0.03)), r)
+    r = run('phase-margin-response', CLOSED_LOOP, [{'G': 's/(s+1)^2', 'K': 1}])[0]
+    check('no resonance peak without static gain', r['mr'] is None, r)
+
+
 # ---------------------------------------------------------------- pendulum
 PENDULUM = '''q => {
   Object.assign(state, { sys: 'pen', th0: q[0], dT: q[1] });
@@ -302,7 +363,8 @@ def main():
 
         def run(tool, function, cases):
             return run_tool(browser, args.html, tool, function, cases)
-        for test in (check_root_locus, check_multiple_roots, check_crossover, check_pendulum, check_parser):
+        for test in (check_root_locus, check_multiple_roots, check_crossover, check_special_processes,
+                     check_pendulum, check_parser):
             test(run)
         check_routh(run, args.random)
         check_share(browser, args.html)
