@@ -284,6 +284,19 @@ def check_special_processes(run):
         for tool, function in (('nyquist-stability', NYQUIST), ('phase-margin-response', PHASE_MARGIN)):
             r = run(tool, function, [{'G': g, 'K': k}])[0]
             check(f'{tool}: phase margin of {g} with K = {k}', abs(r['margin'] - margin) < 0.01, r)
+    # phase drawn factor by factor: −180° at low frequencies for each unstable pole
+    for g, start, end in (('(s+1)/(s-1)^2', -360, -90), ('1/(s-1)', -180, -90), ('1/((s-1)(s-2)(s-3))', -540, -270),
+                          ('1/(s+1)^2', 0, -180), ('1/(s^2-s+1)', -360, -180), ('1/(s(s-1)^2)', -450, -270),
+                          ('1/(1-s)', 0, 90), ('1/((1-s)(s-1))', -180, 0), ('1/((1-s)(s-1)^2)', -360, -90)):
+        phases = [run('nyquist-stability', 'g => { setG(g, 0, 1, null); const p = state.grid.pts; '
+                      'return [p[0].ph, p[p.length - 1].ph].map(v => v * 180 / Math.PI); }', [g])[0],
+                  run('frequency-response', 'g => { setG(g, 0); const p = state.grid.pts; '
+                      'return [p[0].ph, p[p.length - 1].ph].map(v => v * 180 / Math.PI); }', [g])[0],
+                  run('phase-margin-response', 'g => { setG(g, 0, 1, null); const p = analyseLoop().ph; '
+                      'return [p[0], p[p.length - 1]].map(v => v * 180 / Math.PI); }', [g])[0]]
+        phases += run('bode-controller-design', """g => { $('gin').value = g; $('gin').dispatchEvent(new Event('change'));
+            const { fA, fR } = processCurves(), n = fA.length - 1; return [fA, fR].map(f => [f[0], f[n]]); }""", [g])[0]
+        check(f'phase of {g}', all(abs(a - start) < 12 and abs(b - end) < 12 for a, b in phases), phases)
     # frequency response
     r = run('frequency-response', FREQUENCY, [{'G': '1/(s^2+1)', 'w': 1}])[0]
     check('frequency response at the resonance', '∞' in r['table'], r)

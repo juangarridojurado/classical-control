@@ -624,6 +624,18 @@ function cleanRoots(c, r) {
   }
   return symmetric(r);
 }
+
+/**
+ * Whole turns to subtract from the phase of n/d. As in the Bode plot drawn factor by factor, each unstable pole 1/(s − p)
+ * gives −180° at low frequencies: with two of them the phase starts at −360°, although the angle of G(j0) is also 0°.
+ * If the signs do not match, one of the poles is taken as 1/(p − s), which gives 0°: 1/(1 − s) starts at 0°.
+ */
+function unstableTurns(n, d) {
+  const unstable = polyRoots(d).filter(([re, im]) => re > 1e-9 * Math.hypot(re, im)).length;
+  const isNegative = n[lowestPower(n)] / d[lowestPower(d)] < 0;
+  const halfTurns = unstable % 2 === +isNegative ? unstable : unstable - 1;
+  return Math.max(0, Math.floor(halfTurns / 2));
+}
 // ---------------------------------------------------------------- shared/js/transfer-function.js
 // A rational function is {n, d}: numerator and denominator polynomials. Needs polynomial.js.
 

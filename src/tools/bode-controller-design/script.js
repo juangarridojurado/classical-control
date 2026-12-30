@@ -184,7 +184,7 @@ function extendFrequencies() {
 function processCurves() {
   const G = state.G,
     out = { mA: [], fA: [], mR: [], fR: [] };
-  const base = -90 * G.nint + (G.K < 0 ? -180 : 0);
+  const base = -90 * G.nint + (G.K < 0 ? -180 : 0) - 360 * unstableTurns(G.n, G.d);
   state.w.forEach(w => {
     const lw = Math.log10(w);
     let m = 20 * Math.log10(Math.abs(G.K)) - 20 * G.nint * lw,

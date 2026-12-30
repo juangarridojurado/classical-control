@@ -110,6 +110,7 @@ function buildGrid() {
   let k = 0;
   if (s0 > 1e-6 + Math.PI / 2) k = -Math.ceil((s0 - Math.PI / 2) / (2 * Math.PI));
   else if (s0 < -2 * Math.PI) k = Math.floor(-s0 / (2 * Math.PI));
+  k -= unstableTurns(state.G.n, state.G.d);
   for (const p of pts) {
     p.ph += 2 * Math.PI * k;
     p.pr += 2 * Math.PI * k;

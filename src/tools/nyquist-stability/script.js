@@ -105,6 +105,7 @@ function buildGrid(range) {
   let k = 0;
   if (s0 > 1e-6 + Math.PI / 2) k = -Math.ceil((s0 - Math.PI / 2) / (2 * Math.PI));
   else if (s0 < -2 * Math.PI) k = Math.floor(-s0 / (2 * Math.PI));
+  k -= unstableTurns(state.G.n, state.G.d);
   for (const p of pts) {
     p.ph += 2 * Math.PI * k;
     p.pr += 2 * Math.PI * k;
@@ -262,7 +263,7 @@ function endCrossings() {
 
 /**
  * Phase margin, in degrees, for a phase in degrees at the crossover: distance down to −180°. With a phase above 90°, which
- * unstable poles may give, −1 is reached before, at 180°, and the margin is the distance to it.
+ * several zeros may give, −1 is reached before, at 180°, and the margin is the distance to it.
  */
 const phaseMargin = phase => phase + 180 - 360 * Math.max(0, Math.ceil((phase - 90 - 1e-6) / 360));
 
@@ -305,7 +306,9 @@ function stabilityMargins(K) {
     }
   }
   if (pc.length) {
-    pc.sort((a, b) => a.pm - b.pm);
+    // with two unstable poles the phase goes up from −360°: the margin that counts is the closest to −180°
+    const turns = unstableTurns(state.G.n, state.G.d);
+    pc.sort((a, b) => (turns ? Math.abs(a.pm) - Math.abs(b.pm) : a.pm - b.pm));
     out.pm = pc[0];
   }
   // sensitivity margin: smallest distance from K·G(jω) to −1

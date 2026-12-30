@@ -72,12 +72,13 @@ function continuousPhase(W) {
   }
   let k = 0;
   if (out[0] > 1e-6 + Math.PI / 2) k = -Math.ceil((out[0] - Math.PI / 2) / (2 * Math.PI));
+  k -= unstableTurns(state.G.n, state.G.d);
   return out.map((p, i) => p + 2 * Math.PI * k - W[i] * totalDelay());
 }
 
 /**
  * Phase margin, in degrees, for a phase in degrees at the crossover: distance down to −180°. With a phase above 90°, which
- * unstable poles may give, −1 is reached before, at 180°, and the margin is the distance to it.
+ * several zeros may give, −1 is reached before, at 180°, and the margin is the distance to it.
  */
 const phaseMargin = phase => phase + 180 - 360 * Math.max(0, Math.ceil((phase - 90 - 1e-6) / 360));
 
@@ -96,6 +97,8 @@ function analyseLoop() {
       const l = loopResponse(w);
       return Math.hypot(l[0], l[1]);
     });
+  // with two unstable poles the phase goes up from −360°: the margin that counts is the closest to −180°
+  const turns = unstableTurns(state.G.n, state.G.d);
   let pm = null;
   for (let i = 1; i <= N; i++) {
     if ((mag[i - 1] - 1) * (mag[i] - 1) <= 0 && mag[i - 1] !== mag[i]) {
@@ -112,7 +115,7 @@ function analyseLoop() {
         p = ph[i - 1] + f * (ph[i] - ph[i - 1]);
       const phase = (p * 180) / Math.PI,
         PM = phaseMargin(phase);
-      if (!pm || PM < pm.pm) pm = { wc, pm: PM, phase };
+      if (!pm || (turns ? Math.abs(PM) < Math.abs(pm.pm) : PM < pm.pm)) pm = { wc, pm: PM, phase };
     }
   }
   // closed loop
@@ -295,7 +298,7 @@ function drawBode(A) {
     D0 = Math.floor(dmin / s) * s,
     D1 = Math.ceil(dmax / s) * s;
   const phd = A.ph.map(p => (p * 180) / Math.PI);
-  let p0 = Math.max(Math.min(...phd), -360),
+  let p0 = Math.max(Math.min(...phd), -360 * (1 + unstableTurns(state.G.n, state.G.d))),
     p1 = Math.max(...phd, -90);
   p0 = Math.min(p0, -180);
   const ps = [45, 90, 180, 360].find(v => (p1 - p0) / v <= 5) || 720;
