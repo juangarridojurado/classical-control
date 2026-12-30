@@ -367,9 +367,9 @@ small {
 </div></footer>
 <script>
 var I18N = {
-es: {"ft_uni": "Universidad de Córdoba", "ft_lic": "Código bajo licencia MIT", "ft_all": "Todas las herramientas", "ft_code": "Código y cómo citar", "shT": "Compartir este caso: enlace y QR", "shI": "Este enlace abre la herramienta con los valores que tienes ahora. Pégalo en tus transparencias o apuntes, o descarga el QR.", "shC": "Copiar enlace", "shOk": "Copiado ✓", "shP": "Descargar QR (PNG)", "shS": "Descargar QR (SVG)", "shN": "Se guardan los valores de los controles: casillas, cursores, listas y botones. Lo que se arrastra con el ratón solo se guarda si queda reflejado en algún control.", "hlpT": "Ayuda: objetivo, cómo se usa y qué probar", "eInv": "Expresión no válida", "eExp": "Exponente no válido", "eInc": "Expresión incompleta", "ePar": "Falta un paréntesis", "eSym": "Símbolo inesperado: ", "eEnd": "Sobra algo al final", "eDen": "Denominador nulo", "eNum": "Numerador nulo", "eProp": "G(s) debe ser propia (grado del numerador ≤ grado del denominador)", "eOrd": "Como mucho, orden 8", "ePole": "G(s) necesita al menos un polo", "title": "Estabilidad de Nyquist", "h1": "Estabilidad de Nyquist", "sub": "Cuenta las vueltas del diagrama de Nyquist alrededor de −1 y aplica Z = N + P. Cambia K y mira cómo cambian las vueltas, los márgenes de ganancia y de fase y el margen de sensibilidad.", "clk2": "pulsa sobre la curva para elegir ω", "ofL": "de K·G(s)", "clk": "pulsa o arrastra", "na": "Diagrama de Nyquist", "ma": "Bode de módulo", "fa": "Bode de fase", "sys": "Sistema", "dl": "Retardo L", "loop": "Lazo cerrado con realimentación unitaria y la ganancia K en serie con G(s).", "mv": "Dejar fija la curva de G(s) y mover el punto −1/K", "mg": "Márgenes", "smg": "Dibujar márgenes de ganancia y fase", "sms": "Dibujar el margen de sensibilidad", "ea": "Tres polos, uno en el origen", "eb": "Tipo 2 con un cero", "ec": "Inestable en lazo abierto", "ed": "Con retardo", "ee": "Inestable al bajar K", "ef": "Márgenes engañosos", "nN": "N: vueltas de la curva completa alrededor de −1 en sentido horario (negativas si son antihorarias). P: polos de G(s) en el semiplano derecho. Z: polos del lazo cerrado en el semiplano derecho.", "chk": "Comprobación con las raíces del lazo cerrado: Z = {z}", "chkP": "Comprobación con las raíces del lazo cerrado, con el retardo aproximado por Padé de orden 6: Z = {z}", "vSt": "Lazo cerrado estable", "vUn": "Lazo cerrado inestable: {z} polos en el semiplano derecho", "vCr": "Críticamente estable: la curva pasa por −1", "arcL": "−{n}° (ω = 0⁻ → 0⁺)", "gmS": "MG", "pmS": "MF", "gm": "Margen de ganancia", "pm": "Margen de fase", "sm1": "Margen de sensibilidad", "kcr": "K críticos (cortes de G con el eje real negativo):", "eAx": "G(s) tiene polos sobre el eje imaginario fuera del origen: esta herramienta no los admite", "eBip": "Con retardo, G(s) debe ser estrictamente propia", "help": "<div><h3>Objetivo</h3><p>Aplicar el criterio de Nyquist (Z = N + P) contando las vueltas alrededor de −1, y leer en el diagrama los márgenes de ganancia, de fase y de sensibilidad.</p></div><div><h3>Cómo se usa</h3><ol><li>Elige un ejemplo o escribe G(s) y, si quieres, un retardo.</li><li>Mueve K: la curva se escala (o, con la casilla, se mueve el punto −1/K).</li><li>Cuenta las vueltas: la herramienta muestra N, P y Z y lo comprueba con los polos del lazo cerrado.</li><li>Mira los márgenes en el Nyquist y en el Bode; pulsa o arrastra sobre la curva del Nyquist o sobre el Bode para elegir una frecuencia: su valor aparece en las dos gráficas. Arrastra arriba y abajo la etiqueta «K ↕» del Bode de módulo para cambiar K; con la casilla del punto −1/K, también puedes arrastrar ese punto a izquierda y derecha.</li></ol></div><div><h3>Prueba esto</h3><ul><li>En «Tres polos», sube K hasta que la curva pase por −1: es el K crítico y el margen de ganancia llega a 1.</li><li>En «Inestable en lazo abierto» (P = 1), busca el K que da una vuelta antihoraria (N = −1): el lazo cerrado es estable.</li><li>Con integradores, sigue el arco de cierre por el infinito: gira 180° por cada integrador.</li><li>Elige «Márgenes engañosos»: los márgenes de fase y de ganancia son muy buenos, pero la curva pasa muy cerca de −1 (M<sub>s</sub> ≈ 3,7). Busca en qué frecuencia ocurre: ¿qué dirían los márgenes clásicos de este lazo?</li></ul></div><div class=\"refs\"><h3>Para saber más</h3><ul lang=\"en\"><li>Åström, K. J., & Murray, R. M. (2021). <i>Feedback systems: An introduction for scientists and engineers</i> (2nd ed., Chapter 10). Princeton University Press. <a href=\"https://fbsbook.org\" target=\"_blank\" rel=\"noopener\">https://fbsbook.org</a></li><li>Ogata, K. (2010). <i>Modern control engineering</i> (5th ed., Chapter 7). Pearson.</li></ul></div>"},
-en: {"ft_uni": "University of Córdoba", "ft_lic": "Code under the MIT license", "ft_all": "All the tools", "ft_code": "Code and how to cite", "shT": "Share this case: link and QR code", "shI": "This link opens the tool with your current values. Paste it into your slides or notes, or download the QR code.", "shC": "Copy link", "shOk": "Copied ✓", "shP": "Download QR (PNG)", "shS": "Download QR (SVG)", "shN": "The values of the controls are saved: boxes, sliders, lists and buttons. Anything dragged with the mouse is only saved if it is reflected in some control.", "hlpT": "Help: purpose, how to use it and what to try", "eInv": "Invalid expression", "eExp": "Invalid exponent", "eInc": "Incomplete expression", "ePar": "Missing parenthesis", "eSym": "Unexpected symbol: ", "eEnd": "Unexpected text at the end", "eDen": "Zero denominator", "eNum": "Zero numerator", "eProp": "G(s) must be proper (numerator degree ≤ denominator degree)", "eOrd": "At most order 8", "ePole": "G(s) needs at least one pole", "title": "Nyquist stability", "h1": "Nyquist stability", "sub": "Count the encirclements of −1 by the Nyquist plot and apply Z = N + P. Change K and see how the encirclements, the gain and phase margins and the sensitivity margin change.", "clk2": "click on the curve to choose ω", "ofL": "of K·G(s)", "clk": "click or drag", "na": "Nyquist plot", "ma": "Bode magnitude plot", "fa": "Bode phase plot", "sys": "System", "dl": "Dead time L", "loop": "Closed loop with unity feedback and the gain K in series with G(s).", "mv": "Keep the G(s) curve fixed and move the point −1/K", "mg": "Margins", "smg": "Draw gain and phase margins", "sms": "Draw the sensitivity margin", "ea": "Three poles, one at the origin", "eb": "Type 2 with a zero", "ec": "Open-loop unstable", "ed": "With dead time", "ee": "Unstable when K decreases", "ef": "Misleading margins", "nN": "N: clockwise encirclements of −1 by the complete curve (negative if counterclockwise). P: poles of G(s) in the right half-plane. Z: closed-loop poles in the right half-plane.", "chk": "Check with the closed-loop roots: Z = {z}", "chkP": "Check with the closed-loop roots, with the dead time approximated by a 6th-order Padé: Z = {z}", "vSt": "Closed loop stable", "vUn": "Closed loop unstable: {z} poles in the right half-plane", "vCr": "Marginally stable: the curve passes through −1", "arcL": "−{n}° (ω = 0⁻ → 0⁺)", "gmS": "GM", "pmS": "PM", "gm": "Gain margin", "pm": "Phase margin", "sm1": "Sensitivity margin", "kcr": "Critical K (crossings of G with the negative real axis):", "eAx": "G(s) has poles on the imaginary axis away from the origin: this tool does not support them", "eBip": "With dead time, G(s) must be strictly proper", "help": "<div><h3>Purpose</h3><p>Apply the Nyquist criterion (Z = N + P) by counting the encirclements of −1, and read the gain, phase and sensitivity margins on the plot.</p></div><div><h3>How to use it</h3><ol><li>Choose an example or type G(s) and, if you wish, a dead time.</li><li>Move K: the curve scales (or, with the checkbox, the point −1/K moves).</li><li>Count the encirclements: the tool shows N, P and Z and checks them against the closed-loop poles.</li><li>Look at the margins on the Nyquist and Bode plots; click or drag on the Nyquist curve or on the Bode plot to choose a frequency: its value is shown on both plots. Drag the «K ↕» label of the Bode magnitude plot up and down to change K; with the −1/K checkbox, you can also drag that point left and right.</li></ol></div><div><h3>Try this</h3><ul><li>In «Three poles», raise K until the curve passes through −1: that is the critical K and the gain margin reaches 1.</li><li>In «Open-loop unstable» (P = 1), find the K that gives one counterclockwise encirclement (N = −1): the closed loop is stable.</li><li>With integrators, follow the closing arc at infinity: it turns 180° per integrator.</li><li>Choose «Misleading margins»: the phase and gain margins are very good, but the curve passes very close to −1 (M<sub>s</sub> ≈ 3.7). Find at which frequency it happens: what would the classical margins say about this loop?</li></ul></div><div class=\"refs\"><h3>Further reading</h3><ul lang=\"en\"><li>Åström, K. J., & Murray, R. M. (2021). <i>Feedback systems: An introduction for scientists and engineers</i> (2nd ed., Chapter 10). Princeton University Press. <a href=\"https://fbsbook.org\" target=\"_blank\" rel=\"noopener\">https://fbsbook.org</a></li><li>Ogata, K. (2010). <i>Modern control engineering</i> (5th ed., Chapter 7). Pearson.</li></ul></div>"},
-zh: {"ft_uni": "科尔多瓦大学（西班牙）", "ft_lic": "代码采用 MIT 许可证", "ft_all": "全部工具", "ft_code": "源代码与引用方式", "shT": "分享当前案例：链接和二维码", "shI": "此链接会以你当前的参数打开本工具。可以把它粘贴到幻灯片或讲义中，也可以下载二维码。", "shC": "复制链接", "shOk": "已复制 ✓", "shP": "下载二维码 (PNG)", "shS": "下载二维码 (SVG)", "shN": "保存的是各控件的数值：输入框、滑块、下拉列表和按钮。用鼠标拖动的内容只有反映在某个控件上时才会被保存。", "hlpT": "帮助：目的、用法和可以尝试的内容", "eInv": "表达式无效", "eExp": "指数无效", "eInc": "表达式不完整", "ePar": "缺少括号", "eSym": "意外的符号：", "eEnd": "末尾有多余内容", "eDen": "分母为零", "eNum": "分子为零", "eProp": "G(s) 必须是真有理函数（分子阶次 ≤ 分母阶次）", "eOrd": "最多 8 阶", "ePole": "G(s) 至少需要一个极点", "title": "奈奎斯特稳定性判据", "h1": "奈奎斯特稳定性判据", "sub": "数出奈奎斯特曲线包围 −1 的圈数并应用 Z = N + P。改变 K，观察包围圈数、增益裕度和相位裕度以及灵敏度裕度如何变化。", "clk2": "点击曲线以选择 ω", "ofL": "（K·G(s)）", "clk": "点击或拖动", "na": "奈奎斯特图", "ma": "伯德幅频图", "fa": "伯德相频图", "sys": "系统", "dl": "纯滞后 L", "loop": "单位反馈闭环，增益 K 与 G(s) 串联。", "mv": "固定 G(s) 曲线，移动 −1/K 点", "mg": "裕度", "smg": "画出增益裕度和相位裕度", "sms": "画出灵敏度裕度", "ea": "三个极点，其中一个在原点", "eb": "带一个零点的 II 型系统", "ec": "开环不稳定", "ed": "带纯滞后", "ee": "K 减小时不稳定", "nN": "N：完整曲线顺时针包围 −1 的圈数（逆时针为负）。P：G(s) 在右半平面的极点数。Z：闭环在右半平面的极点数。", "chk": "用闭环特征根验证：Z = {z}", "chkP": "用闭环特征根验证，纯滞后用 6 阶帕德近似：Z = {z}", "vSt": "闭环稳定", "vUn": "闭环不稳定：右半平面有 {z} 个极点", "vCr": "临界稳定：曲线经过 −1", "arcL": "−{n}° (ω = 0⁻ → 0⁺)", "gmS": "GM", "pmS": "PM", "gm": "增益裕度", "pm": "相位裕度", "sm1": "灵敏度裕度", "kcr": "临界 K（G 与负实轴的交点）：", "eAx": "G(s) 在原点以外的虚轴上有极点：本工具不支持这种情况", "eBip": "有纯滞后时，G(s) 必须是严格真有理函数", "ef": "具有误导性的裕度", "help": "<div><h3>目的</h3><p>通过数出包围 −1 的圈数来应用奈奎斯特判据 (Z = N + P)，并在图上读出增益裕度、相位裕度和灵敏度裕度。</p></div><div><h3>用法</h3><ol><li>选择一个示例或输入 G(s)，如有需要再加纯滞后。</li><li>移动 K：曲线随之缩放（或勾选复选框后移动 −1/K 点）。</li><li>数包围圈数：工具会显示 N、P 和 Z，并用闭环极点进行验证。</li><li>在奈奎斯特图和伯德图上查看裕度；在奈奎斯特曲线或伯德图上点击或拖动可选择频率，其数值会同时显示在两张图上。上下拖动伯德幅频图上的「K ↕」标签可改变 K；勾选移动 −1/K 时，也可以左右拖动 −1/K 点。</li></ol></div><div><h3>试一试</h3><ul><li>在「三个极点」中增大 K，直到曲线经过 −1：这就是临界 K，此时增益裕度变为 1。</li><li>在「开环不稳定」(P = 1) 中，找出产生一次逆时针包围 (N = −1) 的 K：闭环稳定。</li><li>有积分环节时，沿无穷远处的闭合弧观察：每个积分环节转过 180°。</li><li>选择「具有误导性的裕度」：相位裕度和增益裕度都很好，但曲线非常接近 −1（M<sub>s</sub> ≈ 3.7）。找出这发生在哪个频率：经典裕度会对这个回路得出什么结论？</li></ul></div><div class=\"refs\"><h3>延伸阅读</h3><ul lang=\"en\"><li>Åström, K. J., & Murray, R. M. (2021). <i>Feedback systems: An introduction for scientists and engineers</i> (2nd ed., Chapter 10). Princeton University Press. <a href=\"https://fbsbook.org\" target=\"_blank\" rel=\"noopener\">https://fbsbook.org</a></li><li>Ogata, K. (2010). <i>Modern control engineering</i> (5th ed., Chapter 7). Pearson.</li></ul></div>"}
+es: {"ft_uni": "Universidad de Córdoba", "ft_lic": "Código bajo licencia MIT", "ft_all": "Todas las herramientas", "ft_code": "Código y cómo citar", "shT": "Compartir este caso: enlace y QR", "shI": "Este enlace abre la herramienta con los valores que tienes ahora. Pégalo en tus transparencias o apuntes, o descarga el QR.", "shC": "Copiar enlace", "shOk": "Copiado ✓", "shP": "Descargar QR (PNG)", "shS": "Descargar QR (SVG)", "shN": "Se guardan los valores de los controles: casillas, cursores, listas y botones. Lo que se arrastra con el ratón solo se guarda si queda reflejado en algún control.", "hlpT": "Ayuda: objetivo, cómo se usa y qué probar", "eInv": "Expresión no válida", "eExp": "Exponente no válido", "eInc": "Expresión incompleta", "ePar": "Falta un paréntesis", "eSym": "Símbolo inesperado: ", "eEnd": "Sobra algo al final", "eDen": "Denominador nulo", "eNum": "Numerador nulo", "eProp": "G(s) debe ser propia (grado del numerador ≤ grado del denominador)", "eOrd": "Como mucho, orden 8", "ePole": "G(s) necesita al menos un polo", "title": "Estabilidad de Nyquist", "h1": "Estabilidad de Nyquist", "sub": "Cuenta las vueltas del diagrama de Nyquist alrededor de −1 y aplica Z = N + P. Cambia K y mira cómo cambian las vueltas, los márgenes de ganancia y de fase y el margen de sensibilidad.", "clk2": "pulsa sobre la curva para elegir ω", "ofL": "de K·G(s)", "clk": "pulsa o arrastra", "na": "Diagrama de Nyquist", "ma": "Bode de módulo", "fa": "Bode de fase", "sys": "Sistema", "dl": "Retardo L", "loop": "Lazo cerrado con realimentación unitaria y la ganancia K en serie con G(s).", "mv": "Dejar fija la curva de G(s) y mover el punto −1/K", "mg": "Márgenes", "smg": "Dibujar márgenes de ganancia y fase", "sms": "Dibujar el margen de sensibilidad", "ea": "Tres polos, uno en el origen", "eb": "Tipo 2 con un cero", "ec": "Inestable en lazo abierto", "ed": "Con retardo", "ee": "Inestable al bajar K", "ef": "Márgenes engañosos", "nN": "N: vueltas de la curva completa alrededor de −1 en sentido horario (negativas si son antihorarias). P: polos de G(s) en el semiplano derecho. Z: polos del lazo cerrado en el semiplano derecho.", "chk": "Comprobación con las raíces del lazo cerrado: Z = {z}", "chkP": "Comprobación con las raíces del lazo cerrado, con el retardo aproximado por Padé de orden 6: Z = {z}", "chkN": "Sin comprobación con las raíces del lazo cerrado: con esta ganancia, la aproximación de Padé del retardo no es válida en la frecuencia de cruce.", "vSt": "Lazo cerrado estable", "vUn": "Lazo cerrado inestable: {z} polos en el semiplano derecho", "vCr": "Críticamente estable: la curva pasa por −1", "arcL": "−{n}° (ω = 0⁻ → 0⁺)", "gmS": "MG", "pmS": "MF", "gm": "Margen de ganancia", "pm": "Margen de fase", "sm1": "Margen de sensibilidad", "kcr": "K críticos (cortes de G con el eje real negativo):", "eAx": "G(s) tiene polos sobre el eje imaginario fuera del origen: esta herramienta no los admite", "eBip": "Con retardo, G(s) debe ser estrictamente propia", "help": "<div><h3>Objetivo</h3><p>Aplicar el criterio de Nyquist (Z = N + P) contando las vueltas alrededor de −1, y leer en el diagrama los márgenes de ganancia, de fase y de sensibilidad.</p></div><div><h3>Cómo se usa</h3><ol><li>Elige un ejemplo o escribe G(s) y, si quieres, un retardo.</li><li>Mueve K: la curva se escala (o, con la casilla, se mueve el punto −1/K).</li><li>Cuenta las vueltas: la herramienta muestra N, P y Z y lo comprueba con los polos del lazo cerrado.</li><li>Mira los márgenes en el Nyquist y en el Bode; pulsa o arrastra sobre la curva del Nyquist o sobre el Bode para elegir una frecuencia: su valor aparece en las dos gráficas. Arrastra arriba y abajo la etiqueta «K ↕» del Bode de módulo para cambiar K; con la casilla del punto −1/K, también puedes arrastrar ese punto a izquierda y derecha.</li></ol></div><div><h3>Prueba esto</h3><ul><li>En «Tres polos», sube K hasta que la curva pase por −1: es el K crítico y el margen de ganancia llega a 1.</li><li>En «Inestable en lazo abierto» (P = 1), busca el K que da una vuelta antihoraria (N = −1): el lazo cerrado es estable.</li><li>Con integradores, sigue el arco de cierre por el infinito: gira 180° por cada integrador.</li><li>Elige «Márgenes engañosos»: los márgenes de fase y de ganancia son muy buenos, pero la curva pasa muy cerca de −1 (M<sub>s</sub> ≈ 3,7). Busca en qué frecuencia ocurre: ¿qué dirían los márgenes clásicos de este lazo?</li></ul></div><div class=\"refs\"><h3>Para saber más</h3><ul lang=\"en\"><li>Åström, K. J., & Murray, R. M. (2021). <i>Feedback systems: An introduction for scientists and engineers</i> (2nd ed., Chapter 10). Princeton University Press. <a href=\"https://fbsbook.org\" target=\"_blank\" rel=\"noopener\">https://fbsbook.org</a></li><li>Ogata, K. (2010). <i>Modern control engineering</i> (5th ed., Chapter 7). Pearson.</li></ul></div>"},
+en: {"ft_uni": "University of Córdoba", "ft_lic": "Code under the MIT license", "ft_all": "All the tools", "ft_code": "Code and how to cite", "shT": "Share this case: link and QR code", "shI": "This link opens the tool with your current values. Paste it into your slides or notes, or download the QR code.", "shC": "Copy link", "shOk": "Copied ✓", "shP": "Download QR (PNG)", "shS": "Download QR (SVG)", "shN": "The values of the controls are saved: boxes, sliders, lists and buttons. Anything dragged with the mouse is only saved if it is reflected in some control.", "hlpT": "Help: purpose, how to use it and what to try", "eInv": "Invalid expression", "eExp": "Invalid exponent", "eInc": "Incomplete expression", "ePar": "Missing parenthesis", "eSym": "Unexpected symbol: ", "eEnd": "Unexpected text at the end", "eDen": "Zero denominator", "eNum": "Zero numerator", "eProp": "G(s) must be proper (numerator degree ≤ denominator degree)", "eOrd": "At most order 8", "ePole": "G(s) needs at least one pole", "title": "Nyquist stability", "h1": "Nyquist stability", "sub": "Count the encirclements of −1 by the Nyquist plot and apply Z = N + P. Change K and see how the encirclements, the gain and phase margins and the sensitivity margin change.", "clk2": "click on the curve to choose ω", "ofL": "of K·G(s)", "clk": "click or drag", "na": "Nyquist plot", "ma": "Bode magnitude plot", "fa": "Bode phase plot", "sys": "System", "dl": "Dead time L", "loop": "Closed loop with unity feedback and the gain K in series with G(s).", "mv": "Keep the G(s) curve fixed and move the point −1/K", "mg": "Margins", "smg": "Draw gain and phase margins", "sms": "Draw the sensitivity margin", "ea": "Three poles, one at the origin", "eb": "Type 2 with a zero", "ec": "Open-loop unstable", "ed": "With dead time", "ee": "Unstable when K decreases", "ef": "Misleading margins", "nN": "N: clockwise encirclements of −1 by the complete curve (negative if counterclockwise). P: poles of G(s) in the right half-plane. Z: closed-loop poles in the right half-plane.", "chk": "Check with the closed-loop roots: Z = {z}", "chkP": "Check with the closed-loop roots, with the dead time approximated by a 6th-order Padé: Z = {z}", "chkN": "No check with the closed-loop roots: with this gain, the Padé approximation of the dead time is not valid at the crossover frequency.", "vSt": "Closed loop stable", "vUn": "Closed loop unstable: {z} poles in the right half-plane", "vCr": "Marginally stable: the curve passes through −1", "arcL": "−{n}° (ω = 0⁻ → 0⁺)", "gmS": "GM", "pmS": "PM", "gm": "Gain margin", "pm": "Phase margin", "sm1": "Sensitivity margin", "kcr": "Critical K (crossings of G with the negative real axis):", "eAx": "G(s) has poles on the imaginary axis away from the origin: this tool does not support them", "eBip": "With dead time, G(s) must be strictly proper", "help": "<div><h3>Purpose</h3><p>Apply the Nyquist criterion (Z = N + P) by counting the encirclements of −1, and read the gain, phase and sensitivity margins on the plot.</p></div><div><h3>How to use it</h3><ol><li>Choose an example or type G(s) and, if you wish, a dead time.</li><li>Move K: the curve scales (or, with the checkbox, the point −1/K moves).</li><li>Count the encirclements: the tool shows N, P and Z and checks them against the closed-loop poles.</li><li>Look at the margins on the Nyquist and Bode plots; click or drag on the Nyquist curve or on the Bode plot to choose a frequency: its value is shown on both plots. Drag the «K ↕» label of the Bode magnitude plot up and down to change K; with the −1/K checkbox, you can also drag that point left and right.</li></ol></div><div><h3>Try this</h3><ul><li>In «Three poles», raise K until the curve passes through −1: that is the critical K and the gain margin reaches 1.</li><li>In «Open-loop unstable» (P = 1), find the K that gives one counterclockwise encirclement (N = −1): the closed loop is stable.</li><li>With integrators, follow the closing arc at infinity: it turns 180° per integrator.</li><li>Choose «Misleading margins»: the phase and gain margins are very good, but the curve passes very close to −1 (M<sub>s</sub> ≈ 3.7). Find at which frequency it happens: what would the classical margins say about this loop?</li></ul></div><div class=\"refs\"><h3>Further reading</h3><ul lang=\"en\"><li>Åström, K. J., & Murray, R. M. (2021). <i>Feedback systems: An introduction for scientists and engineers</i> (2nd ed., Chapter 10). Princeton University Press. <a href=\"https://fbsbook.org\" target=\"_blank\" rel=\"noopener\">https://fbsbook.org</a></li><li>Ogata, K. (2010). <i>Modern control engineering</i> (5th ed., Chapter 7). Pearson.</li></ul></div>"},
+zh: {"ft_uni": "科尔多瓦大学（西班牙）", "ft_lic": "代码采用 MIT 许可证", "ft_all": "全部工具", "ft_code": "源代码与引用方式", "shT": "分享当前案例：链接和二维码", "shI": "此链接会以你当前的参数打开本工具。可以把它粘贴到幻灯片或讲义中，也可以下载二维码。", "shC": "复制链接", "shOk": "已复制 ✓", "shP": "下载二维码 (PNG)", "shS": "下载二维码 (SVG)", "shN": "保存的是各控件的数值：输入框、滑块、下拉列表和按钮。用鼠标拖动的内容只有反映在某个控件上时才会被保存。", "hlpT": "帮助：目的、用法和可以尝试的内容", "eInv": "表达式无效", "eExp": "指数无效", "eInc": "表达式不完整", "ePar": "缺少括号", "eSym": "意外的符号：", "eEnd": "末尾有多余内容", "eDen": "分母为零", "eNum": "分子为零", "eProp": "G(s) 必须是真有理函数（分子阶次 ≤ 分母阶次）", "eOrd": "最多 8 阶", "ePole": "G(s) 至少需要一个极点", "title": "奈奎斯特稳定性判据", "h1": "奈奎斯特稳定性判据", "sub": "数出奈奎斯特曲线包围 −1 的圈数并应用 Z = N + P。改变 K，观察包围圈数、增益裕度和相位裕度以及灵敏度裕度如何变化。", "clk2": "点击曲线以选择 ω", "ofL": "（K·G(s)）", "clk": "点击或拖动", "na": "奈奎斯特图", "ma": "伯德幅频图", "fa": "伯德相频图", "sys": "系统", "dl": "纯滞后 L", "loop": "单位反馈闭环，增益 K 与 G(s) 串联。", "mv": "固定 G(s) 曲线，移动 −1/K 点", "mg": "裕度", "smg": "画出增益裕度和相位裕度", "sms": "画出灵敏度裕度", "ea": "三个极点，其中一个在原点", "eb": "带一个零点的 II 型系统", "ec": "开环不稳定", "ed": "带纯滞后", "ee": "K 减小时不稳定", "nN": "N：完整曲线顺时针包围 −1 的圈数（逆时针为负）。P：G(s) 在右半平面的极点数。Z：闭环在右半平面的极点数。", "chk": "用闭环特征根验证：Z = {z}", "chkP": "用闭环特征根验证，纯滞后用 6 阶帕德近似：Z = {z}", "chkN": "不用闭环根检验：在该增益下，时滞的 Padé 近似在穿越频率处不成立。", "vSt": "闭环稳定", "vUn": "闭环不稳定：右半平面有 {z} 个极点", "vCr": "临界稳定：曲线经过 −1", "arcL": "−{n}° (ω = 0⁻ → 0⁺)", "gmS": "GM", "pmS": "PM", "gm": "增益裕度", "pm": "相位裕度", "sm1": "灵敏度裕度", "kcr": "临界 K（G 与负实轴的交点）：", "eAx": "G(s) 在原点以外的虚轴上有极点：本工具不支持这种情况", "eBip": "有纯滞后时，G(s) 必须是严格真有理函数", "ef": "具有误导性的裕度", "help": "<div><h3>目的</h3><p>通过数出包围 −1 的圈数来应用奈奎斯特判据 (Z = N + P)，并在图上读出增益裕度、相位裕度和灵敏度裕度。</p></div><div><h3>用法</h3><ol><li>选择一个示例或输入 G(s)，如有需要再加纯滞后。</li><li>移动 K：曲线随之缩放（或勾选复选框后移动 −1/K 点）。</li><li>数包围圈数：工具会显示 N、P 和 Z，并用闭环极点进行验证。</li><li>在奈奎斯特图和伯德图上查看裕度；在奈奎斯特曲线或伯德图上点击或拖动可选择频率，其数值会同时显示在两张图上。上下拖动伯德幅频图上的「K ↕」标签可改变 K；勾选移动 −1/K 时，也可以左右拖动 −1/K 点。</li></ol></div><div><h3>试一试</h3><ul><li>在「三个极点」中增大 K，直到曲线经过 −1：这就是临界 K，此时增益裕度变为 1。</li><li>在「开环不稳定」(P = 1) 中，找出产生一次逆时针包围 (N = −1) 的 K：闭环稳定。</li><li>有积分环节时，沿无穷远处的闭合弧观察：每个积分环节转过 180°。</li><li>选择「具有误导性的裕度」：相位裕度和增益裕度都很好，但曲线非常接近 −1（M<sub>s</sub> ≈ 3.7）。找出这发生在哪个频率：经典裕度会对这个回路得出什么结论？</li></ul></div><div class=\"refs\"><h3>延伸阅读</h3><ul lang=\"en\"><li>Åström, K. J., & Murray, R. M. (2021). <i>Feedback systems: An introduction for scientists and engineers</i> (2nd ed., Chapter 10). Princeton University Press. <a href=\"https://fbsbook.org\" target=\"_blank\" rel=\"noopener\">https://fbsbook.org</a></li><li>Ogata, K. (2010). <i>Modern control engineering</i> (5th ed., Chapter 7). Pearson.</li></ul></div>"}
 };
 // ---------------------------------------------------------------- shared/js/i18n.js
 // Languages. The build script defines I18N = {es: {...}, en: {...}, zh: {...}} before this file.
@@ -562,49 +562,61 @@ function polyMul(a, b) {
 /** Polynomial multiplied by a number. */
 const polyScale = (a, k) => a.map(x => x * k);
 
+/**
+ * True if the coefficient a[i] at one end of a polynomial is zero apart from rounding errors. A small one may be
+ * genuine: in (s + 0.001)^5 the independent term is 1e-15, but it gives roots of 0.001.
+ */
+function isRoundingError(a, i) {
+  const size = Math.abs(a[i]), others = a.filter((v, k) => v && k !== i);
+  return !size || (size < 1e-14 && (!others.length || a.some((v, k) => k !== i && size <= Math.abs(v) * 1e-7 ** Math.abs(k - i))));
+}
+
 /** Copy without the zero coefficients of highest degree. */
 function polyTrim(a) {
   a = a.slice();
-  while (a.length > 1 && Math.abs(a[a.length - 1]) < 1e-14) a.pop();
+  while (a.length > 1 && isRoundingError(a, a.length - 1)) a.pop();
   return a;
 }
 
 /** Number of roots at the origin (index of the first non-zero coefficient). */
 function lowestPower(a) {
   let k = 0;
-  while (k < a.length - 1 && Math.abs(a[k]) < 1e-12) k++;
+  while (k < a.length - 1 && isRoundingError(a.slice(k), 0)) k++;
   return k;
 }
 
-/** Roots of a polynomial, as a list of [real, imaginary], with the Durand-Kerner method. */
+/**
+ * Roots of a polynomial, as a list of [real, imaginary], with the Durand-Kerner method. Complex roots are exact
+ * conjugates, real roots have a zero imaginary part and multiple roots are repeated with the same value.
+ */
 function polyRoots(a) {
   a = polyTrim(a);
   let zeros = 0;                                       // roots at the origin are taken out first
-  while (a.length > 1 && Math.abs(a[0]) < 1e-14) { a.shift(); zeros++; }
+  while (a.length > 1 && isRoundingError(a, 0)) { a.shift(); zeros++; }
   const n = a.length - 1, atOrigin = [];
   for (let k = 0; k < zeros; k++) atOrigin.push([0, 0]);
   if (n < 1) return atOrigin;
   const c = a.map(x => x / a[n]);
   const evaluate = (re, im) => {
-    let pr = 1, pi = 0, sr = 0, si = 0;
-    for (let k = 0; k <= n; k++) {
-      sr += c[k] * pr;
-      si += c[k] * pi;
-      const t = pr * re - pi * im;
-      pi = pr * im + pi * re;
-      pr = t;
+    let sr = 1, si = 0;
+    for (let k = n - 1; k >= 0; k--) {
+      const t = sr * re - si * im + c[k];
+      si = sr * im + si * re;
+      sr = t;
     }
     return [sr, si];
   };
   // initial guesses on a circle that contains all the roots
   let r = [];
-  const radius = 1 + Math.max(...c.slice(0, n).map(Math.abs));
+  const radius = Math.min(1 + Math.max(...c.slice(0, n).map(Math.abs)),
+    2 * Math.max(...c.slice(0, n).map((x, k) => Math.abs(x) ** (1 / (n - k)))));
   for (let k = 0; k < n; k++) {
     const angle = 2 * Math.PI * k / n + 0.4;
     r.push([radius * 0.9 * Math.cos(angle), radius * 0.9 * Math.sin(angle)]);
   }
+  let smallest = Infinity, stalled = 0;                // smallest step until now and iterations without improving it
   for (let iteration = 0; iteration < 800; iteration++) {
-    let largestStep = 0;
+    let largestStep = 0;                               // relative to each root
     r = r.map((ri, k) => {
       const [fr, fi] = evaluate(ri[0], ri[1]);
       let dr = 1, di = 0;                              // product of the distances to the other roots
@@ -616,14 +628,104 @@ function polyRoots(a) {
           dr = t;
         }
       });
-      const den = dr * dr + di * di || 1e-30;
+      const den = dr * dr + di * di || 1e-300;
       const qr = (fr * dr + fi * di) / den, qi = (fi * dr - fr * di) / den;
-      largestStep = Math.max(largestStep, Math.hypot(qr, qi));
+      largestStep = Math.max(largestStep, Math.hypot(qr, qi) / Math.hypot(ri[0], ri[1]));
       return [ri[0] - qr, ri[1] - qi];
     });
-    if (largestStep < 1e-13) break;
+    if (largestStep < 1e-15) break;
+    if (largestStep < smallest) { smallest = largestStep; stalled = 0; }
+    else if (++stalled > 8 && smallest < 1e-2) break;  // only rounding errors are left
   }
-  return atOrigin.concat(r);
+  return atOrigin.concat(cleanRoots(c, r));
+}
+
+/**
+ * Exact conjugates, real roots and multiple roots from the approximate roots r of the monic polynomial c. A root of
+ * multiplicity m is calculated as a group of m close roots, with an error of about 1e-16^(1/m). The roots of a group
+ * are only joined if the polynomial with the joined roots is c, apart from rounding errors: (s+1)(s+1.01) is not touched.
+ */
+function cleanRoots(c, r) {
+  const n = r.length, size = z => Math.hypot(z[0], z[1]);
+  const distance = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  /** The number with 12 digits if the difference is only the last rounding error: 1 instead of 0.9999999999999998. */
+  const tidy = v => {
+    const short = +v.toPrecision(12);
+    return Math.abs(v - short) <= 1e-15 * Math.abs(v) ? short : v;
+  };
+  /** Same roots, in conjugate pairs or real. */
+  const symmetric = roots => {
+    const out = new Array(n), left = new Set(roots.keys());
+    roots.forEach((z, i) => {
+      if (!left.has(i)) return;
+      const mirror = [z[0], -z[1]];
+      let j = i;
+      for (const k of left) if (distance(roots[k], mirror) < distance(roots[j], mirror)) j = k;
+      left.delete(i);
+      left.delete(j);
+      let re = (z[0] + roots[j][0]) / 2, im = j === i ? 0 : (z[1] - roots[j][1]) / 2;
+      if (Math.abs(re) < 1e-14 * Math.abs(im)) re = 0;
+      [re, im] = [re, im].map(tidy);
+      out[i] = [re, im];
+      if (j !== i) out[j] = [re, -im];
+    });
+    return out;
+  };
+  /** Newton's method from z on the derivative of order m - 1, of which a root of multiplicity m is a simple root. */
+  const refine = (z, m) => {
+    let p = c;
+    for (let k = 1; k < m; k++) p = p.slice(1).map((v, i) => v * (i + 1));
+    for (let step = 0; step < 6; step++) {
+      let v = [0, 0], d = [0, 0];                      // value and derivative at z
+      for (let k = p.length - 1; k >= 0; k--) {
+        d = [d[0] * z[0] - d[1] * z[1] + v[0], d[0] * z[1] + d[1] * z[0] + v[1]];
+        v = [v[0] * z[0] - v[1] * z[1] + p[k], v[0] * z[1] + v[1] * z[0]];
+      }
+      const den = d[0] * d[0] + d[1] * d[1];
+      if (!den) break;
+      z = [z[0] - (v[0] * d[0] + v[1] * d[1]) / den, z[1] - (v[1] * d[0] - v[0] * d[1]) / den];
+    }
+    return z;
+  };
+  /** True if the polynomial with these roots is c. */
+  const isExact = roots => {
+    let p = [1], q = [1];                              // q: the same with the moduli, the scale of the rounding errors
+    for (const [re, im] of roots) {
+      if (im < 0) continue;
+      p = polyMul(p, im ? [re * re + im * im, -2 * re, 1] : [-re, 1]);
+      q = polyMul(q, im ? [re * re + im * im, 2 * Math.hypot(re, im), 1] : [Math.abs(re), 1]);
+    }
+    return p.length === c.length && p.every((v, k) => Math.abs(v - c[k]) <= 1e-11 * q[k]);
+  };
+  let previous = '';
+  for (const tolerance of [0.6, 0.3, 0.1, 0.03, 0.01, 3e-3, 1e-3, 1e-4, 1e-5, 1e-6, 1e-7]) {
+    // groups: roots that are close to another root of the group
+    const group = r.map((_, i) => i);
+    let some = false;
+    for (let i = 0; i < n; i++) {
+      for (let j = 0; j < i; j++) {
+        if (distance(r[i], r[j]) > tolerance * size(r[i])) continue;
+        some = true;
+        const from = group[i], to = group[j];
+        group.forEach((g, k) => { if (g === from) group[k] = to; });
+      }
+    }
+    if (!some) break;
+    if (group.join() === previous) continue;
+    previous = group.join();
+    const joined = r.slice();
+    for (const g of new Set(group)) {
+      const members = group.flatMap((v, i) => v === g ? [i] : []), m = members.length;
+      if (m < 2) continue;
+      const mean = [0, 1].map(k => members.reduce((sum, i) => sum + r[i][k], 0) / m);
+      if (Math.abs(mean[1]) < tolerance * size(mean)) mean[1] = 0;
+      const z = refine(mean, m);
+      members.forEach(i => { joined[i] = z; });
+    }
+    const candidate = symmetric(joined);
+    if (isExact(candidate)) return candidate;
+  }
+  return symmetric(r);
 }
 // ---------------------------------------------------------------- shared/js/complex.js
 // A complex number is a pair [real, imaginary].
@@ -659,13 +761,15 @@ function rationalPow(x, k) {
 
 /**
  * Read an expression in s, such as '10/(s(0.5s+1))' or '(s+2)^2/(s^2+0.4s+1)', and return {n, d}.
- * The product sign may be omitted and the decimal comma is accepted.
+ * The product sign may be omitted, and the decimal comma and the sign − (U+2212) are accepted.
  * Throws an Error with the translated message (texts eInv, eExp, eInc, ePar, eSym, eEnd, eDen).
  */
 function parseRational(text) {
-  const clean = text.replace(/\s+/g, '').replace(/·/g, '*').replace(/,/g, '.');
+  const signs = text.replace(/·/g, '*').replace(/−/g, '-').replace(/,/g, '.'), clean = signs.replace(/\s+/g, '');
   const tokens = clean.match(/\d*\.?\d+(?:e[-+]?\d+)?|[s()+\-*/^]/gi);
   if (!tokens || tokens.join('') !== clean) throw Error(tr('eInv'));
+  // two numbers without an operator between them, such as 1.2.3 or 2 3, are a typing error
+  if (tokens.some((v, k) => k && /^[\d.]/.test(v) && /^[\d.]/.test(tokens[k - 1])) || /[\d.]\s+[\d.]/.test(signs)) throw Error(tr('eInv'));
   let i = 0;
   const peek = () => tokens[i], next = () => tokens[i++];
   const startsFactor = v => v !== undefined && (/^[\d.]/.test(v) || v === 's' || v === 'S' || v === '(');
@@ -802,49 +906,84 @@ function systemInfo() {
   return { n0, P, bad, lo: nz.length ? Math.min(...nz) : 1, hi: nz.length ? Math.max(...nz) : 1, c, m0 };
 }
 
-/** Frequency grid from w0 to w1 with modulus m and continuous phase ph at each point. */
-function buildGrid() {
+/**
+ * Frequency grid from w0 to w1 with modulus m and continuous phase ph at each point; pr is the phase without the dead
+ * time. range: wider limits than those given by the poles, zeros and dead time.
+ */
+function buildGrid(range) {
   const I = state.info;
   let hi = I.hi;
   if (state.L > 0) hi = Math.max(hi, 10 / state.L);
-  const w0 = 10 ** Math.floor(Math.log10(I.lo / 30));
+  let w0 = 10 ** Math.floor(Math.log10(I.lo / 30));
   let w1 = 10 ** Math.ceil(Math.log10(hi * 30));
   if (state.L > 0)
     w1 = Math.min(w1, Math.max(10 ** Math.ceil(Math.log10(5 / state.L)), 10 ** Math.ceil(Math.log10(3 * I.hi))));
-  const N = 1200,
+  const ratio = Math.log(w1 / w0) / 1200, // of two consecutive frequencies
+    ws = [],
     pts = [];
+  if (range) ({ w0, w1 } = range);
+  const N = Math.round(Math.log(w1 / w0) / ratio);
+  for (let i = 0; i <= N; i++) ws.push(w0 * (w1 / w0) ** (i / N));
+  if (range && state.L > 0) {
+    // at high frequencies, points close enough to follow the phase of the dead time
+    const first = 1.5 / state.L / ratio;
+    while (ws.length && ws[ws.length - 1] > first) ws.pop();
+    for (let w = first; w < w1; w += 1.5 / state.L) ws.push(w);
+    ws.push(w1);
+  }
   let prev = null,
     off = 0;
-  for (let i = 0; i <= N; i++) {
-    const w = w0 * (w1 / w0) ** (i / N),
-      g = frequencyResponse(w),
+  for (const w of ws) {
+    const g = frequencyResponse(w),
       m = Math.hypot(g[0], g[1]);
-    let ph = Math.atan2(g[1], g[0]);
+    let ph = rationalPhase(w);
     if (prev !== null) {
       while (ph + off - prev > Math.PI) off -= 2 * Math.PI;
       while (ph + off - prev < -Math.PI) off += 2 * Math.PI;
     }
     ph += off;
     prev = ph;
-    pts.push({ w, re: g[0], im: g[1], m, ph });
+    pts.push({ w, re: g[0], im: g[1], m, ph: ph - w * state.L, pr: ph });
   }
   const s0 = pts[0].ph;
   let k = 0;
   if (s0 > 1e-6 + Math.PI / 2) k = -Math.ceil((s0 - Math.PI / 2) / (2 * Math.PI));
   else if (s0 < -2 * Math.PI) k = Math.floor(-s0 / (2 * Math.PI));
-  for (const p of pts) p.ph += 2 * Math.PI * k;
+  for (const p of pts) {
+    p.ph += 2 * Math.PI * k;
+    p.pr += 2 * Math.PI * k;
+  }
   state.grid = { w0, w1, pts };
+}
+
+/** Phase of G without dead time, between −π and π. */
+function rationalPhase(w) {
+  const g = complexDiv(polyEval(state.G.n, [0, w]), polyEval(state.G.d, [0, w]));
+  return Math.atan2(g[1], g[0]);
+}
+
+/**
+ * Extend the grid, by decades, if the gain takes the crossover out of it. It does not shrink until G changes, so that
+ * the plots do not jump while the gain is dragged. With dead time, the number of turns of the curve is limited.
+ */
+function extendGrid() {
+  const { n, d } = state.G,
+    { n0, m0 } = state.info,
+    gain = w => state.K * Math.hypot(...frequencyResponse(w));
+  let { w0, w1 } = state.grid;
+  for (let i = 0; i < 30 && n.length < d.length && gain(w1) >= 1 && !(10 * w1 * state.L > 3e4); i++) w1 *= 10;
+  for (let i = 0; i < 30 && ((n0 > m0 && gain(w0) <= 1) || (m0 > n0 && gain(w0) >= 1)); i++) w0 /= 10;
+  if (w0 !== state.grid.w0 || w1 !== state.grid.w1) buildGrid({ w0, w1 });
 }
 
 /** Phase of G(jω) in radians, on the same branch as the continuous phase of the grid. */
 function phaseAt(w) {
-  const g = frequencyResponse(w),
-    raw = Math.atan2(g[1], g[0]),
+  const raw = rationalPhase(w),
     P = state.grid.pts;
   let i = 0;
   while (i < P.length - 1 && P[i + 1].w < w) i++;
-  const ref = P[Math.min(i, P.length - 1)].ph;
-  return raw + 2 * Math.PI * Math.round((ref - raw) / (2 * Math.PI));
+  const ref = P[Math.min(i, P.length - 1)].pr;
+  return raw + 2 * Math.PI * Math.round((ref - raw) / (2 * Math.PI)) - w * state.L;
 }
 
 // ---------- encirclements of −1
@@ -865,7 +1004,12 @@ function countEncirclements(K) {
   const ang = (a, b) => Math.atan2(a[0] * b[1] - a[1] * b[0], a[0] * b[0] + a[1] * b[1]);
   const seg = (p, t0, t1, f0, f1, dp) => {
     const d = ang(f0, f1);
-    if ((Math.abs(d) < 0.4 && dp > 3) || dp > 26) return d;
+    // on the jω axis, the phase of the dead time may turn several times between two points
+    const turns =
+      state.L > 0 &&
+      Math.max(Math.hypot(f0[0] - 1, f0[1]), Math.hypot(f1[0] - 1, f1[1])) > 0.5 &&
+      Math.abs(p(t1)[1] - p(t0)[1]) * state.L > 1.5;
+    if ((Math.abs(d) < 0.4 && dp > 3 && !turns) || dp > 26) return d;
     const tm = (t0 + t1) / 2,
       fm = F(p(tm));
     minF = Math.min(minF, Math.hypot(fm[0], fm[1]));
@@ -1026,6 +1170,11 @@ function stabilityMargins(K) {
   }
   const ws = Math.sqrt(a * b);
   out.ms = { w: ws, d: dist(ws) };
+  // crossover beyond the grid (see extendGrid): the smallest distance is not known
+  out.isOutside = state.G.n.length < state.G.d.length && K * P[P.length - 1].m >= 1;
+  if (out.isOutside) out.ms = null;
+  // K·G ends at 0 when it has more poles than zeros: the distance to −1 is never larger than 1
+  else if (out.ms.d >= 1 && state.G.n.length < state.G.d.length) out.ms = { w: state.grid.w1, d: 1, end: true };
   return out;
 }
 
@@ -1568,19 +1717,23 @@ function updateResults(M) {
     vd.textContent = tr('vUn').replace('{z}', Z);
   }
   let n = `<p class="note">${tr('nN')}</p>`;
-  n += `<p class="note">${tr(state.L > 0 ? 'chkP' : 'chk').replace('{z}', C.Z)}${C.Z === Z || on ? ' ✓' : ' ✗'}</p>`;
+  // the Padé approximation is only good for frequencies up to about 6/L: with more gain than 1 there, it says nothing
+  const isPadeValid = !state.L || state.grid.pts.every(p => p.w * state.L < 6 || state.K * p.m < 0.9);
+  n += isPadeValid
+    ? `<p class="note">${tr(state.L > 0 ? 'chkP' : 'chk').replace('{z}', C.Z)}${C.Z === Z || on ? ' ✓' : ' ✗'}</p>`
+    : `<p class="note">${tr('chkN')}</p>`;
   $('nn').innerHTML = n;
   const gm = M.gm,
     pm = M.pm,
     ms = M.ms,
-    touches = ms.d < 1e-6 * (1 + state.K); // the curve passes through −1
+    touches = ms && ms.d < 1e-6 * (1 + state.K); // the curve passes through −1
   $('mt').innerHTML =
     `<tr><td>${tr('gm')}</td><td>${gm ? formatValue(1 / gm.m) + ' <small>(' + formatValue(-20 * Math.log10(gm.m)) + ' dB)</small>' : '∞'}</td></tr>` +
     `<tr><td>ω<sub>180</sub></td><td>${gm ? formatValue(gm.w) + ' rad/s' : '—'}</td></tr>` +
     `<tr><td>${tr('pm')}</td><td>${pm ? formatValue(pm.pm) + '°' : '—'}</td></tr>` +
-    `<tr><td>ω<sub>c</sub></td><td>${pm ? formatValue(pm.w) + ' rad/s' : '—'}</td></tr>` +
-    `<tr><td>${tr('sm1')}</td><td>${touches ? '0' : formatValue(ms.d)} <small>(M<sub>s</sub> = ${touches ? '∞' : formatValue(1 / ms.d)})</small></td></tr>` +
-    `<tr><td>ω<sub>s</sub></td><td>${formatValue(ms.w)} rad/s</td></tr>` +
+    `<tr><td>ω<sub>c</sub></td><td>${pm ? formatValue(pm.w) + ' rad/s' : M.isOutside ? `&gt; ${formatValue(state.grid.w1)} rad/s` : '—'}</td></tr>` +
+    `<tr><td>${tr('sm1')}</td><td>${touches ? '0' : ms ? formatValue(ms.d) : '—'} <small>(M<sub>s</sub> = ${touches ? '∞' : ms ? formatValue(1 / ms.d) : '—'})</small></td></tr>` +
+    `<tr><td>ω<sub>s</sub></td><td>${!ms ? '—' : ms.end ? '∞' : formatValue(ms.w) + ' rad/s'}</td></tr>` +
     (gm && gm.m < 1 && I.P === 0 ? '' : '') +
     `<tr><td colspan="2"><small>${tr('kcr')} ${state.info.kcr.length ? state.info.kcr.map(v => formatValue(v)).join(', ') : '—'}</small></td></tr>`;
 }
@@ -1588,6 +1741,7 @@ function updateResults(M) {
 /** Recalculate the margins and redraw everything. */
 function draw() {
   if (!state.G) return;
+  extendGrid();
   const M = stabilityMargins(state.K);
   drawNyquist(M);
   drawBode(M);
@@ -1831,9 +1985,10 @@ redrawOnResize([$('cn'), $('cm')], draw);
    * Each part is {h: HTML, tall: has a fraction, group: content of a pair of parentheses}.
    */
   function formulaHtml(text) {
-    var clean = text.replace(/\s+/g, '').replace(/·/g, '*').replace(/,/g, '.');
+    var signs = text.replace(/·/g, '*').replace(/−/g, '-').replace(/,/g, '.'), clean = signs.replace(/\s+/g, '');
     var tokens = clean.match(/\d*\.?\d+(?:e[-+]?\d+)?|[s()+\-*/^]/gi);
-    if (!tokens || tokens.join('') !== clean) return null;
+    if (!tokens || tokens.join('') !== clean || /[\d.]\s+[\d.]/.test(signs)) return null;
+    if (tokens.some(function (v, k) { return k && /^[\d.]/.test(v) && /^[\d.]/.test(tokens[k - 1]); })) return null;
     var i = 0;
     function startsFactor(v) { return v !== undefined && /^[\d.s(]/i.test(v); }
 
@@ -2884,9 +3039,9 @@ return {QRCode:req('index'),EC:req('QRErrorCorrectLevel')}})();
     return values;
   }
 
-  // Changes made by an example, a process or a new G(s) in the other controls. The first listener runs
+  // Changes made by an example, a process, a view or a new G(s) in the other controls. The first listener runs
   // before those of the tool and the second one after them.
-  const setsOthers = event => event.type === 'click' ? !!event.target.closest('#ej button, #cAp')
+  const setsOthers = event => event.type === 'click' ? !!event.target.closest('#ej button, #cAp, #views button')
     : event.target.tagName === 'SELECT' || isText(event.target);
   let before = null;
   for (const type of ['change', 'click']) {

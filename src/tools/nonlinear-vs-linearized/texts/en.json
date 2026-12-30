@@ -38,6 +38,7 @@
   "gPen": "G(s) = Δθ(s)/ΔT(s) = 1/(m·l²·s² + b·s + m·g·l·cos θ<sub>0</sub>)",
   "wNoEq": "The applied torque exceeds m·g·l = ",
   "wNoEq2": " N·m: there is no equilibrium and the pendulum spins round.",
+  "wEsc": "The pendulum goes beyond the unstable equilibrium (θ = {th}°) and does not stay at the final equilibrium. The linear model cannot predict it.",
   "w90": "At θ<sub>0</sub> = 90° the linear term vanishes: the linear model has no position term.",
   "wUnst": "Above 90° the equilibrium is unstable: the linearized model has a pole in the right half-plane and its response diverges.",
   "diverge": "diverges",

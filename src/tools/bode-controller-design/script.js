@@ -152,6 +152,33 @@ function setFrequencies() {
   for (let i = 0; i <= 700; i++) state.w.push(lo * Math.pow(hi / lo, i / 700));
 }
 
+/** Exact magnitude of the open loop at a frequency, in dB. */
+function loopMagnitude(w) {
+  const { n, d } = state.G,
+    { Kp, Ti, Td } = state.v;
+  let g = (Kp * Math.hypot(...evaluateAt(n, w))) / Math.hypot(...evaluateAt(d, w));
+  if (state.tipo.includes('I')) g *= Math.hypot(1, 1 / (w * Ti));
+  if (state.tipo.includes('D')) g *= Math.hypot(1, w * Td);
+  return 20 * Math.log10(g);
+}
+
+/** Extend the frequency grid, by decades, if the gain takes the crossover out of it. */
+function extendFrequencies() {
+  const count = state.w.length - 1,
+    first = state.w[0],
+    last = state.w[count];
+  let lo = first,
+    hi = last;
+  const slope = (a, b) => loopMagnitude(b) - loopMagnitude(a); // far from the corners, to see how the curve ends
+  if (slope(1e3 * hi, 1e6 * hi) < -1) for (let i = 0; i < 20 && loopMagnitude(hi) >= 0; i++) hi *= 10;
+  const start = slope(1e-3 * lo, 1e-6 * lo);
+  if (Math.abs(start) > 1) for (let i = 0; i < 20 && loopMagnitude(lo) * start <= 0; i++) lo /= 10;
+  if (lo === first && hi === last) return;
+  const points = Math.round((count * Math.log(hi / lo)) / Math.log(last / first));
+  state.w = [];
+  for (let i = 0; i <= points; i++) state.w.push(lo * Math.pow(hi / lo, i / points));
+}
+
 // ---------- curves
 /** Bode curves of the process: mA, fA (asymptotic magnitude and phase) and mR, fR (exact ones). */
 function processCurves() {
@@ -277,6 +304,7 @@ function niceAxis(lo, hi, mag) {
 /** Recalculate and redraw. reajustar: adjust the vertical axes too; if not, they only grow. */
 function draw(reajustar) {
   if (!state.G) return;
+  extendFrequencies();
   const g = processCurves(),
     c = controllerCurves(),
     l = {

@@ -38,6 +38,7 @@
   "ttnote": "Usual: T<sub>t</sub> = √(T<sub>I</sub>·T<sub>D</sub>) (between T<sub>D</sub> and T<sub>I</sub>); for a PI, T<sub>t</sub> = T<sub>I</sub>.",
   "ttReset": "Back to the recommended value",
   "yPV": "PV and SP (%)",
+  "tooFast": "The loop is too fast for this time window: the calculated response is not exact.",
   "lsp": "Setpoint SP",
   "lideal": "Ideal (no limits)",
   "lsat": "With limits, no anti-windup (PV / OP)",

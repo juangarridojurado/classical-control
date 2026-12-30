@@ -1,16 +1,17 @@
-/* @include dom examples canvas polynomial transfer-function plant */
+/* @include dom examples canvas polynomial transfer-function plant jw-axis */
 
 /** Exponent k as HTML (nothing for 1). */
 const superscriptTag = k => (k === 1 ? '' : `<sup>${k}</sup>`);
 
+/** Copy without the zero coefficients of highest degree. */
+const dropZeros = p => p.slice(0, Math.max(1, p.length - [...p].reverse().findIndex(c => c)));
+
 /** Real roots of a polynomial. */
 function realRoots(p) {
-  p = polyTrim(p);
+  p = dropZeros(p);
   if (p.length < 2) return [];
-  const sc = Math.max(...p.map(Math.abs));
-  if (sc === 0) return [];
   return polyRoots(p)
-    .filter(([re, im]) => Math.abs(im) < 1e-6 * (1 + Math.abs(re)))
+    .filter(([re, im]) => Math.abs(im) <= 1e-6 * Math.abs(re))
     .map(([re]) => re);
 }
 
@@ -25,18 +26,18 @@ function polyFromRoots(rs) {
   return p;
 }
 
-/** Cancel common factors of a rational function. tol: coefficients below it are zero. */
-function simplify(r, tol) {
-  let n = polyTrim(r.n),
-    d = polyTrim(r.d);
-  if (n.every(c => Math.abs(c) <= tol)) return { n: [0], d: [1] };
+/** Cancel common factors of a rational function. */
+function simplify(r) {
+  if (r.n.every(c => !c)) return { n: [0], d: [1] };
+  let n = dropZeros(r.n),
+    d = dropZeros(r.d);
   if (n.length > 1 && d.length > 1) {
     const rn = polyRoots(n),
       rd = polyRoots(d);
     let cut = false;
     for (let i = rn.length - 1; i >= 0; i--) {
       const j = rd.findIndex(
-        q => Math.hypot(q[0] - rn[i][0], q[1] - rn[i][1]) < 1e-6 * (1 + Math.hypot(rn[i][0], rn[i][1]))
+        q => Math.hypot(q[0] - rn[i][0], q[1] - rn[i][1]) <= 1e-6 * Math.hypot(rn[i][0], rn[i][1])
       );
       if (j >= 0) {
         rn.splice(i, 1);
@@ -55,7 +56,6 @@ function simplify(r, tol) {
   }
   return { n, d };
 }
-let tolerance = 1e-12;
 
 /**
  * rationalZero: The rational function 0.
@@ -64,21 +64,24 @@ let tolerance = 1e-12;
 const rationalZero = () => ({ n: [0], d: [1] }),
   rationalConst = v => ({ n: [v], d: [1] });
 
-/** Difference of rational functions in one variable. */
+/**
+ * Difference of rational functions in one variable. A coefficient is zero if both terms cancel, whatever their size:
+ * the array may have elements of very different sizes.
+ */
 const rationalSub = (a, b) =>
-  simplify({ n: polyAdd(polyMul(a.n, b.d), polyScale(polyMul(b.n, a.d), -1)), d: polyMul(a.d, b.d) }, tolerance);
+  simplify({ n: polyCancel(polyMul(a.n, b.d), polyMul(b.n, a.d), 1e-9), d: polyMul(a.d, b.d) });
 
 /** Product. */
-const rationalProduct = (a, b) => simplify({ n: polyMul(a.n, b.n), d: polyMul(a.d, b.d) }, tolerance);
+const rationalProduct = (a, b) => simplify({ n: polyMul(a.n, b.n), d: polyMul(a.d, b.d) });
 
 /** Quotient. */
-const rationalQuotient = (a, b) => simplify({ n: polyMul(a.n, b.d), d: polyMul(a.d, b.n) }, tolerance);
+const rationalQuotient = (a, b) => simplify({ n: polyMul(a.n, b.d), d: polyMul(a.d, b.n) });
 
 /** Product by a number. */
 const rationalScale = (a, k) => ({ n: polyScale(a.n, k), d: a.d });
 
 /** True if it is zero. */
-const isZero = a => a.n.every(c => Math.abs(c) <= tolerance);
+const isZero = a => a.n.every(c => !c);
 
 /** Value of a rational function at v. */
 const rationalValue = (a, v) => {
@@ -87,10 +90,7 @@ const rationalValue = (a, v) => {
 };
 
 /** Sign of the first non-zero coefficient. */
-const lowestSign = p => {
-  for (const c of p) if (Math.abs(c) > tolerance) return Math.sign(c);
-  return 0;
-};
+const lowestSign = p => Math.sign(p.find(c => c) || 0);
 
 /** Sign when ε → 0⁺. */
 const signForSmallEpsilon = a => lowestSign(a.n) * lowestSign(a.d);
@@ -201,7 +201,7 @@ const gcd = (a, b) => {
 function withIntegers(r) {
   const all = r.n.concat(r.d);
   for (let m = 1; m <= 120; m++) {
-    if (all.every(c => Math.abs(c * m - Math.round(c * m)) < 1e-7 * Math.max(1, Math.abs(c * m)))) {
+    if (all.every(c => Math.abs(c * m - Math.round(c * m)) < 1e-7 * Math.abs(c * m) || !c)) {
       let n = r.n.map(c => Math.round(c * m)),
         d = r.d.map(c => Math.round(c * m));
       let g = 0;
@@ -239,7 +239,7 @@ function formatRational(r, v, desc) {
 function toFraction(v) {
   for (let q = 1; q <= 60; q++) {
     const p = Math.round(v * q);
-    if (Math.abs(v - p / q) < 1e-9 * Math.max(1, Math.abs(v))) return { p, q, v: p / q };
+    if (Math.abs(v - p / q) <= Math.max(1e-9 * Math.min(1, Math.abs(v)), 1e-13 * Math.abs(v))) return { p, q, v: p / q };
   }
   return null;
 }
@@ -287,88 +287,63 @@ function characteristicParts() {
 }
 
 /** Characteristic polynomial for a value of K. */
-const characteristicPolynomial = K => characteristicParts().map(([a, b]) => a + K * b);
-
-/** Hurwitz determinant of order k of a polynomial with ascending coefficients c. */
-function hurwitzDeterminant(c, k) {
-  const N = c.length - 1,
-    a = j => (j >= 0 && j <= N ? c[N - j] : 0),
-    M = [];
-  for (let i = 1; i <= k; i++) {
-    const r = [];
-    for (let j = 1; j <= k; j++) r.push(a(2 * j - i));
-    M.push(r);
-  }
-  let det = 1;
-  for (let i = 0; i < k; i++) {
-    let p = i;
-    for (let r = i + 1; r < k; r++) if (Math.abs(M[r][i]) > Math.abs(M[p][i])) p = r;
-    if (Math.abs(M[p][i]) < 1e-300) return 0;
-    if (p !== i) {
-      [M[p], M[i]] = [M[i], M[p]];
-      det = -det;
-    }
-    det *= M[i][i];
-    for (let r = i + 1; r < k; r++) {
-      const f = M[r][i] / M[i][i];
-      for (let j = i; j < k; j++) M[r][j] -= f * M[i][j];
-    }
-  }
-  return det;
-}
-
-/** Polynomial of degree deg or lower that goes through f(0), ..., f(deg). */
-function interpolate(f, deg) {
-  const xs = [],
-    ys = [];
-  for (let i = 0; i <= deg; i++) {
-    xs.push(i);
-    ys.push(f(i));
-  }
-  let p = [0];
-  for (let i = 0; i <= deg; i++) {
-    let b = [1],
-      den = 1;
-    for (let j = 0; j <= deg; j++)
-      if (j !== i) {
-        b = polyMul(b, [-xs[j], 1]);
-        den *= xs[i] - xs[j];
-      }
-    p = polyAdd(p, polyScale(b, ys[i] / den));
-  }
-  return p.map(c => (Math.abs(c) < 1e-9 * Math.max(1, ...p.map(Math.abs)) ? 0 : c));
-}
-
-/** Largest coefficient in absolute value. */
-const largestCoefficient = c => Math.max(1e-300, ...c.map(Math.abs));
+const characteristicPolynomial = K =>
+  polyCancel(
+    state.G.d,
+    state.G.n.map(b => -K * b),
+    1e-12
+  );
 
 /** Closed-loop poles for a value of K. */
 function closedLoopPoles(K) {
   return polyRoots(characteristicPolynomial(K));
 }
 
+/** Position of a pole: −1 in the left half-plane, 0 on the jω axis and 1 in the right half-plane. */
+const poleSide = ([re, im]) => (Math.abs(re) <= 1e-9 * Math.hypot(re, im) ? 0 : Math.sign(re));
+
 /** True if the closed loop is stable for a value of K. */
 function isStableAt(K) {
-  const c = characteristicPolynomial(K),
-    N = state.G.d.length - 1;
-  if (Math.abs(c[N]) < 1e-12 * largestCoefficient(c)) return false;
-  return polyRoots(c).every(([re, im]) => re < -1e-9 * (1 + Math.hypot(re, im)));
+  const c = characteristicPolynomial(K);
+  return c[c.length - 1] !== 0 && polyRoots(c).every(p => poleSide(p) < 0);
+}
+
+/**
+ * Gains for which some closed-loop pole may change of half-plane: with a pole at s = 0, at infinity or at ±jω. Some of
+ * them do not change the stability.
+ */
+function candidateGains() {
+  const { n, d } = state.G,
+    out = [],
+    order = d.length - 1;
+  if (n[0]) out.push(-d[0] / n[0]);
+  if (n.length > order) out.push(-d[order] / n[order]);
+  const g = axisPolynomial(n, d);
+  let points = realRoots(g)
+    .filter(u => u > 0)
+    .map(u => [0, Math.sqrt(u)]);
+  if (g.every(v => !v)) {
+    // the poles move along the jω axis: they enter and leave it at breakaway points
+    const slope = p => p.slice(1).map((v, i) => v * (i + 1)),
+      times = (a, b) => (a.length && b.length ? polyMul(a, b) : [0]);
+    points = polyRoots(polyCancel(times(slope(d), n), times(d, slope(n)))).filter(p => p[1] > 0 && poleSide(p) === 0);
+  }
+  for (const [, w] of points) {
+    const value = p => [0, 1].map(k => p.reduce((sum, v, i) => (i % 2 === k ? sum + v * (i & 2 ? -1 : 1) * w ** i : sum), 0)),
+      [a, b] = value(d),
+      [c, e] = value(n),
+      size = c * c + e * e;
+    if (size) out.push(-(a * c + b * e) / size);
+  }
+  return out.filter(Number.isFinite);
 }
 
 /** Intervals iv of K with a stable closed loop, critical gains crit and all the candidate limits B. */
 function stableIntervals() {
-  const P = characteristicParts(),
-    N = P.length - 1;
-  const aN = [P[N][0], P[N][1]],
-    a0 = [P[0][0], P[0][1]];
-  const dH = N >= 2 ? interpolate(K => hurwitzDeterminant(characteristicPolynomial(K), N - 1), N - 1) : [1];
-  let B = [...realRoots(aN), ...realRoots(a0), ...realRoots(dH)]
-    .map(v => {
-      const f = toFraction(v);
-      return f ? f.v : v;
-    })
+  let B = candidateGains()
+    .map(v => (v ? snapToFraction(v) : 0))
     .sort((x, y) => x - y);
-  B = B.filter((v, i) => i === 0 || Math.abs(v - B[i - 1]) > 1e-9 * (1 + Math.abs(v)));
+  B = B.filter((v, i) => i === 0 || Math.abs(v - B[i - 1]) > 1e-8 * Math.max(Math.abs(v), Math.abs(B[i - 1])));
   const iv = [];
   if (!B.length) {
     if (isStableAt(0)) iv.push([-Infinity, Infinity]);
@@ -625,7 +600,8 @@ function stepResponse(K, T) {
     h = dt / sub;
   const out = [[0, pl.out(pl.x, 1)]];
   for (let k = 1; k <= M; k++) {
-    for (let j = 0; j < sub; j++) pl.step(1, h);
+    if (sub > 50) pl.jump(1, 1, dt);
+    else for (let j = 0; j < sub; j++) pl.step(1, h);
     const y = pl.out(pl.x, 1);
     out.push([k * dt, y]);
     if (!Number.isFinite(y) || Math.abs(y) > 1e8) break;
@@ -764,7 +740,7 @@ function drawStep(stable, marg) {
 function update() {
   const K = state.K;
   let c = characteristicPolynomial(K);
-  while (c.length > 2 && Math.abs(c[c.length - 1]) < 1e-12 * largestCoefficient(c)) c.pop();
+  while (c.length > 2 && !c[c.length - 1]) c.pop();
   const N = c.length - 1;
   // characteristic equation with K
   const P = characteristicParts();
@@ -780,13 +756,8 @@ function update() {
     terms.push(i === 0 ? co : (co === '1' ? '' : co === '−1' ? '−' : co) + 's' + superscriptTag(i));
   }
   $('ce').innerHTML = `1 + K·G(s) = 0 &nbsp;⇒&nbsp; ${terms.join(' + ').replace(/\+ −/g, '− ')} = 0`;
-  $('cek').innerHTML = `K = ${formatNumberText(K)}: &nbsp;${formatPolynomial(
-    c.map(v => (Math.abs(v) < 1e-12 * largestCoefficient(c) ? 0 : v)),
-    's',
-    true
-  )} = 0`;
+  $('cek').innerHTML = `K = ${formatNumberText(K)}: &nbsp;${formatPolynomial(c, 's', true)} = 0`;
   // numerical array
-  tolerance = 1e-9 * largestCoefficient(c);
   const Tn = routhArray(c.slice().reverse().map(rationalConst), true);
   const tn = arrayHtml(Tn, 'n');
   $('tnT').innerHTML = tr('tnT') + formatNumberText(K);
@@ -802,31 +773,35 @@ function update() {
       });
       for (let p = 0; p < A.length; p++) A[p] = A[p] || 0;
       for (const [re, im] of polyRoots(A))
-        if (Math.abs(re) < 1e-6 * (1 + Math.abs(im)) && im >= -1e-9) jw.push(Math.abs(im));
+        if (Math.abs(re) <= 1e-6 * Math.abs(im) && im >= 0) jw.push(im);
     }
   });
-  jw = jw.filter((v, i) => jw.findIndex(u => Math.abs(u - v) < 1e-6 * (1 + v)) === i);
+  jw = jw.filter((v, i) => jw.findIndex(u => Math.abs(u - v) <= 1e-6 * v) === i);
   let note = specialCaseNotes(Tn, 'n');
   const ch = tn.changes;
   note += `<p class="note">${ch === 0 ? tr('ch0') : ch === 1 ? tr('ch1') : tr('chN').replace(/\{n\}/g, ch)}</p>`;
   $('tnN').innerHTML = note;
+  // the verdict is that of the poles shown; the array gives the same one, except for rounding errors
+  const rs = closedLoopPoles(K),
+    unstable = rs.some(p => poleSide(p) > 0),
+    marginal = !unstable && rs.some(p => poleSide(p) === 0);
+  if (marginal && !jw.length) jw = rs.filter(p => poleSide(p) === 0 && p[1] >= 0).map(([, im]) => im);
   const vd = $('vd');
-  if (ch > 0) {
+  if (unstable) {
     vd.className = 'verd un';
     vd.textContent = tr('vUn');
-  } else if (jw.length) {
+  } else if (marginal) {
     vd.className = 'verd cr';
     vd.textContent = tr('vCr');
   } else {
     vd.className = 'verd st';
     vd.textContent = tr('vSt');
   }
-  drawStep(ch === 0 && !jw.length, ch === 0 && jw.length > 0);
+  drawStep(!unstable && !marginal, marginal);
   $('vn').innerHTML = jw.length
     ? tr('jw') + jw.map(w => (w < 1e-9 ? 's = 0' : `±j${formatNumberText(w)}`)).join(', ')
     : '';
   // poles
-  const rs = closedLoopPoles(K);
   drawPoles(rs);
   const shown = [];
   for (const r of rs) {
@@ -840,9 +815,8 @@ function update() {
 function updateSymbolic() {
   const P = characteristicParts(),
     N = P.length - 1;
-  tolerance = 1e-9 * Math.max(1, ...P.flat().map(Math.abs));
   const c = [];
-  for (let i = N; i >= 0; i--) c.push(simplify({ n: [P[i][0], P[i][1]], d: [1] }, tolerance));
+  for (let i = N; i >= 0; i--) c.push(simplify({ n: [P[i][0], P[i][1]], d: [1] }));
   const T = routhArray(c, false);
   $('ts').innerHTML = arrayHtml(T, 's').h;
   let o = specialCaseNotes(T, 's');
@@ -870,7 +844,7 @@ function updateSymbolic() {
     ? analysis.crit
         .map(v => {
           const rs = closedLoopPoles(v).filter(
-            ([re, im]) => Math.abs(re) < 1e-5 * (1 + Math.hypot(re, im)) && im >= -1e-9
+            ([re, im]) => Math.abs(re) <= 1e-5 * Math.hypot(re, im) && im >= -1e-9
           );
           const ws = [...new Set(rs.map(([, im]) => +Math.abs(im).toPrecision(6)))];
           const desc = ws.map(w => (w < 1e-6 ? tr('pole0') : `ω = ${formatNumberText(w)} rad/s`)).join(', ');

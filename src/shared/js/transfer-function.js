@@ -14,13 +14,15 @@ function rationalPow(x, k) {
 
 /**
  * Read an expression in s, such as '10/(s(0.5s+1))' or '(s+2)^2/(s^2+0.4s+1)', and return {n, d}.
- * The product sign may be omitted and the decimal comma is accepted.
+ * The product sign may be omitted, and the decimal comma and the sign − (U+2212) are accepted.
  * Throws an Error with the translated message (texts eInv, eExp, eInc, ePar, eSym, eEnd, eDen).
  */
 function parseRational(text) {
-  const clean = text.replace(/\s+/g, '').replace(/·/g, '*').replace(/,/g, '.');
+  const signs = text.replace(/·/g, '*').replace(/−/g, '-').replace(/,/g, '.'), clean = signs.replace(/\s+/g, '');
   const tokens = clean.match(/\d*\.?\d+(?:e[-+]?\d+)?|[s()+\-*/^]/gi);
   if (!tokens || tokens.join('') !== clean) throw Error(tr('eInv'));
+  // two numbers without an operator between them, such as 1.2.3 or 2 3, are a typing error
+  if (tokens.some((v, k) => k && /^[\d.]/.test(v) && /^[\d.]/.test(tokens[k - 1])) || /[\d.]\s+[\d.]/.test(signs)) throw Error(tr('eInv'));
   let i = 0;
   const peek = () => tokens[i], next = () => tokens[i++];
   const startsFactor = v => v !== undefined && (/^[\d.]/.test(v) || v === 's' || v === 'S' || v === '(');

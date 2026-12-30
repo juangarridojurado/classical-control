@@ -58,7 +58,10 @@ function simulate(T) {
   const out = [[0, reference(0), pl.out(pl.x, reference(0))]];
   let t = 0;
   for (let k = 1; k <= M; k++) {
-    for (let j = 0; j < sub; j++) {
+    if (sub > 50) {
+      pl.jump(reference(t), reference(t + dt), dt);
+      t += dt;
+    } else for (let j = 0; j < sub; j++) {
       pl.step(reference(t + h / 2), h);
       t += h;
     }

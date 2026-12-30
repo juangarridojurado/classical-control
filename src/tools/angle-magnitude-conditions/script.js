@@ -1,4 +1,4 @@
-/* @include dom examples format canvas pointer polynomial transfer-function specs */
+/* @include dom examples format canvas pointer polynomial complex transfer-function specs */
 
 /** Examples: [key, G(s)]. */
 const EXAMPLES = [
@@ -57,11 +57,39 @@ function evaluateConditions(s) {
   return { rows, sa, tgt, err, K: pl / (Math.abs(state.k0) * zl) };
 }
 
+/**
+ * Decades [low, high] of the gains of the locus: those that take the poles from their open-loop position to one far from
+ * all the poles and zeros.
+ */
+function gainDecades() {
+  const { n, d } = state.G,
+    sizes = state.P.concat(state.Z)
+      .map(([re, im]) => Math.hypot(re, im))
+      .filter(m => m > 1e-9);
+  if (!sizes.length) return [-3, 4];
+  // gain of a point of the plane that is not on the axes, at the distance r
+  const gainAt = r => {
+    const s = [-0.6 * r, 0.8 * r],
+      [a, b] = [polyEval(d, s), polyEval(n, s)];
+    return Math.log10(Math.hypot(...a) / Math.hypot(...b));
+  };
+  const mean = Math.log10(
+      (sizes.reduce((a, b) => a + b) / sizes.length) ** (d.length - n.length) / Math.abs(state.k0)
+    ),
+    decade = Math.floor(mean);
+  return [
+    Math.max(decade - 14, Math.min(decade - 3, Math.floor(gainAt(0.01 * Math.min(...sizes))))),
+    Math.min(decade + 10, Math.max(decade + 4, Math.ceil(gainAt(3 * Math.max(...sizes)))))
+  ];
+}
+
 /** Points of the root locus for a logarithmic grid of gains. */
 function rootLocus() {
   const pts = [];
-  const ks = [];
-  for (let i = 0; i <= 1500; i++) ks.push(10 ** (-3 + (7 * i) / 1500));
+  const ks = [],
+    [low, high] = gainDecades(),
+    steps = Math.round((1500 * (high - low)) / 7);
+  for (let i = 0; i <= steps; i++) ks.push(10 ** (low + ((high - low) * i) / steps));
   for (const K of ks) for (const r of polyRoots(polyAdd(state.G.d, polyScale(state.G.n, K)))) pts.push([r[0], r[1], K]);
   return pts;
 }

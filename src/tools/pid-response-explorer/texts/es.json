@@ -24,6 +24,7 @@
   "actInv": "Ganancia positiva: acción inversa.",
   "actDir": "Ganancia negativa: acción directa.",
   "unst": "¡Proceso inestable en lazo abierto!",
+  "tooFast": "El lazo es demasiado rápido para esta ventana de tiempo: la respuesta calculada no es exacta.",
   "ctrl": "Controlador",
   "tPID": "P, I y D sobre el error",
   "tPI_D": "P e I sobre el error; D sobre la medida",

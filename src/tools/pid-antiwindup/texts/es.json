@@ -39,6 +39,7 @@
   "ttnote": "Habitual: T<sub>t</sub> = √(T<sub>I</sub>·T<sub>D</sub>) (entre T<sub>D</sub> y T<sub>I</sub>); en un PI, T<sub>t</sub> = T<sub>I</sub>.",
   "ttReset": "Volver al valor recomendado",
   "yPV": "PV y SP (%)",
+  "tooFast": "El lazo es demasiado rápido para esta ventana de tiempo: la respuesta calculada no es exacta.",
   "lsp": "Consigna SP",
   "lideal": "Ideal (sin limitaciones)",
   "lsat": "Con limitaciones, sin antiwindup (PV / OP)",

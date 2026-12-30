@@ -21,7 +21,7 @@ python3 tests/regression.py check        # compare with the stored behaviour
 
 Web fonts are blocked, so the results do not depend on the network.
 
-Regression shows that the behaviour has not changed, not that it is correct. Correctness is checked by the two tests below.
+Regression shows that the behaviour has not changed, not that it is correct. Correctness is checked by the tests below.
 
 ## Accuracy
 
@@ -67,7 +67,7 @@ dead time it applies the Nyquist criterion to the exact delay, next to the imagi
 | `pid-antiwindup` | all | 370 | 0.009 | 3.3 | 92.9 | 31 |
 | | settled | 269 | 0.005 | 0.16 | 5.4 | 2 |
 | | not settled | 101 | 0.14 | 13.4 | 92.9 | 29 |
-| `phase-margin-response` | all | 368 | 0.0006 | 0.016 | 0.74 | 0 |
+| `phase-margin-response` | all | 368 | 0.0007 | 0.016 | 0.74 | 0 |
 
 The stability shown was correct in the 420 loops, and none of the 171 critical gains was missing.
 
@@ -79,9 +79,29 @@ up to 93 %:
 
 ![Worst case: reference and tool](worst_case.png)
 
+**Other seeds.** The errors depend on the cases. With `--seed 991` the maximum of `pid-response-explorer` is 88 %, also in a
+loop that has not settled: a resonant process almost at the stability limit whose OP saturates in each oscillation. Its final
+amplitude is 116 % of the step in the tool and 241 % in the reference. With 16 times more steps the tool gives 232 %. The tool
+does not use so many steps because the plots have to follow the pointer.
+
 **Precision of the reference.** With half the steps, the reference changes by 0.002 % to 0.003 % in the median, 0.4 % in the
 95th percentile and up to 8.0 % in `pid-response-explorer` and 4.7 % in `pid-antiwindup`, always in responses that had not
 settled. In the worst case shown above it changes by 0.4 %, so that error is not due to the reference.
+
+## Known values
+
+```
+python3 tests/known_values.py            # about 5 minutes; the exit code is 1 if some case fails
+```
+
+`known_values.py` checks more than 200 cases with results known from theory or calculated with numpy, in the conditions where a
+numerical method is more likely to fail:
+
+- multiple poles and zeros in `root-locus`, `bode-controller-design` and `laplace-3d-surface`;
+- coefficients of very different sizes in `routh-stability`, also with 300 random systems with poles from 0.1 to 10 000;
+- very fast processes in `pid-response-explorer`, `pid-antiwindup` and `phase-margin-response`: time to calculate them;
+- crossover frequencies far from the poles, poles that move along the jω axis and the limit cases of the pendulum;
+- expressions that must be accepted or rejected.
 
 ## Comparison with MATLAB
 

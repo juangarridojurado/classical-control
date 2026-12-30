@@ -12,9 +12,10 @@
    * Each part is {h: HTML, tall: has a fraction, group: content of a pair of parentheses}.
    */
   function formulaHtml(text) {
-    var clean = text.replace(/\s+/g, '').replace(/·/g, '*').replace(/,/g, '.');
+    var signs = text.replace(/·/g, '*').replace(/−/g, '-').replace(/,/g, '.'), clean = signs.replace(/\s+/g, '');
     var tokens = clean.match(/\d*\.?\d+(?:e[-+]?\d+)?|[s()+\-*/^]/gi);
-    if (!tokens || tokens.join('') !== clean) return null;
+    if (!tokens || tokens.join('') !== clean || /[\d.]\s+[\d.]/.test(signs)) return null;
+    if (tokens.some(function (v, k) { return k && /^[\d.]/.test(v) && /^[\d.]/.test(tokens[k - 1]); })) return null;
     var i = 0;
     function startsFactor(v) { return v !== undefined && /^[\d.s(]/i.test(v); }
 

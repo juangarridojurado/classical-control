@@ -30,9 +30,9 @@
     return values;
   }
 
-  // Changes made by an example, a process or a new G(s) in the other controls. The first listener runs
+  // Changes made by an example, a process, a view or a new G(s) in the other controls. The first listener runs
   // before those of the tool and the second one after them.
-  const setsOthers = event => event.type === 'click' ? !!event.target.closest('#ej button, #cAp')
+  const setsOthers = event => event.type === 'click' ? !!event.target.closest('#ej button, #cAp, #views button')
     : event.target.tagName === 'SELECT' || isText(event.target);
   let before = null;
   for (const type of ['change', 'click']) {

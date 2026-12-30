@@ -24,6 +24,7 @@
   "nN": "N: clockwise encirclements of −1 by the complete curve (negative if counterclockwise). P: poles of G(s) in the right half-plane. Z: closed-loop poles in the right half-plane.",
   "chk": "Check with the closed-loop roots: Z = {z}",
   "chkP": "Check with the closed-loop roots, with the dead time approximated by a 6th-order Padé: Z = {z}",
+  "chkN": "No check with the closed-loop roots: with this gain, the Padé approximation of the dead time is not valid at the crossover frequency.",
   "vSt": "Closed loop stable",
   "vUn": "Closed loop unstable: {z} poles in the right half-plane",
   "vCr": "Marginally stable: the curve passes through −1",

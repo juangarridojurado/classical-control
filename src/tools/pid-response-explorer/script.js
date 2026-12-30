@@ -60,21 +60,28 @@ function setTimes() {
   state.ti = ti;
 }
 
+/** Longest simulation for a process with very different time constants. The fastest ones do not need shorter steps. */
+const MAX_BASE_STEPS = 120000;
+
 /** Integration step for a process with the time scales ti: a divisor of the time of the set-point step. */
 function integrationStep(ti) {
-  return stepTime / Math.ceil(stepTime / Math.min(timeEnd / 3000, 0.05 * ti.minTau) - 1e-9);
+  return stepTime / Math.ceil(stepTime / Math.max(timeEnd / MAX_BASE_STEPS, Math.min(timeEnd / 3000, 0.05 * ti.minTau)) - 1e-9);
 }
 
 /** Longest simulation, in steps: with more, the plots would not follow the pointer in a slow phone. */
 const MAX_STEPS = 12000;
 
-/** Step of the simulation: shorter than state.dt if the loop has fast or very long oscillations. */
-function simulationStep() {
-  if (state.noise) return state.dt; // always the same, so that the noise does not change with the controller
+/** Modulus of the open loop at a frequency. */
+function loopGain(w) {
   const { n, d } = state.G,
     integralTime = state.noI ? Infinity : state.Ti,
     filter = state.filt ? state.N : Infinity;
-  const loopGain = w => plantGain(n, d, w) * pidGain(w, state.K, integralTime, state.Td, filter);
+  return plantGain(n, d, w) * pidGain(w, state.K, integralTime, state.Td, filter);
+}
+
+/** Step of the simulation: shorter than state.dt if the loop has fast or very long oscillations. */
+function simulationStep() {
+  if (state.noise) return state.dt; // always the same, so that the noise does not change with the controller
   return state.dt / stepDivisions(loopGain, timeEnd, state.dt, MAX_STEPS);
 }
 
@@ -236,6 +243,7 @@ let lastData = null;
 /** Simulate and redraw both plots. */
 function draw() {
   if (!state.G) return;
+  $('fast').textContent = isTooFast(loopGain, simulationStep(), state.G.d) ? tr('tooFast') : '';
   const d = (lastData = simulate()),
     R = state.ref,
     sets = R ? [d, R] : [d];

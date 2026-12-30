@@ -25,6 +25,7 @@
   "nN": "N: vueltas de la curva completa alrededor de −1 en sentido horario (negativas si son antihorarias). P: polos de G(s) en el semiplano derecho. Z: polos del lazo cerrado en el semiplano derecho.",
   "chk": "Comprobación con las raíces del lazo cerrado: Z = {z}",
   "chkP": "Comprobación con las raíces del lazo cerrado, con el retardo aproximado por Padé de orden 6: Z = {z}",
+  "chkN": "Sin comprobación con las raíces del lazo cerrado: con esta ganancia, la aproximación de Padé del retardo no es válida en la frecuencia de cruce.",
   "vSt": "Lazo cerrado estable",
   "vUn": "Lazo cerrado inestable: {z} polos en el semiplano derecho",
   "vCr": "Críticamente estable: la curva pasa por −1",

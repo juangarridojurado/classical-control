@@ -46,6 +46,9 @@ let timeEnd = 120,
   returnTime = 60,
   timeStep = 0.02;
 
+/** Longest simulation for a process with very different time constants. The fastest ones do not need shorter steps. */
+const MAX_BASE_STEPS = 120000;
+
 /** Time window, step and return times and integration step, from the time scales of the process. */
 function setTimes() {
   const ti = timeScales(state.G.d);
@@ -56,17 +59,18 @@ function setTimes() {
   stepTime = timeEnd / 60;
   returnTime = state.tb * timeEnd;
   // a divisor of the time of the set-point step
-  timeStep = stepTime / Math.ceil(stepTime / Math.min(timeEnd / 3000, 0.05 * ti.minTau) - 1e-9);
+  timeStep = stepTime / Math.ceil(stepTime / Math.max(timeEnd / MAX_BASE_STEPS, Math.min(timeEnd / 3000, 0.05 * ti.minTau)) - 1e-9);
   state.ti = ti;
 }
 
 /** Longest simulation, in steps: with more, the plots would not follow the pointer in a slow phone. */
 const MAX_STEPS = 9000;
 
+/** Modulus of the open loop at a frequency. */
+const loopGain = w => plantGain(state.G.n, state.G.d, w) * pidGain(w, state.K, state.Ti, state.Td, FILTER_N);
+
 /** Step of the simulation: shorter than timeStep if the loop has fast or very long oscillations. */
 function simulationStep() {
-  const { n, d } = state.G;
-  const loopGain = w => plantGain(n, d, w) * pidGain(w, state.K, state.Ti, state.Td, FILTER_N);
   return timeStep / stepDivisions(loopGain, timeEnd, timeStep, MAX_STEPS);
 }
 
@@ -238,6 +242,7 @@ function axisRange(sets, idx, clipLo, clipHi, minSpan) {
 /** Simulate the cases and redraw both plots. */
 function draw() {
   if (!state.G) return;
+  $('fast').textContent = isTooFast(loopGain, simulationStep(), state.G.d) ? tr('tooFast') : '';
   const di = simulate('ideal'),
     ds = simulate('sat'),
     da = state.aw ? simulate('aw') : null;

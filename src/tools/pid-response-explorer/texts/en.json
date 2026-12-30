@@ -23,6 +23,7 @@
   "actInv": "Positive gain: reverse action.",
   "actDir": "Negative gain: direct action.",
   "unst": "Open-loop unstable process!",
+  "tooFast": "The loop is too fast for this time window: the calculated response is not exact.",
   "ctrl": "Controller",
   "tPID": "P, I and D on the error",
   "tPI_D": "P and I on the error; D on the measurement",

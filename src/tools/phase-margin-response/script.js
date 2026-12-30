@@ -28,7 +28,7 @@ function loopResponse(w) {
   return [state.K * g[0], state.K * g[1]];
 }
 
-/** Frequency range of the Bode plot, from the poles and zeros. */
+/** Frequency range of the Bode plot, from the poles and zeros, and its points per decade. */
 function frequencyRange() {
   const rs = polyRoots(state.G.d)
     .concat(polyRoots(state.G.n))
@@ -38,7 +38,20 @@ function frequencyRange() {
     hi = rs.length ? Math.max(...rs) : 1;
   const w0 = 10 ** Math.floor(Math.log10(lo / 30)),
     w1 = 10 ** Math.ceil(Math.log10(hi * 30));
-  return { w0, w1 };
+  return { w0, w1, points: 1000 / Math.log10(w1 / w0) };
+}
+
+/**
+ * Extend the frequency range, by decades, if the gain takes the crossover out of it. It does not shrink until G changes,
+ * so that the plots do not jump while the gain is dragged.
+ */
+function extendRange() {
+  const { n, d, gr } = state.G,
+    zeros = lowestPower(n),
+    poles = lowestPower(d),
+    gain = w => Math.hypot(...loopResponse(w));
+  for (let i = 0; i < 30 && n.length < d.length && gain(gr.w1) >= 1; i++) gr.w1 *= 10;
+  for (let i = 0; i < 30 && ((poles > zeros && gain(gr.w0) <= 1) || (zeros > poles && gain(gr.w0) >= 1)); i++) gr.w0 /= 10;
 }
 
 /** Continuous phase of the open loop at the frequencies W: unwrapped phase of G plus −ωL. */
@@ -67,8 +80,9 @@ function continuousPhase(W) {
  * bandwidth wbw.
  */
 function analyseLoop() {
-  const { w0, w1 } = state.G.gr,
-    N = 1000,
+  extendRange();
+  const { w0, w1, points } = state.G.gr,
+    N = Math.round(points * Math.log10(w1 / w0)),
     W = [];
   for (let i = 0; i <= N; i++) W.push(w0 * (w1 / w0) ** (i / N));
   const ph = continuousPhase(W),
@@ -144,9 +158,12 @@ function isStableWithDelay() {
   };
   // from a frequency where only the poles at the origin count (with several, 1 is negligible) to one where |K·G| is small
   let p = at(1e-5 * lo * Math.min(1, state.K)),
-    total = 0;
+    total = 0,
+    delayed = 0; // phase of the dead time while |K·G| > 1
   for (let i = 0; i < 600; i++) {
     const q = at(p.w * 1.08);
+    if (Math.min(p.m, q.m) > 1) delayed += (q.w - p.w) * totalDelay();
+    if (delayed > 100) return false; // tens of encirclements of −1, more than the poles and zeros can undo
     total += turn(p, q, 0);
     p = q;
     if (p.w > 30 * hi && p.m < 0.02) break;
@@ -156,12 +173,20 @@ function isStableWithDelay() {
 }
 
 // ---------- simulation
+/** Longest number of steps for each point of the response. The fastest poles do not need more. */
+const MAX_DIVISIONS = 60;
+
+/** Number of steps for each point of the response, at a distance dt. */
+function divisions(dt) {
+  const fast = Math.max(1e-6, ...polyRoots(state.G.d).map(([re, im]) => Math.hypot(re, im)), state.K * 3);
+  return Math.min(MAX_DIVISIONS, Math.max(1, Math.ceil((dt * fast) / 0.2)));
+}
+
 /** Closed-loop step response in [0, Tend], with the dead time at the plant input: rows [t, y]. */
 function simulate(Tend) {
   const M = 3000,
     dt = Tend / M;
-  const fast = Math.max(1e-6, ...polyRoots(state.G.d).map(([re, im]) => Math.hypot(re, im)), state.K * 3);
-  const sub = Math.max(1, Math.ceil((dt * fast) / 0.2)),
+  const sub = divisions(dt),
     process = makeLoopPlant(state.G.n, state.G.d, totalDelay(), dt / sub),
     control = y => state.K * (1 - y);
   let y = process.start(control);
@@ -545,6 +570,15 @@ function updateTable(A, m, st) {
   $('tb').innerHTML = h;
 }
 
+/** Approximate settling time, from the slowest pole of the closed loop or, with dead time, of the open loop. */
+function settlingEstimate() {
+  const d = totalDelay() ? state.G.d : polyAdd(state.G.d, polyScale(state.G.n, state.K));
+  const speeds = polyRoots(d)
+    .map(([re]) => Math.abs(re))
+    .filter(v => v > 1e-9);
+  return (speeds.length ? 8 / Math.min(...speeds) : 0) + 12 * totalDelay() || 1;
+}
+
 /** Recalculate and redraw everything. */
 function draw() {
   if (!state.G) return;
@@ -558,8 +592,11 @@ function draw() {
     ? isStableWithDelay()
     : polyRoots(cl).every(([re, im]) => re < -1e-9 * (1 + Math.hypot(re, im)));
   // time window: fixed while the response fits
-  if (!state.T) {
+  if (!state.T || state.T < 3 * totalDelay()) {
     state.T = pm ? Math.min(1e4, roundUp(12 / pm.wc + 3 * totalDelay())) : 20;
+    // without crossover frequency, a very fast loop would be only one point of that window
+    if (!pm && settlingEstimate() < 0.1) state.T = roundUp(settlingEstimate());
+    if (state.G.fin === 0) state.T = Math.max(state.T, Math.min(1e4, roundUp(settlingEstimate())));
   }
   let d,
     T = null;
@@ -569,8 +606,13 @@ function draw() {
     state.TU = T;
   }
   let m = stepMetrics(d);
-  for (let it = 0; it < 4 && st && (m.ts == null || m.ts > 0.85 * state.T) && state.T < 1e4; it++) {
+  for (let it = 0; it < 4 && st && state.G.fin && (m.ts == null || m.ts > 0.85 * state.T) && state.T < 1e4; it++) {
     state.T = Math.min(1e4, roundUp(1.6 * (m.ts || state.T * 1.5)));
+    d = simulate(state.T);
+    m = stepMetrics(d);
+  }
+  if (st && state.G.fin && m.ts == null && settlingEstimate() > state.T) {
+    state.T = Math.min(1e4, roundUp(settlingEstimate()));
     d = simulate(state.T);
     m = stepMetrics(d);
   }
@@ -580,7 +622,9 @@ function draw() {
     m = stepMetrics(d);
   }
   state.cur = { d, pm: pm ? pm.pm : null };
-  $('wr').textContent = st ? '' : tr('unst');
+  const step = (T || state.T) / 3000;
+  $('wr').textContent = (st ? '' : tr('unst') + ' ') +
+    (isTooFast(w => Math.hypot(...loopResponse(w)), step / divisions(step), state.G.d) ? tr('tooFast') : '');
   drawBode(A);
   drawStep(d, st, T || state.T);
   updateTable(A, m, st);
@@ -607,13 +651,11 @@ function setDelay(v, from) {
 function setG(txt, L0, K, ej) {
   try {
     const g = parseTransferFunction(txt);
-    const n0 = lowestPower(g.d),
-      m0 = lowestPower(g.n);
     g.gr = null;
     state.G = g;
     state.L0 = L0;
     g.gr = frequencyRange();
-    g.fin = n0 > m0 ? 1 : (K * g.n[m0]) / g.d[n0] / (1 + (K * g.n[m0]) / g.d[n0]);
+    g.fin = finalValue(K);
     state.ej = ej || null;
     $('gin').value = txt;
     $('err').textContent = '';
@@ -662,7 +704,8 @@ function finalValue(K) {
   const g = state.G,
     n0 = lowestPower(g.d),
     m0 = lowestPower(g.n);
-  return n0 > m0 ? 1 : (K * g.n[m0]) / g.d[n0] / (1 + (K * g.n[m0]) / g.d[n0]);
+  if (n0 !== m0) return n0 > m0 ? 1 : 0;
+  return (K * g.n[m0]) / g.d[n0] / (1 + (K * g.n[m0]) / g.d[n0]);
 }
 $('rL').addEventListener('input', () => setDelay(+$('rL').value, 'r'));
 $('nL').addEventListener('change', () => {

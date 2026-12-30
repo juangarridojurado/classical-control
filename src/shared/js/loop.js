@@ -22,9 +22,12 @@ function makeLoopPlant(n, d, L, dt) {
 
   // ---- matrices of one step: state (N×N, by rows) and effect of the delayed input: a0 and b0 (start and end of the
   // input of one step) and a1 and b1 (the same for the next one), of which each step takes the parts it needs
-  /** State after one step from x, calculated with short Runge-Kutta steps. */
+  /** State after one step from x, calculated with short Runge-Kutta steps or, if some pole is very fast, exactly. */
+  const fastest = Math.max(0, ...polyRoots(d).map(([re, im]) => Math.hypot(re, im)));
+  const exact = fastest * dt > 0.5 && [part * dt, (1 - part) * dt].map(time => time && exactStep(model, time));
   const integrate = (x, a0, b0, a1, b1) => {
     const run = (u0, u1, time) => {
+      if (exact) { x = exact[time === part * dt ? 0 : 1](x, u0, u1); return; }
       const m = 16, h = time / m;
       const input = i => u0 + (u1 - u0) * i / m;
       const add = (k, f) => x.map((v, i) => v + f * k[i]);
@@ -123,6 +126,17 @@ function stepDivisions(loopGain, T, dt, maxSteps) {
     if (loopGain(w) >= 1) return Math.min(most, Math.max(1, Math.ceil(w * dt * Math.sqrt(w * T / 0.05))));
   }
   return 1;
+}
+
+/**
+ * True if the loop has a crossover that the steps dt cannot follow. It only happens in loops much faster than the time
+ * window, whose steps are limited. loopGain(w): modulus of the open loop at the frequency w.
+ */
+function isTooFast(loopGain, dt, d) {
+  const fastest = Math.max(0, ...polyRoots(d).map(([re, im]) => Math.hypot(re, im)));
+  if (fastest * dt < 0.5) return false;
+  for (let w = 0.5 / dt; w < 100 * fastest; w *= 1.1) if (loopGain(w) >= 1) return true;
+  return false;
 }
 
 /** Modulus of a PID controller with derivative filter N (Infinity: without filter) at the frequency w. */

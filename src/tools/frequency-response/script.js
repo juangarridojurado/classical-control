@@ -137,7 +137,10 @@ function timeData() {
     const ys = [pl.out(pl.x, 0)];
     let t = 0;
     for (let i = 1; i <= N; i++) {
-      for (let j = 0; j < sub; j++) {
+      if (sub > 50) {
+        pl.jump(Math.sin(w * t), Math.sin(w * (t + dt)), dt);
+        t += dt;
+      } else for (let j = 0; j < sub; j++) {
         pl.step(Math.sin(w * (t + h / 2)), h);
         t += h;
       }

@@ -38,6 +38,7 @@
   "ttnote": "常用：T<sub>t</sub> = √(T<sub>I</sub>·T<sub>D</sub>)（介于 T<sub>D</sub> 与 T<sub>I</sub> 之间）；对于 PI，取 T<sub>t</sub> = T<sub>I</sub>。",
   "ttReset": "恢复推荐值",
   "yPV": "PV 与 SP (%)",
+  "tooFast": "回路相对于该时间窗口过快：计算出的响应不精确。",
   "lsp": "设定值 SP",
   "lideal": "理想（无限制）",
   "lsat": "有限制、无抗饱和 (PV / OP)",

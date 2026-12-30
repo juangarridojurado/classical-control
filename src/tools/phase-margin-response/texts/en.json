@@ -27,6 +27,7 @@
   "ord": "order of magnitude",
   "noWc": "|K·G| does not cross 0 dB: there is no ω<sub>c</sub>",
   "unst": "The closed loop is unstable: no measured values.",
+  "tooFast": "The loop is too fast for this time window: the calculated response is not exact.",
   "help": {
     "purpose": "See how the phase margin and the crossover frequency of the open loop anticipate the overshoot and speed of the closed-loop step response.",
     "steps": [

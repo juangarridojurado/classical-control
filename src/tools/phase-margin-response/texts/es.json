@@ -28,6 +28,7 @@
   "ord": "orden de magnitud",
   "noWc": "|K·G| no cruza 0 dB: no hay ω<sub>c</sub>",
   "unst": "El lazo cerrado es inestable: no hay valores medidos.",
+  "tooFast": "El lazo es demasiado rápido para esta ventana de tiempo: la respuesta calculada no es exacta.",
   "help": {
     "purpose": "Ver cómo el margen de fase y la frecuencia de cruce del lazo abierto anticipan el sobrepico y la rapidez de la respuesta al escalón en lazo cerrado.",
     "steps": [

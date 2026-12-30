@@ -141,6 +141,10 @@ function simulatePendulum() {
   let yf = NaN;
   const noeq = Math.abs(T1) > mgl;
   if (stable && !noeq) yf = Math.asin(T1 / mgl) * D;
+  // beyond the unstable equilibrium the pendulum does not come back to the final equilibrium
+  const top = (T1 < 0 ? -180 : 180) - yf,
+    escapes = stable && !noeq && NL.some(v => (T1 < 0 ? v < top : v > top));
+  if (escapes) yf = NaN;
   return {
     T,
     NL,
@@ -151,6 +155,8 @@ function simulatePendulum() {
     yfL: state.th0 + K * dT * D,
     stable,
     noeq,
+    escapes,
+    top,
     K,
     wn,
     xi,
@@ -409,6 +415,8 @@ function updateResults(D) {
         dl = D.yfL - D.y0;
       if (D.noeq)
         h += `<div class="warn">${tr('wNoEq')}${threeDigits(PENDULUM.m * PENDULUM.g * PENDULUM.l)}${tr('wNoEq2')}</div>`;
+      else if (D.escapes)
+        h += `<div class="warn">${tr('wEsc').replace('{th}', fixed(D.top, 1))}</div>`;
       else
         h +=
           `<br><br>${tr('varT')}<br>${tr('nl')}: <b>${fixed(dn, 1)}°</b> · ${tr('lin')}: <b>${fixed(dl, 1)}°</b>` +

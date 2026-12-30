@@ -62,49 +62,84 @@ function systemInfo() {
   return { n0, P, bad, lo: nz.length ? Math.min(...nz) : 1, hi: nz.length ? Math.max(...nz) : 1, c, m0 };
 }
 
-/** Frequency grid from w0 to w1 with modulus m and continuous phase ph at each point. */
-function buildGrid() {
+/**
+ * Frequency grid from w0 to w1 with modulus m and continuous phase ph at each point; pr is the phase without the dead
+ * time. range: wider limits than those given by the poles, zeros and dead time.
+ */
+function buildGrid(range) {
   const I = state.info;
   let hi = I.hi;
   if (state.L > 0) hi = Math.max(hi, 10 / state.L);
-  const w0 = 10 ** Math.floor(Math.log10(I.lo / 30));
+  let w0 = 10 ** Math.floor(Math.log10(I.lo / 30));
   let w1 = 10 ** Math.ceil(Math.log10(hi * 30));
   if (state.L > 0)
     w1 = Math.min(w1, Math.max(10 ** Math.ceil(Math.log10(5 / state.L)), 10 ** Math.ceil(Math.log10(3 * I.hi))));
-  const N = 1200,
+  const ratio = Math.log(w1 / w0) / 1200, // of two consecutive frequencies
+    ws = [],
     pts = [];
+  if (range) ({ w0, w1 } = range);
+  const N = Math.round(Math.log(w1 / w0) / ratio);
+  for (let i = 0; i <= N; i++) ws.push(w0 * (w1 / w0) ** (i / N));
+  if (range && state.L > 0) {
+    // at high frequencies, points close enough to follow the phase of the dead time
+    const first = 1.5 / state.L / ratio;
+    while (ws.length && ws[ws.length - 1] > first) ws.pop();
+    for (let w = first; w < w1; w += 1.5 / state.L) ws.push(w);
+    ws.push(w1);
+  }
   let prev = null,
     off = 0;
-  for (let i = 0; i <= N; i++) {
-    const w = w0 * (w1 / w0) ** (i / N),
-      g = frequencyResponse(w),
+  for (const w of ws) {
+    const g = frequencyResponse(w),
       m = Math.hypot(g[0], g[1]);
-    let ph = Math.atan2(g[1], g[0]);
+    let ph = rationalPhase(w);
     if (prev !== null) {
       while (ph + off - prev > Math.PI) off -= 2 * Math.PI;
       while (ph + off - prev < -Math.PI) off += 2 * Math.PI;
     }
     ph += off;
     prev = ph;
-    pts.push({ w, re: g[0], im: g[1], m, ph });
+    pts.push({ w, re: g[0], im: g[1], m, ph: ph - w * state.L, pr: ph });
   }
   const s0 = pts[0].ph;
   let k = 0;
   if (s0 > 1e-6 + Math.PI / 2) k = -Math.ceil((s0 - Math.PI / 2) / (2 * Math.PI));
   else if (s0 < -2 * Math.PI) k = Math.floor(-s0 / (2 * Math.PI));
-  for (const p of pts) p.ph += 2 * Math.PI * k;
+  for (const p of pts) {
+    p.ph += 2 * Math.PI * k;
+    p.pr += 2 * Math.PI * k;
+  }
   state.grid = { w0, w1, pts };
+}
+
+/** Phase of G without dead time, between −π and π. */
+function rationalPhase(w) {
+  const g = complexDiv(polyEval(state.G.n, [0, w]), polyEval(state.G.d, [0, w]));
+  return Math.atan2(g[1], g[0]);
+}
+
+/**
+ * Extend the grid, by decades, if the gain takes the crossover out of it. It does not shrink until G changes, so that
+ * the plots do not jump while the gain is dragged. With dead time, the number of turns of the curve is limited.
+ */
+function extendGrid() {
+  const { n, d } = state.G,
+    { n0, m0 } = state.info,
+    gain = w => state.K * Math.hypot(...frequencyResponse(w));
+  let { w0, w1 } = state.grid;
+  for (let i = 0; i < 30 && n.length < d.length && gain(w1) >= 1 && !(10 * w1 * state.L > 3e4); i++) w1 *= 10;
+  for (let i = 0; i < 30 && ((n0 > m0 && gain(w0) <= 1) || (m0 > n0 && gain(w0) >= 1)); i++) w0 /= 10;
+  if (w0 !== state.grid.w0 || w1 !== state.grid.w1) buildGrid({ w0, w1 });
 }
 
 /** Phase of G(jω) in radians, on the same branch as the continuous phase of the grid. */
 function phaseAt(w) {
-  const g = frequencyResponse(w),
-    raw = Math.atan2(g[1], g[0]),
+  const raw = rationalPhase(w),
     P = state.grid.pts;
   let i = 0;
   while (i < P.length - 1 && P[i + 1].w < w) i++;
-  const ref = P[Math.min(i, P.length - 1)].ph;
-  return raw + 2 * Math.PI * Math.round((ref - raw) / (2 * Math.PI));
+  const ref = P[Math.min(i, P.length - 1)].pr;
+  return raw + 2 * Math.PI * Math.round((ref - raw) / (2 * Math.PI)) - w * state.L;
 }
 
 // ---------- encirclements of −1
@@ -125,7 +160,12 @@ function countEncirclements(K) {
   const ang = (a, b) => Math.atan2(a[0] * b[1] - a[1] * b[0], a[0] * b[0] + a[1] * b[1]);
   const seg = (p, t0, t1, f0, f1, dp) => {
     const d = ang(f0, f1);
-    if ((Math.abs(d) < 0.4 && dp > 3) || dp > 26) return d;
+    // on the jω axis, the phase of the dead time may turn several times between two points
+    const turns =
+      state.L > 0 &&
+      Math.max(Math.hypot(f0[0] - 1, f0[1]), Math.hypot(f1[0] - 1, f1[1])) > 0.5 &&
+      Math.abs(p(t1)[1] - p(t0)[1]) * state.L > 1.5;
+    if ((Math.abs(d) < 0.4 && dp > 3 && !turns) || dp > 26) return d;
     const tm = (t0 + t1) / 2,
       fm = F(p(tm));
     minF = Math.min(minF, Math.hypot(fm[0], fm[1]));
@@ -286,6 +326,11 @@ function stabilityMargins(K) {
   }
   const ws = Math.sqrt(a * b);
   out.ms = { w: ws, d: dist(ws) };
+  // crossover beyond the grid (see extendGrid): the smallest distance is not known
+  out.isOutside = state.G.n.length < state.G.d.length && K * P[P.length - 1].m >= 1;
+  if (out.isOutside) out.ms = null;
+  // K·G ends at 0 when it has more poles than zeros: the distance to −1 is never larger than 1
+  else if (out.ms.d >= 1 && state.G.n.length < state.G.d.length) out.ms = { w: state.grid.w1, d: 1, end: true };
   return out;
 }
 
@@ -828,19 +873,23 @@ function updateResults(M) {
     vd.textContent = tr('vUn').replace('{z}', Z);
   }
   let n = `<p class="note">${tr('nN')}</p>`;
-  n += `<p class="note">${tr(state.L > 0 ? 'chkP' : 'chk').replace('{z}', C.Z)}${C.Z === Z || on ? ' ✓' : ' ✗'}</p>`;
+  // the Padé approximation is only good for frequencies up to about 6/L: with more gain than 1 there, it says nothing
+  const isPadeValid = !state.L || state.grid.pts.every(p => p.w * state.L < 6 || state.K * p.m < 0.9);
+  n += isPadeValid
+    ? `<p class="note">${tr(state.L > 0 ? 'chkP' : 'chk').replace('{z}', C.Z)}${C.Z === Z || on ? ' ✓' : ' ✗'}</p>`
+    : `<p class="note">${tr('chkN')}</p>`;
   $('nn').innerHTML = n;
   const gm = M.gm,
     pm = M.pm,
     ms = M.ms,
-    touches = ms.d < 1e-6 * (1 + state.K); // the curve passes through −1
+    touches = ms && ms.d < 1e-6 * (1 + state.K); // the curve passes through −1
   $('mt').innerHTML =
     `<tr><td>${tr('gm')}</td><td>${gm ? formatValue(1 / gm.m) + ' <small>(' + formatValue(-20 * Math.log10(gm.m)) + ' dB)</small>' : '∞'}</td></tr>` +
     `<tr><td>ω<sub>180</sub></td><td>${gm ? formatValue(gm.w) + ' rad/s' : '—'}</td></tr>` +
     `<tr><td>${tr('pm')}</td><td>${pm ? formatValue(pm.pm) + '°' : '—'}</td></tr>` +
-    `<tr><td>ω<sub>c</sub></td><td>${pm ? formatValue(pm.w) + ' rad/s' : '—'}</td></tr>` +
-    `<tr><td>${tr('sm1')}</td><td>${touches ? '0' : formatValue(ms.d)} <small>(M<sub>s</sub> = ${touches ? '∞' : formatValue(1 / ms.d)})</small></td></tr>` +
-    `<tr><td>ω<sub>s</sub></td><td>${formatValue(ms.w)} rad/s</td></tr>` +
+    `<tr><td>ω<sub>c</sub></td><td>${pm ? formatValue(pm.w) + ' rad/s' : M.isOutside ? `&gt; ${formatValue(state.grid.w1)} rad/s` : '—'}</td></tr>` +
+    `<tr><td>${tr('sm1')}</td><td>${touches ? '0' : ms ? formatValue(ms.d) : '—'} <small>(M<sub>s</sub> = ${touches ? '∞' : ms ? formatValue(1 / ms.d) : '—'})</small></td></tr>` +
+    `<tr><td>ω<sub>s</sub></td><td>${!ms ? '—' : ms.end ? '∞' : formatValue(ms.w) + ' rad/s'}</td></tr>` +
     (gm && gm.m < 1 && I.P === 0 ? '' : '') +
     `<tr><td colspan="2"><small>${tr('kcr')} ${state.info.kcr.length ? state.info.kcr.map(v => formatValue(v)).join(', ') : '—'}</small></td></tr>`;
 }
@@ -848,6 +897,7 @@ function updateResults(M) {
 /** Recalculate the margins and redraw everything. */
 function draw() {
   if (!state.G) return;
+  extendGrid();
   const M = stabilityMargins(state.K);
   drawNyquist(M);
   drawBode(M);

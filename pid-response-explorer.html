@@ -345,6 +345,7 @@ small {
       <label style="display:grid;gap:2px;font-size:13px;color:var(--mute)"><span data-i18n="delay">Retardo L</span><input type="number" id="nLd" min="0" step="0.1"></label>
     </div>
     <div id="err" style="color:var(--acc);font-size:12.5px"></div>
+    <div id="fast" style="color:var(--acc);font-size:12.5px"></div>
     <div class="ej" id="ej"></div>
     <small id="pinfo" style="display:block;margin-top:4px"></small>
   </div>
@@ -382,9 +383,9 @@ small {
 </div></footer>
 <script>
 var I18N = {
-es: {"ft_uni": "Universidad de Córdoba", "ft_lic": "Código bajo licencia MIT", "ft_all": "Todas las herramientas", "ft_code": "Código y cómo citar", "shT": "Compartir este caso: enlace y QR", "shI": "Este enlace abre la herramienta con los valores que tienes ahora. Pégalo en tus transparencias o apuntes, o descarga el QR.", "shC": "Copiar enlace", "shOk": "Copiado ✓", "shP": "Descargar QR (PNG)", "shS": "Descargar QR (SVG)", "shN": "Se guardan los valores de los controles: casillas, cursores, listas y botones. Lo que se arrastra con el ratón solo se guarda si queda reflejado en algún control.", "hlpT": "Ayuda: objetivo, cómo se usa y qué probar", "eInv": "Expresión no válida", "eExp": "Exponente no válido", "eInc": "Expresión incompleta", "ePar": "Falta un paréntesis", "eSym": "Símbolo inesperado: ", "eEnd": "Sobra algo al final", "eDen": "Denominador nulo", "eNum": "Numerador nulo", "eProp": "G(s) debe ser propia (grado del numerador ≤ grado del denominador)", "eOrd": "Como mucho, orden 8", "ePole": "G(s) necesita al menos un polo", "title": "Respuesta de un lazo PID", "h1": "Respuesta de un lazo PID", "sub": "Ensayo completo calculado al instante: escalón de consigna, perturbación de carga y ruido. Elige el proceso, cambia el controlador y compara con una respuesta de referencia.", "fix": "Fijar como referencia", "clr": "Borrar referencia", "c1a": "Consigna y variable controlada", "c2a": "Salida del controlador", "proc": "Proceso", "delay": "Retardo L", "eh": "Horno", "ef": "Cámara frigorífica", "eq": "Proceso rápido", "ei": "Con integrador", "er": "Retardo dominante", "eo": "Oscilatorio", "dh": "Horno: temperatura frente a potencia, t en min.", "df": "Cámara frigorífica: temperatura frente a apertura de la válvula de refrigerante, t en min.", "dq": "t en s.", "di": "Proceso integrador (p. ej., un nivel), t en s.", "dr": "Retardo mayor que la constante de tiempo, t en s.", "do": "Polos complejos poco amortiguados (ξ = 0,2), t en s.", "actInv": "Ganancia positiva: acción inversa.", "actDir": "Ganancia negativa: acción directa.", "unst": "¡Proceso inestable en lazo abierto!", "ctrl": "Controlador", "tPID": "P, I y D sobre el error", "tPI_D": "P e I sobre el error; D sobre la medida", "tI_PD": "Solo I sobre el error; P y D sobre la medida", "s_pid": "PID: las tres acciones actúan sobre el error e = SP − PV.", "s_pi_d": "PI-D: la derivada actúa solo sobre la medida; evita el pico de la D al cambiar la consigna.", "s_i_pd": "I-PD: solo la integral actúa sobre el error; P y D sobre la medida. Evita también el salto de la P al cambiar la consigna.", "useBP": "Usar banda proporcional (BP = 100/K<sub>P</sub>)", "BP": "BP (%)", "noI": "Sin acción integral", "filt": "Filtro de la derivada", "test": "Ensayo", "spS": "ΔSP", "load": "Carga", "ld": "carga", "noise": "Ruido", "win": "Ventana", "raw": "Mostrar la OP que pide el controlador (sin saturar)", "note": "ΔSP, carga y ruido en %, alrededor de PV = OP = 50 %. Escalón de consigna en t = {t1} {u}; ventana de {w} {u}, elegida según la dinámica del proceso. La carga se suma a la entrada del proceso.", "yPV": "PV y SP (%)", "mp": "Sobrepico", "ts": "t<sub>s</sub> (2 %)", "tsR": "t<sub>s</sub>", "refS": "Referencia", "lsp": "Consigna SP", "lpvm": "PV medida (con ruido)", "lpv": "PV real", "lop": "OP (discontinua: sin saturar)", "lref": "Referencia", "help": "<figure class=\"bd\" style=\"max-width:756px\"><svg viewBox=\"0 0 720 195\" role=\"img\" aria-hidden=\"true\" style=\"color:var(--ink);font-family:inherit\"><defs><marker id=\"bdA\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0,0L10,5L0,10z\" fill=\"currentColor\"/></marker></defs><text x=\"6\" y=\"54\" text-anchor=\"start\" font-size=\"13\" fill=\"currentColor\">SP</text><polyline points=\"6,62 110,62\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/><rect x=\"110\" y=\"38\" width=\"80\" height=\"48\" rx=\"6\" fill=\"var(--card)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"150.0\" y=\"67.04\" text-anchor=\"middle\" font-size=\"14\" fill=\"currentColor\">PID</text><polyline points=\"190,62 308,62\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/><text x=\"198\" y=\"54\" text-anchor=\"start\" font-size=\"12\" fill=\"currentColor\">OP</text><circle cx=\"320\" cy=\"62\" r=\"10\" fill=\"var(--card)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"305\" y=\"56\" text-anchor=\"middle\" font-size=\"13\" fill=\"currentColor\">+</text><text x=\"329\" y=\"50\" text-anchor=\"middle\" font-size=\"13\" fill=\"currentColor\">+</text><polyline points=\"320,10 320,52\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/><text x=\"328\" y=\"20\" text-anchor=\"start\" font-size=\"12\" fill=\"currentColor\">carga d</text><polyline points=\"330,62 360,62\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/><rect x=\"360\" y=\"38\" width=\"150\" height=\"48\" rx=\"6\" fill=\"var(--card)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"435.0\" y=\"67.04\" text-anchor=\"middle\" font-size=\"14\" fill=\"currentColor\">G(s)·e<tspan dy=\"-6\" font-size=\"10\">−Ls</tspan><tspan dy=\"6\"></tspan></text><polyline points=\"510,62 690,62\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/><text x=\"686\" y=\"54\" text-anchor=\"end\" font-size=\"13\" fill=\"currentColor\">PV</text><circle cx=\"650\" cy=\"62\" r=\"2.6\" fill=\"currentColor\"/><polyline points=\"650,62 650,135 570,135\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/><circle cx=\"560\" cy=\"135\" r=\"10\" fill=\"var(--card)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"575\" y=\"129\" text-anchor=\"middle\" font-size=\"13\" fill=\"currentColor\">+</text><text x=\"547\" y=\"156\" text-anchor=\"middle\" font-size=\"13\" fill=\"currentColor\">+</text><polyline points=\"560,183 560,145\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/><text x=\"568\" y=\"179\" text-anchor=\"start\" font-size=\"12\" fill=\"currentColor\">ruido n</text><polyline points=\"550,135 150,135 150,86\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/><text x=\"540\" y=\"129\" text-anchor=\"end\" font-size=\"12\" fill=\"currentColor\">PV medida</text><text x=\"156\" y=\"113\" text-anchor=\"start\" font-size=\"12\" fill=\"currentColor\"></text></svg></figure><div><h3>Objetivo</h3><p>Ver al instante la respuesta completa de un lazo PID (cambio de consigna y entrada de carga) para cualquier proceso, y comparar ajustes y estructuras PID, PI-D e I-PD.</p></div><div><h3>Cómo se usa</h3><ol><li>Elige un ejemplo de proceso o escribe G(s) con su retardo.</li><li>Ajusta K<sub>P</sub>, T<sub>I</sub> y T<sub>D</sub>: la respuesta se recalcula al momento.</li><li>Cambia la estructura (PID, PI-D o I-PD) y el instante y tamaño de la carga.</li><li>También puedes hacerlo sobre la gráfica: arrastra arriba o abajo el punto del escalón de consigna; arrastra a izquierda o derecha la línea de la carga, y arriba o abajo su etiqueta para cambiar su valor.</li><li>Encima de las gráficas tienes el sobrepico y el tiempo de establecimiento t<sub>s</sub> ante la consigna (banda del ±2 %), y dos índices de toda la ventana (consigna y carga): el IAE, integral del error absoluto (cuanto menor, mejor se corrige el error), y la TV, suma de los cambios de la OP (cuanto menor, más suave el control). Para comparar, usa los mismos cambios y la misma ventana.</li><li>Pulsa «Fijar como referencia» para comparar con la respuesta anterior (en gris). La referencia se mantiene aunque cambies G(s) o el retardo, hasta que pulses «Borrar referencia» o elijas otro ejemplo. También se borra al cambiar la ventana, porque con ella cambian los instantes del escalón y de la carga.</li></ol></div><div><h3>Prueba esto</h3><ul><li>Fija una respuesta con PID y cambia a I-PD: ¿cómo cambia el sobrepico ante la consigna? La respuesta a la carga es la misma.</li><li>Vuelve a la estructura PID y sube K<sub>P</sub> poco a poco: al aumentarla, el lazo oscila cada vez más hasta hacerse inestable.</li><li>Con la estructura PID, elige el proceso con integrador y quita la acción integral: ¿sigue la consigna? ¿Y queda error ante la carga?</li><li>Con PID, activa el ruido y compara la OP con y sin filtro de la derivada. Después, con el ruido activado, cambia entre PID, PI-D e I-PD: el pico de la OP en el salto de consigna disminuye y acaba desapareciendo.</li><li>Robustez: fija una respuesta como referencia y, sin tocar el PID, aumenta por separado la ganancia, el retardo y las constantes de tiempo de G(s) (por ejemplo, un 50 %), como si el proceso real no fuera igual que el modelo. ¿Cuál empeora más la respuesta en este proceso?</li></ul></div><div class=\"refs\"><h3>Para saber más</h3><ul lang=\"en\"><li>Hägglund, T. (2023). <i>Process control in practice</i> (Chapter 3). De Gruyter. <a href=\"https://doi.org/10.1515/9783111104959\" target=\"_blank\" rel=\"noopener\">https://doi.org/10.1515/9783111104959</a></li><li>Ogata, K. (2010). <i>Modern control engineering</i> (5th ed., Chapter 8). Pearson.</li></ul></div>"},
-en: {"ft_uni": "University of Córdoba", "ft_lic": "Code under the MIT license", "ft_all": "All the tools", "ft_code": "Code and how to cite", "shT": "Share this case: link and QR code", "shI": "This link opens the tool with your current values. Paste it into your slides or notes, or download the QR code.", "shC": "Copy link", "shOk": "Copied ✓", "shP": "Download QR (PNG)", "shS": "Download QR (SVG)", "shN": "The values of the controls are saved: boxes, sliders, lists and buttons. Anything dragged with the mouse is only saved if it is reflected in some control.", "hlpT": "Help: purpose, how to use it and what to try", "eInv": "Invalid expression", "eExp": "Invalid exponent", "eInc": "Incomplete expression", "ePar": "Missing parenthesis", "eSym": "Unexpected symbol: ", "eEnd": "Unexpected text at the end", "eDen": "Zero denominator", "eNum": "Zero numerator", "eProp": "G(s) must be proper (numerator degree ≤ denominator degree)", "eOrd": "Order 8 at most", "ePole": "G(s) needs at least one pole", "title": "PID loop response", "h1": "PID loop response", "sub": "A complete test computed instantly: setpoint step, load disturbance and noise. Choose the process, change the controller and compare with a reference response.", "fix": "Set as reference", "clr": "Clear reference", "c1a": "Setpoint and controlled variable", "c2a": "Controller output", "proc": "Process", "delay": "Dead time L", "eh": "Furnace", "ef": "Cold room", "eq": "Fast process", "ei": "With integrator", "er": "Dominant dead time", "eo": "Oscillatory", "dh": "Furnace: temperature vs. heater power, t in min.", "df": "Cold room: temperature vs. refrigerant valve opening, t in min.", "dq": "t in s.", "di": "Integrating process (e.g. a level), t in s.", "dr": "Dead time longer than the time constant, t in s.", "do": "Lightly damped complex poles (ζ = 0.2), t in s.", "actInv": "Positive gain: reverse action.", "actDir": "Negative gain: direct action.", "unst": "Open-loop unstable process!", "ctrl": "Controller", "tPID": "P, I and D on the error", "tPI_D": "P and I on the error; D on the measurement", "tI_PD": "Only I on the error; P and D on the measurement", "s_pid": "PID: all three actions act on the error e = SP − PV.", "s_pi_d": "PI-D: the derivative acts on the measurement only; it avoids the derivative kick when the setpoint changes.", "s_i_pd": "I-PD: only the integral acts on the error; P and D act on the measurement. It also avoids the proportional jump when the setpoint changes.", "useBP": "Use proportional band (PB = 100/K<sub>P</sub>)", "BP": "PB (%)", "noI": "No integral action", "filt": "Derivative filter", "test": "Test", "spS": "ΔSP", "load": "Load", "ld": "load", "noise": "Noise", "win": "Window", "raw": "Show the OP requested by the controller (unsaturated)", "note": "ΔSP, load and noise in %, around PV = OP = 50 %. Setpoint step at t = {t1} {u}; window of {w} {u}, chosen from the process dynamics. The load is added to the process input.", "yPV": "PV and SP (%)", "mp": "Overshoot", "ts": "t<sub>s</sub> (2 %)", "tsR": "t<sub>s</sub>", "refS": "Reference", "lsp": "Setpoint SP", "lpvm": "Measured PV (noisy)", "lpv": "True PV", "lop": "OP (dashed: unsaturated)", "lref": "Reference", "help": "<figure class=\"bd\" style=\"max-width:756px\"><svg viewBox=\"0 0 720 195\" role=\"img\" aria-hidden=\"true\" style=\"color:var(--ink);font-family:inherit\"><defs><marker id=\"bdA\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0,0L10,5L0,10z\" fill=\"currentColor\"/></marker></defs><text x=\"6\" y=\"54\" text-anchor=\"start\" font-size=\"13\" fill=\"currentColor\">SP</text><polyline points=\"6,62 110,62\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/><rect x=\"110\" y=\"38\" width=\"80\" height=\"48\" rx=\"6\" fill=\"var(--card)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"150.0\" y=\"67.04\" text-anchor=\"middle\" font-size=\"14\" fill=\"currentColor\">PID</text><polyline points=\"190,62 308,62\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/><text x=\"198\" y=\"54\" text-anchor=\"start\" font-size=\"12\" fill=\"currentColor\">OP</text><circle cx=\"320\" cy=\"62\" r=\"10\" fill=\"var(--card)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"305\" y=\"56\" text-anchor=\"middle\" font-size=\"13\" fill=\"currentColor\">+</text><text x=\"329\" y=\"50\" text-anchor=\"middle\" font-size=\"13\" fill=\"currentColor\">+</text><polyline points=\"320,10 320,52\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/><text x=\"328\" y=\"20\" text-anchor=\"start\" font-size=\"12\" fill=\"currentColor\">load d</text><polyline points=\"330,62 360,62\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/><rect x=\"360\" y=\"38\" width=\"150\" height=\"48\" rx=\"6\" fill=\"var(--card)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"435.0\" y=\"67.04\" text-anchor=\"middle\" font-size=\"14\" fill=\"currentColor\">G(s)·e<tspan dy=\"-6\" font-size=\"10\">−Ls</tspan><tspan dy=\"6\"></tspan></text><polyline points=\"510,62 690,62\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/><text x=\"686\" y=\"54\" text-anchor=\"end\" font-size=\"13\" fill=\"currentColor\">PV</text><circle cx=\"650\" cy=\"62\" r=\"2.6\" fill=\"currentColor\"/><polyline points=\"650,62 650,135 570,135\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/><circle cx=\"560\" cy=\"135\" r=\"10\" fill=\"var(--card)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"575\" y=\"129\" text-anchor=\"middle\" font-size=\"13\" fill=\"currentColor\">+</text><text x=\"547\" y=\"156\" text-anchor=\"middle\" font-size=\"13\" fill=\"currentColor\">+</text><polyline points=\"560,183 560,145\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/><text x=\"568\" y=\"179\" text-anchor=\"start\" font-size=\"12\" fill=\"currentColor\">noise n</text><polyline points=\"550,135 150,135 150,86\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/><text x=\"540\" y=\"129\" text-anchor=\"end\" font-size=\"12\" fill=\"currentColor\">measured PV</text><text x=\"156\" y=\"113\" text-anchor=\"start\" font-size=\"12\" fill=\"currentColor\"></text></svg></figure><div><h3>Purpose</h3><p>See at once the complete response of a PID loop (set-point change and load step) for any process, and compare tunings and the PID, PI-D and I-PD structures.</p></div><div><h3>How to use it</h3><ol><li>Choose a process example or type G(s) with its dead time.</li><li>Adjust K<sub>P</sub>, T<sub>I</sub> and T<sub>D</sub>: the response is recomputed at once.</li><li>Change the structure (PID, PI-D or I-PD) and the time and size of the load.</li><li>You can also do it on the chart: drag the set-point step handle up or down; drag the load line left or right, and its label up or down to change its value.</li><li>Above the plots you have the overshoot and the settling time t<sub>s</sub> after the set-point step (±2 % band), and two indices for the whole window (set point and load): IAE, the integral of the absolute error (the smaller, the better the error is corrected), and TV, the sum of the changes of the OP (the smaller, the smoother the control). To compare, use the same changes and the same window.</li><li>Click «Set as reference» to compare with the previous response (in grey). The reference is kept even if you change G(s) or the dead time, until you click «Clear reference» or choose another example. It is also cleared when you change the window, because the times of the step and of the load change with it.</li></ol></div><div><h3>Try this</h3><ul><li>Set a PID response as reference and switch to I-PD: how does the set-point overshoot change? The load response is the same.</li><li>Go back to the PID structure and raise K<sub>P</sub> gradually: as it grows, the loop oscillates more and more until it becomes unstable.</li><li>With the PID structure, choose the process with integrator and remove the integral action: does it follow the set point? Is there an error after the load?</li><li>With PID, turn on the noise and compare the OP with and without the derivative filter. Then, with the noise on, switch between PID, PI-D and I-PD: the OP spike at the set-point step decreases and finally disappears.</li><li>Robustness: set a response as reference and, without touching the PID, increase separately the gain, the dead time and the time constants of G(s) (for example, by 50 %), as if the real process were not the same as the model. Which one degrades the response the most for this process?</li></ul></div><div class=\"refs\"><h3>Further reading</h3><ul lang=\"en\"><li>Hägglund, T. (2023). <i>Process control in practice</i> (Chapter 3). De Gruyter. <a href=\"https://doi.org/10.1515/9783111104959\" target=\"_blank\" rel=\"noopener\">https://doi.org/10.1515/9783111104959</a></li><li>Ogata, K. (2010). <i>Modern control engineering</i> (5th ed., Chapter 8). Pearson.</li></ul></div>"},
-zh: {"ft_uni": "科尔多瓦大学（西班牙）", "ft_lic": "代码采用 MIT 许可证", "ft_all": "全部工具", "ft_code": "源代码与引用方式", "shT": "分享当前案例：链接和二维码", "shI": "此链接会以你当前的参数打开本工具。可以把它粘贴到幻灯片或讲义中，也可以下载二维码。", "shC": "复制链接", "shOk": "已复制 ✓", "shP": "下载二维码 (PNG)", "shS": "下载二维码 (SVG)", "shN": "保存的是各控件的数值：输入框、滑块、下拉列表和按钮。用鼠标拖动的内容只有反映在某个控件上时才会被保存。", "hlpT": "帮助：目的、用法和可以尝试的内容", "eInv": "表达式无效", "eExp": "指数无效", "eInc": "表达式不完整", "ePar": "缺少括号", "eSym": "意外的符号：", "eEnd": "末尾有多余内容", "eDen": "分母为零", "eNum": "分子为零", "eProp": "G(s) 必须是真有理函数（分子阶次 ≤ 分母阶次）", "eOrd": "最多 8 阶", "ePole": "G(s) 至少需要一个极点", "title": "PID 回路响应", "h1": "PID 回路响应", "sub": "即时计算的完整试验：设定值阶跃、负载扰动和噪声。选择过程，改变控制器，并与参考响应进行比较。", "fix": "设为参考", "clr": "清除参考", "c1a": "设定值与被控变量", "c2a": "控制器输出", "proc": "过程", "delay": "纯滞后 L", "eh": "加热炉", "ef": "冷库", "eq": "快速过程", "ei": "含积分环节", "er": "滞后占主导", "eo": "振荡型", "dh": "加热炉：温度与加热功率的关系，t 以 min 计。", "df": "冷库：温度与制冷剂阀门开度的关系，t 以 min 计。", "dq": "t 以 s 计。", "di": "积分型过程（例如液位），t 以 s 计。", "dr": "纯滞后大于时间常数，t 以 s 计。", "do": "弱阻尼复数极点（ζ = 0.2），t 以 s 计。", "actInv": "正增益：反作用。", "actDir": "负增益：正作用。", "unst": "过程开环不稳定！", "ctrl": "控制器", "tPID": "P、I 和 D 都作用于误差", "tPI_D": "P 和 I 作用于误差；D 作用于测量值", "tI_PD": "只有 I 作用于误差；P 和 D 作用于测量值", "s_pid": "PID：三种作用都作用于误差 e = SP − PV。", "s_pi_d": "PI-D：微分只作用于测量值；设定值变化时可避免微分冲击。", "s_i_pd": "I-PD：只有积分作用于误差；P 和 D 作用于测量值。设定值变化时还能避免比例跳变。", "useBP": "使用比例带 (PB = 100/K<sub>P</sub>)", "BP": "PB (%)", "noI": "无积分作用", "filt": "微分滤波", "test": "试验", "spS": "ΔSP", "load": "负载", "ld": "负载", "noise": "噪声", "win": "窗口", "raw": "显示控制器要求的 OP（未饱和）", "note": "ΔSP、负载和噪声以 % 表示，工作点为 PV = OP = 50 %。设定值阶跃发生在 t = {t1} {u}；时间窗口为 {w} {u}，根据过程动态选择。负载加在过程输入端。", "yPV": "PV 与 SP (%)", "mp": "超调量", "ts": "t<sub>s</sub> (2 %)", "tsR": "t<sub>s</sub>", "refS": "参考", "lsp": "设定值 SP", "lpvm": "测量 PV（含噪声）", "lpv": "真实 PV", "lop": "OP（虚线：未饱和）", "lref": "参考", "help": "<figure class=\"bd\" style=\"max-width:756px\"><svg viewBox=\"0 0 720 195\" role=\"img\" aria-hidden=\"true\" style=\"color:var(--ink);font-family:inherit\"><defs><marker id=\"bdA\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0,0L10,5L0,10z\" fill=\"currentColor\"/></marker></defs><text x=\"6\" y=\"54\" text-anchor=\"start\" font-size=\"13\" fill=\"currentColor\">设定值 SP</text><polyline points=\"6,62 110,62\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/><rect x=\"110\" y=\"38\" width=\"80\" height=\"48\" rx=\"6\" fill=\"var(--card)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"150.0\" y=\"67.04\" text-anchor=\"middle\" font-size=\"14\" fill=\"currentColor\">PID</text><polyline points=\"190,62 308,62\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/><text x=\"198\" y=\"54\" text-anchor=\"start\" font-size=\"12\" fill=\"currentColor\">OP</text><circle cx=\"320\" cy=\"62\" r=\"10\" fill=\"var(--card)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"305\" y=\"56\" text-anchor=\"middle\" font-size=\"13\" fill=\"currentColor\">+</text><text x=\"329\" y=\"50\" text-anchor=\"middle\" font-size=\"13\" fill=\"currentColor\">+</text><polyline points=\"320,10 320,52\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/><text x=\"328\" y=\"20\" text-anchor=\"start\" font-size=\"12\" fill=\"currentColor\">负载 d</text><polyline points=\"330,62 360,62\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/><rect x=\"360\" y=\"38\" width=\"150\" height=\"48\" rx=\"6\" fill=\"var(--card)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"435.0\" y=\"67.04\" text-anchor=\"middle\" font-size=\"14\" fill=\"currentColor\">G(s)·e<tspan dy=\"-6\" font-size=\"10\">−Ls</tspan><tspan dy=\"6\"></tspan></text><polyline points=\"510,62 690,62\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/><text x=\"686\" y=\"54\" text-anchor=\"end\" font-size=\"13\" fill=\"currentColor\">PV</text><circle cx=\"650\" cy=\"62\" r=\"2.6\" fill=\"currentColor\"/><polyline points=\"650,62 650,135 570,135\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/><circle cx=\"560\" cy=\"135\" r=\"10\" fill=\"var(--card)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"575\" y=\"129\" text-anchor=\"middle\" font-size=\"13\" fill=\"currentColor\">+</text><text x=\"547\" y=\"156\" text-anchor=\"middle\" font-size=\"13\" fill=\"currentColor\">+</text><polyline points=\"560,183 560,145\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/><text x=\"568\" y=\"179\" text-anchor=\"start\" font-size=\"12\" fill=\"currentColor\">噪声 n</text><polyline points=\"550,135 150,135 150,86\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/><text x=\"540\" y=\"129\" text-anchor=\"end\" font-size=\"12\" fill=\"currentColor\">测量 PV</text><text x=\"156\" y=\"113\" text-anchor=\"start\" font-size=\"12\" fill=\"currentColor\"></text></svg></figure><div><h3>目的</h3><p>对任意过程一次看到 PID 回路的完整响应（设定值变化和负载阶跃），并比较不同的整定以及 PID、PI-D 和 I-PD 结构。</p></div><div><h3>用法</h3><ol><li>选择一个过程示例，或输入 G(s) 及其纯滞后。</li><li>调整 K<sub>P</sub>、T<sub>I</sub> 和 T<sub>D</sub>：响应会立即重新计算。</li><li>改变结构（PID、PI-D 或 I-PD）以及负载的时刻和大小。</li><li>也可以直接在图上操作：上下拖动设定值阶跃的圆点；左右拖动负载竖线，上下拖动它的标签来改变负载大小。</li><li>图的上方给出设定值阶跃的超调量和调节时间 t<sub>s</sub>（±2 % 误差带），以及整个时间窗口（设定值和负载）的两个指标：IAE 为绝对误差积分（越小，误差校正得越好）；TV 为 OP 变化量之和（越小，控制越平稳）。比较时请使用相同的阶跃和相同的时间窗口。</li><li>点击「设为参考」，与之前的响应（灰色）进行比较。即使修改 G(s) 或纯滞后，参考也会保留，直到点击「清除参考」或选择另一个示例。更改时间窗口时参考也会被清除，因为阶跃和负载的时刻会随之改变。</li></ol></div><div><h3>试一试</h3><ul><li>把一个 PID 响应设为参考，再切换到 I-PD：设定值超调有什么变化？负载响应不变。</li><li>回到 PID 结构，逐渐增大 K<sub>P</sub>：随着它增大，回路振荡越来越强，直至不稳定。</li><li>在 PID 结构下，选择含积分环节的过程并去掉积分作用：它还能跟踪设定值吗？负载之后还有误差吗？</li><li>在 PID 下打开噪声，比较有无微分滤波时的 OP。然后在噪声打开的情况下，在 PID、PI-D 和 I-PD 之间切换：设定值阶跃时 OP 的尖峰减小并最终消失。</li><li>鲁棒性：把一个响应设为参考，不改动 PID，分别把 G(s) 的增益、纯滞后和时间常数增大（例如 50 %），就像实际过程与模型不一样。对这个过程，哪一个使响应恶化得最多？</li></ul></div><div class=\"refs\"><h3>延伸阅读</h3><ul lang=\"en\"><li>Hägglund, T. (2023). <i>Process control in practice</i> (Chapter 3). De Gruyter. <a href=\"https://doi.org/10.1515/9783111104959\" target=\"_blank\" rel=\"noopener\">https://doi.org/10.1515/9783111104959</a></li><li>Ogata, K. (2010). <i>Modern control engineering</i> (5th ed., Chapter 8). Pearson.</li></ul></div>"}
+es: {"ft_uni": "Universidad de Córdoba", "ft_lic": "Código bajo licencia MIT", "ft_all": "Todas las herramientas", "ft_code": "Código y cómo citar", "shT": "Compartir este caso: enlace y QR", "shI": "Este enlace abre la herramienta con los valores que tienes ahora. Pégalo en tus transparencias o apuntes, o descarga el QR.", "shC": "Copiar enlace", "shOk": "Copiado ✓", "shP": "Descargar QR (PNG)", "shS": "Descargar QR (SVG)", "shN": "Se guardan los valores de los controles: casillas, cursores, listas y botones. Lo que se arrastra con el ratón solo se guarda si queda reflejado en algún control.", "hlpT": "Ayuda: objetivo, cómo se usa y qué probar", "eInv": "Expresión no válida", "eExp": "Exponente no válido", "eInc": "Expresión incompleta", "ePar": "Falta un paréntesis", "eSym": "Símbolo inesperado: ", "eEnd": "Sobra algo al final", "eDen": "Denominador nulo", "eNum": "Numerador nulo", "eProp": "G(s) debe ser propia (grado del numerador ≤ grado del denominador)", "eOrd": "Como mucho, orden 8", "ePole": "G(s) necesita al menos un polo", "title": "Respuesta de un lazo PID", "h1": "Respuesta de un lazo PID", "sub": "Ensayo completo calculado al instante: escalón de consigna, perturbación de carga y ruido. Elige el proceso, cambia el controlador y compara con una respuesta de referencia.", "fix": "Fijar como referencia", "clr": "Borrar referencia", "c1a": "Consigna y variable controlada", "c2a": "Salida del controlador", "proc": "Proceso", "delay": "Retardo L", "eh": "Horno", "ef": "Cámara frigorífica", "eq": "Proceso rápido", "ei": "Con integrador", "er": "Retardo dominante", "eo": "Oscilatorio", "dh": "Horno: temperatura frente a potencia, t en min.", "df": "Cámara frigorífica: temperatura frente a apertura de la válvula de refrigerante, t en min.", "dq": "t en s.", "di": "Proceso integrador (p. ej., un nivel), t en s.", "dr": "Retardo mayor que la constante de tiempo, t en s.", "do": "Polos complejos poco amortiguados (ξ = 0,2), t en s.", "actInv": "Ganancia positiva: acción inversa.", "actDir": "Ganancia negativa: acción directa.", "unst": "¡Proceso inestable en lazo abierto!", "tooFast": "El lazo es demasiado rápido para esta ventana de tiempo: la respuesta calculada no es exacta.", "ctrl": "Controlador", "tPID": "P, I y D sobre el error", "tPI_D": "P e I sobre el error; D sobre la medida", "tI_PD": "Solo I sobre el error; P y D sobre la medida", "s_pid": "PID: las tres acciones actúan sobre el error e = SP − PV.", "s_pi_d": "PI-D: la derivada actúa solo sobre la medida; evita el pico de la D al cambiar la consigna.", "s_i_pd": "I-PD: solo la integral actúa sobre el error; P y D sobre la medida. Evita también el salto de la P al cambiar la consigna.", "useBP": "Usar banda proporcional (BP = 100/K<sub>P</sub>)", "BP": "BP (%)", "noI": "Sin acción integral", "filt": "Filtro de la derivada", "test": "Ensayo", "spS": "ΔSP", "load": "Carga", "ld": "carga", "noise": "Ruido", "win": "Ventana", "raw": "Mostrar la OP que pide el controlador (sin saturar)", "note": "ΔSP, carga y ruido en %, alrededor de PV = OP = 50 %. Escalón de consigna en t = {t1} {u}; ventana de {w} {u}, elegida según la dinámica del proceso. La carga se suma a la entrada del proceso.", "yPV": "PV y SP (%)", "mp": "Sobrepico", "ts": "t<sub>s</sub> (2 %)", "tsR": "t<sub>s</sub>", "refS": "Referencia", "lsp": "Consigna SP", "lpvm": "PV medida (con ruido)", "lpv": "PV real", "lop": "OP (discontinua: sin saturar)", "lref": "Referencia", "help": "<figure class=\"bd\" style=\"max-width:756px\"><svg viewBox=\"0 0 720 195\" role=\"img\" aria-hidden=\"true\" style=\"color:var(--ink);font-family:inherit\"><defs><marker id=\"bdA\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0,0L10,5L0,10z\" fill=\"currentColor\"/></marker></defs><text x=\"6\" y=\"54\" text-anchor=\"start\" font-size=\"13\" fill=\"currentColor\">SP</text><polyline points=\"6,62 110,62\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/><rect x=\"110\" y=\"38\" width=\"80\" height=\"48\" rx=\"6\" fill=\"var(--card)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"150.0\" y=\"67.04\" text-anchor=\"middle\" font-size=\"14\" fill=\"currentColor\">PID</text><polyline points=\"190,62 308,62\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/><text x=\"198\" y=\"54\" text-anchor=\"start\" font-size=\"12\" fill=\"currentColor\">OP</text><circle cx=\"320\" cy=\"62\" r=\"10\" fill=\"var(--card)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"305\" y=\"56\" text-anchor=\"middle\" font-size=\"13\" fill=\"currentColor\">+</text><text x=\"329\" y=\"50\" text-anchor=\"middle\" font-size=\"13\" fill=\"currentColor\">+</text><polyline points=\"320,10 320,52\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/><text x=\"328\" y=\"20\" text-anchor=\"start\" font-size=\"12\" fill=\"currentColor\">carga d</text><polyline points=\"330,62 360,62\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/><rect x=\"360\" y=\"38\" width=\"150\" height=\"48\" rx=\"6\" fill=\"var(--card)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"435.0\" y=\"67.04\" text-anchor=\"middle\" font-size=\"14\" fill=\"currentColor\">G(s)·e<tspan dy=\"-6\" font-size=\"10\">−Ls</tspan><tspan dy=\"6\"></tspan></text><polyline points=\"510,62 690,62\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/><text x=\"686\" y=\"54\" text-anchor=\"end\" font-size=\"13\" fill=\"currentColor\">PV</text><circle cx=\"650\" cy=\"62\" r=\"2.6\" fill=\"currentColor\"/><polyline points=\"650,62 650,135 570,135\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/><circle cx=\"560\" cy=\"135\" r=\"10\" fill=\"var(--card)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"575\" y=\"129\" text-anchor=\"middle\" font-size=\"13\" fill=\"currentColor\">+</text><text x=\"547\" y=\"156\" text-anchor=\"middle\" font-size=\"13\" fill=\"currentColor\">+</text><polyline points=\"560,183 560,145\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/><text x=\"568\" y=\"179\" text-anchor=\"start\" font-size=\"12\" fill=\"currentColor\">ruido n</text><polyline points=\"550,135 150,135 150,86\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/><text x=\"540\" y=\"129\" text-anchor=\"end\" font-size=\"12\" fill=\"currentColor\">PV medida</text><text x=\"156\" y=\"113\" text-anchor=\"start\" font-size=\"12\" fill=\"currentColor\"></text></svg></figure><div><h3>Objetivo</h3><p>Ver al instante la respuesta completa de un lazo PID (cambio de consigna y entrada de carga) para cualquier proceso, y comparar ajustes y estructuras PID, PI-D e I-PD.</p></div><div><h3>Cómo se usa</h3><ol><li>Elige un ejemplo de proceso o escribe G(s) con su retardo.</li><li>Ajusta K<sub>P</sub>, T<sub>I</sub> y T<sub>D</sub>: la respuesta se recalcula al momento.</li><li>Cambia la estructura (PID, PI-D o I-PD) y el instante y tamaño de la carga.</li><li>También puedes hacerlo sobre la gráfica: arrastra arriba o abajo el punto del escalón de consigna; arrastra a izquierda o derecha la línea de la carga, y arriba o abajo su etiqueta para cambiar su valor.</li><li>Encima de las gráficas tienes el sobrepico y el tiempo de establecimiento t<sub>s</sub> ante la consigna (banda del ±2 %), y dos índices de toda la ventana (consigna y carga): el IAE, integral del error absoluto (cuanto menor, mejor se corrige el error), y la TV, suma de los cambios de la OP (cuanto menor, más suave el control). Para comparar, usa los mismos cambios y la misma ventana.</li><li>Pulsa «Fijar como referencia» para comparar con la respuesta anterior (en gris). La referencia se mantiene aunque cambies G(s) o el retardo, hasta que pulses «Borrar referencia» o elijas otro ejemplo. También se borra al cambiar la ventana, porque con ella cambian los instantes del escalón y de la carga.</li></ol></div><div><h3>Prueba esto</h3><ul><li>Fija una respuesta con PID y cambia a I-PD: ¿cómo cambia el sobrepico ante la consigna? La respuesta a la carga es la misma.</li><li>Vuelve a la estructura PID y sube K<sub>P</sub> poco a poco: al aumentarla, el lazo oscila cada vez más hasta hacerse inestable.</li><li>Con la estructura PID, elige el proceso con integrador y quita la acción integral: ¿sigue la consigna? ¿Y queda error ante la carga?</li><li>Con PID, activa el ruido y compara la OP con y sin filtro de la derivada. Después, con el ruido activado, cambia entre PID, PI-D e I-PD: el pico de la OP en el salto de consigna disminuye y acaba desapareciendo.</li><li>Robustez: fija una respuesta como referencia y, sin tocar el PID, aumenta por separado la ganancia, el retardo y las constantes de tiempo de G(s) (por ejemplo, un 50 %), como si el proceso real no fuera igual que el modelo. ¿Cuál empeora más la respuesta en este proceso?</li></ul></div><div class=\"refs\"><h3>Para saber más</h3><ul lang=\"en\"><li>Hägglund, T. (2023). <i>Process control in practice</i> (Chapter 3). De Gruyter. <a href=\"https://doi.org/10.1515/9783111104959\" target=\"_blank\" rel=\"noopener\">https://doi.org/10.1515/9783111104959</a></li><li>Ogata, K. (2010). <i>Modern control engineering</i> (5th ed., Chapter 8). Pearson.</li></ul></div>"},
+en: {"ft_uni": "University of Córdoba", "ft_lic": "Code under the MIT license", "ft_all": "All the tools", "ft_code": "Code and how to cite", "shT": "Share this case: link and QR code", "shI": "This link opens the tool with your current values. Paste it into your slides or notes, or download the QR code.", "shC": "Copy link", "shOk": "Copied ✓", "shP": "Download QR (PNG)", "shS": "Download QR (SVG)", "shN": "The values of the controls are saved: boxes, sliders, lists and buttons. Anything dragged with the mouse is only saved if it is reflected in some control.", "hlpT": "Help: purpose, how to use it and what to try", "eInv": "Invalid expression", "eExp": "Invalid exponent", "eInc": "Incomplete expression", "ePar": "Missing parenthesis", "eSym": "Unexpected symbol: ", "eEnd": "Unexpected text at the end", "eDen": "Zero denominator", "eNum": "Zero numerator", "eProp": "G(s) must be proper (numerator degree ≤ denominator degree)", "eOrd": "Order 8 at most", "ePole": "G(s) needs at least one pole", "title": "PID loop response", "h1": "PID loop response", "sub": "A complete test computed instantly: setpoint step, load disturbance and noise. Choose the process, change the controller and compare with a reference response.", "fix": "Set as reference", "clr": "Clear reference", "c1a": "Setpoint and controlled variable", "c2a": "Controller output", "proc": "Process", "delay": "Dead time L", "eh": "Furnace", "ef": "Cold room", "eq": "Fast process", "ei": "With integrator", "er": "Dominant dead time", "eo": "Oscillatory", "dh": "Furnace: temperature vs. heater power, t in min.", "df": "Cold room: temperature vs. refrigerant valve opening, t in min.", "dq": "t in s.", "di": "Integrating process (e.g. a level), t in s.", "dr": "Dead time longer than the time constant, t in s.", "do": "Lightly damped complex poles (ζ = 0.2), t in s.", "actInv": "Positive gain: reverse action.", "actDir": "Negative gain: direct action.", "unst": "Open-loop unstable process!", "tooFast": "The loop is too fast for this time window: the calculated response is not exact.", "ctrl": "Controller", "tPID": "P, I and D on the error", "tPI_D": "P and I on the error; D on the measurement", "tI_PD": "Only I on the error; P and D on the measurement", "s_pid": "PID: all three actions act on the error e = SP − PV.", "s_pi_d": "PI-D: the derivative acts on the measurement only; it avoids the derivative kick when the setpoint changes.", "s_i_pd": "I-PD: only the integral acts on the error; P and D act on the measurement. It also avoids the proportional jump when the setpoint changes.", "useBP": "Use proportional band (PB = 100/K<sub>P</sub>)", "BP": "PB (%)", "noI": "No integral action", "filt": "Derivative filter", "test": "Test", "spS": "ΔSP", "load": "Load", "ld": "load", "noise": "Noise", "win": "Window", "raw": "Show the OP requested by the controller (unsaturated)", "note": "ΔSP, load and noise in %, around PV = OP = 50 %. Setpoint step at t = {t1} {u}; window of {w} {u}, chosen from the process dynamics. The load is added to the process input.", "yPV": "PV and SP (%)", "mp": "Overshoot", "ts": "t<sub>s</sub> (2 %)", "tsR": "t<sub>s</sub>", "refS": "Reference", "lsp": "Setpoint SP", "lpvm": "Measured PV (noisy)", "lpv": "True PV", "lop": "OP (dashed: unsaturated)", "lref": "Reference", "help": "<figure class=\"bd\" style=\"max-width:756px\"><svg viewBox=\"0 0 720 195\" role=\"img\" aria-hidden=\"true\" style=\"color:var(--ink);font-family:inherit\"><defs><marker id=\"bdA\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0,0L10,5L0,10z\" fill=\"currentColor\"/></marker></defs><text x=\"6\" y=\"54\" text-anchor=\"start\" font-size=\"13\" fill=\"currentColor\">SP</text><polyline points=\"6,62 110,62\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/><rect x=\"110\" y=\"38\" width=\"80\" height=\"48\" rx=\"6\" fill=\"var(--card)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"150.0\" y=\"67.04\" text-anchor=\"middle\" font-size=\"14\" fill=\"currentColor\">PID</text><polyline points=\"190,62 308,62\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/><text x=\"198\" y=\"54\" text-anchor=\"start\" font-size=\"12\" fill=\"currentColor\">OP</text><circle cx=\"320\" cy=\"62\" r=\"10\" fill=\"var(--card)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"305\" y=\"56\" text-anchor=\"middle\" font-size=\"13\" fill=\"currentColor\">+</text><text x=\"329\" y=\"50\" text-anchor=\"middle\" font-size=\"13\" fill=\"currentColor\">+</text><polyline points=\"320,10 320,52\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/><text x=\"328\" y=\"20\" text-anchor=\"start\" font-size=\"12\" fill=\"currentColor\">load d</text><polyline points=\"330,62 360,62\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/><rect x=\"360\" y=\"38\" width=\"150\" height=\"48\" rx=\"6\" fill=\"var(--card)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"435.0\" y=\"67.04\" text-anchor=\"middle\" font-size=\"14\" fill=\"currentColor\">G(s)·e<tspan dy=\"-6\" font-size=\"10\">−Ls</tspan><tspan dy=\"6\"></tspan></text><polyline points=\"510,62 690,62\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/><text x=\"686\" y=\"54\" text-anchor=\"end\" font-size=\"13\" fill=\"currentColor\">PV</text><circle cx=\"650\" cy=\"62\" r=\"2.6\" fill=\"currentColor\"/><polyline points=\"650,62 650,135 570,135\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/><circle cx=\"560\" cy=\"135\" r=\"10\" fill=\"var(--card)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"575\" y=\"129\" text-anchor=\"middle\" font-size=\"13\" fill=\"currentColor\">+</text><text x=\"547\" y=\"156\" text-anchor=\"middle\" font-size=\"13\" fill=\"currentColor\">+</text><polyline points=\"560,183 560,145\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/><text x=\"568\" y=\"179\" text-anchor=\"start\" font-size=\"12\" fill=\"currentColor\">noise n</text><polyline points=\"550,135 150,135 150,86\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/><text x=\"540\" y=\"129\" text-anchor=\"end\" font-size=\"12\" fill=\"currentColor\">measured PV</text><text x=\"156\" y=\"113\" text-anchor=\"start\" font-size=\"12\" fill=\"currentColor\"></text></svg></figure><div><h3>Purpose</h3><p>See at once the complete response of a PID loop (set-point change and load step) for any process, and compare tunings and the PID, PI-D and I-PD structures.</p></div><div><h3>How to use it</h3><ol><li>Choose a process example or type G(s) with its dead time.</li><li>Adjust K<sub>P</sub>, T<sub>I</sub> and T<sub>D</sub>: the response is recomputed at once.</li><li>Change the structure (PID, PI-D or I-PD) and the time and size of the load.</li><li>You can also do it on the chart: drag the set-point step handle up or down; drag the load line left or right, and its label up or down to change its value.</li><li>Above the plots you have the overshoot and the settling time t<sub>s</sub> after the set-point step (±2 % band), and two indices for the whole window (set point and load): IAE, the integral of the absolute error (the smaller, the better the error is corrected), and TV, the sum of the changes of the OP (the smaller, the smoother the control). To compare, use the same changes and the same window.</li><li>Click «Set as reference» to compare with the previous response (in grey). The reference is kept even if you change G(s) or the dead time, until you click «Clear reference» or choose another example. It is also cleared when you change the window, because the times of the step and of the load change with it.</li></ol></div><div><h3>Try this</h3><ul><li>Set a PID response as reference and switch to I-PD: how does the set-point overshoot change? The load response is the same.</li><li>Go back to the PID structure and raise K<sub>P</sub> gradually: as it grows, the loop oscillates more and more until it becomes unstable.</li><li>With the PID structure, choose the process with integrator and remove the integral action: does it follow the set point? Is there an error after the load?</li><li>With PID, turn on the noise and compare the OP with and without the derivative filter. Then, with the noise on, switch between PID, PI-D and I-PD: the OP spike at the set-point step decreases and finally disappears.</li><li>Robustness: set a response as reference and, without touching the PID, increase separately the gain, the dead time and the time constants of G(s) (for example, by 50 %), as if the real process were not the same as the model. Which one degrades the response the most for this process?</li></ul></div><div class=\"refs\"><h3>Further reading</h3><ul lang=\"en\"><li>Hägglund, T. (2023). <i>Process control in practice</i> (Chapter 3). De Gruyter. <a href=\"https://doi.org/10.1515/9783111104959\" target=\"_blank\" rel=\"noopener\">https://doi.org/10.1515/9783111104959</a></li><li>Ogata, K. (2010). <i>Modern control engineering</i> (5th ed., Chapter 8). Pearson.</li></ul></div>"},
+zh: {"ft_uni": "科尔多瓦大学（西班牙）", "ft_lic": "代码采用 MIT 许可证", "ft_all": "全部工具", "ft_code": "源代码与引用方式", "shT": "分享当前案例：链接和二维码", "shI": "此链接会以你当前的参数打开本工具。可以把它粘贴到幻灯片或讲义中，也可以下载二维码。", "shC": "复制链接", "shOk": "已复制 ✓", "shP": "下载二维码 (PNG)", "shS": "下载二维码 (SVG)", "shN": "保存的是各控件的数值：输入框、滑块、下拉列表和按钮。用鼠标拖动的内容只有反映在某个控件上时才会被保存。", "hlpT": "帮助：目的、用法和可以尝试的内容", "eInv": "表达式无效", "eExp": "指数无效", "eInc": "表达式不完整", "ePar": "缺少括号", "eSym": "意外的符号：", "eEnd": "末尾有多余内容", "eDen": "分母为零", "eNum": "分子为零", "eProp": "G(s) 必须是真有理函数（分子阶次 ≤ 分母阶次）", "eOrd": "最多 8 阶", "ePole": "G(s) 至少需要一个极点", "title": "PID 回路响应", "h1": "PID 回路响应", "sub": "即时计算的完整试验：设定值阶跃、负载扰动和噪声。选择过程，改变控制器，并与参考响应进行比较。", "fix": "设为参考", "clr": "清除参考", "c1a": "设定值与被控变量", "c2a": "控制器输出", "proc": "过程", "delay": "纯滞后 L", "eh": "加热炉", "ef": "冷库", "eq": "快速过程", "ei": "含积分环节", "er": "滞后占主导", "eo": "振荡型", "dh": "加热炉：温度与加热功率的关系，t 以 min 计。", "df": "冷库：温度与制冷剂阀门开度的关系，t 以 min 计。", "dq": "t 以 s 计。", "di": "积分型过程（例如液位），t 以 s 计。", "dr": "纯滞后大于时间常数，t 以 s 计。", "do": "弱阻尼复数极点（ζ = 0.2），t 以 s 计。", "actInv": "正增益：反作用。", "actDir": "负增益：正作用。", "unst": "过程开环不稳定！", "tooFast": "回路相对于该时间窗口过快：计算出的响应不精确。", "ctrl": "控制器", "tPID": "P、I 和 D 都作用于误差", "tPI_D": "P 和 I 作用于误差；D 作用于测量值", "tI_PD": "只有 I 作用于误差；P 和 D 作用于测量值", "s_pid": "PID：三种作用都作用于误差 e = SP − PV。", "s_pi_d": "PI-D：微分只作用于测量值；设定值变化时可避免微分冲击。", "s_i_pd": "I-PD：只有积分作用于误差；P 和 D 作用于测量值。设定值变化时还能避免比例跳变。", "useBP": "使用比例带 (PB = 100/K<sub>P</sub>)", "BP": "PB (%)", "noI": "无积分作用", "filt": "微分滤波", "test": "试验", "spS": "ΔSP", "load": "负载", "ld": "负载", "noise": "噪声", "win": "窗口", "raw": "显示控制器要求的 OP（未饱和）", "note": "ΔSP、负载和噪声以 % 表示，工作点为 PV = OP = 50 %。设定值阶跃发生在 t = {t1} {u}；时间窗口为 {w} {u}，根据过程动态选择。负载加在过程输入端。", "yPV": "PV 与 SP (%)", "mp": "超调量", "ts": "t<sub>s</sub> (2 %)", "tsR": "t<sub>s</sub>", "refS": "参考", "lsp": "设定值 SP", "lpvm": "测量 PV（含噪声）", "lpv": "真实 PV", "lop": "OP（虚线：未饱和）", "lref": "参考", "help": "<figure class=\"bd\" style=\"max-width:756px\"><svg viewBox=\"0 0 720 195\" role=\"img\" aria-hidden=\"true\" style=\"color:var(--ink);font-family:inherit\"><defs><marker id=\"bdA\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0,0L10,5L0,10z\" fill=\"currentColor\"/></marker></defs><text x=\"6\" y=\"54\" text-anchor=\"start\" font-size=\"13\" fill=\"currentColor\">设定值 SP</text><polyline points=\"6,62 110,62\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/><rect x=\"110\" y=\"38\" width=\"80\" height=\"48\" rx=\"6\" fill=\"var(--card)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"150.0\" y=\"67.04\" text-anchor=\"middle\" font-size=\"14\" fill=\"currentColor\">PID</text><polyline points=\"190,62 308,62\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/><text x=\"198\" y=\"54\" text-anchor=\"start\" font-size=\"12\" fill=\"currentColor\">OP</text><circle cx=\"320\" cy=\"62\" r=\"10\" fill=\"var(--card)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"305\" y=\"56\" text-anchor=\"middle\" font-size=\"13\" fill=\"currentColor\">+</text><text x=\"329\" y=\"50\" text-anchor=\"middle\" font-size=\"13\" fill=\"currentColor\">+</text><polyline points=\"320,10 320,52\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/><text x=\"328\" y=\"20\" text-anchor=\"start\" font-size=\"12\" fill=\"currentColor\">负载 d</text><polyline points=\"330,62 360,62\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/><rect x=\"360\" y=\"38\" width=\"150\" height=\"48\" rx=\"6\" fill=\"var(--card)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"435.0\" y=\"67.04\" text-anchor=\"middle\" font-size=\"14\" fill=\"currentColor\">G(s)·e<tspan dy=\"-6\" font-size=\"10\">−Ls</tspan><tspan dy=\"6\"></tspan></text><polyline points=\"510,62 690,62\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/><text x=\"686\" y=\"54\" text-anchor=\"end\" font-size=\"13\" fill=\"currentColor\">PV</text><circle cx=\"650\" cy=\"62\" r=\"2.6\" fill=\"currentColor\"/><polyline points=\"650,62 650,135 570,135\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/><circle cx=\"560\" cy=\"135\" r=\"10\" fill=\"var(--card)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"575\" y=\"129\" text-anchor=\"middle\" font-size=\"13\" fill=\"currentColor\">+</text><text x=\"547\" y=\"156\" text-anchor=\"middle\" font-size=\"13\" fill=\"currentColor\">+</text><polyline points=\"560,183 560,145\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/><text x=\"568\" y=\"179\" text-anchor=\"start\" font-size=\"12\" fill=\"currentColor\">噪声 n</text><polyline points=\"550,135 150,135 150,86\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#bdA)\"/><text x=\"540\" y=\"129\" text-anchor=\"end\" font-size=\"12\" fill=\"currentColor\">测量 PV</text><text x=\"156\" y=\"113\" text-anchor=\"start\" font-size=\"12\" fill=\"currentColor\"></text></svg></figure><div><h3>目的</h3><p>对任意过程一次看到 PID 回路的完整响应（设定值变化和负载阶跃），并比较不同的整定以及 PID、PI-D 和 I-PD 结构。</p></div><div><h3>用法</h3><ol><li>选择一个过程示例，或输入 G(s) 及其纯滞后。</li><li>调整 K<sub>P</sub>、T<sub>I</sub> 和 T<sub>D</sub>：响应会立即重新计算。</li><li>改变结构（PID、PI-D 或 I-PD）以及负载的时刻和大小。</li><li>也可以直接在图上操作：上下拖动设定值阶跃的圆点；左右拖动负载竖线，上下拖动它的标签来改变负载大小。</li><li>图的上方给出设定值阶跃的超调量和调节时间 t<sub>s</sub>（±2 % 误差带），以及整个时间窗口（设定值和负载）的两个指标：IAE 为绝对误差积分（越小，误差校正得越好）；TV 为 OP 变化量之和（越小，控制越平稳）。比较时请使用相同的阶跃和相同的时间窗口。</li><li>点击「设为参考」，与之前的响应（灰色）进行比较。即使修改 G(s) 或纯滞后，参考也会保留，直到点击「清除参考」或选择另一个示例。更改时间窗口时参考也会被清除，因为阶跃和负载的时刻会随之改变。</li></ol></div><div><h3>试一试</h3><ul><li>把一个 PID 响应设为参考，再切换到 I-PD：设定值超调有什么变化？负载响应不变。</li><li>回到 PID 结构，逐渐增大 K<sub>P</sub>：随着它增大，回路振荡越来越强，直至不稳定。</li><li>在 PID 结构下，选择含积分环节的过程并去掉积分作用：它还能跟踪设定值吗？负载之后还有误差吗？</li><li>在 PID 下打开噪声，比较有无微分滤波时的 OP。然后在噪声打开的情况下，在 PID、PI-D 和 I-PD 之间切换：设定值阶跃时 OP 的尖峰减小并最终消失。</li><li>鲁棒性：把一个响应设为参考，不改动 PID，分别把 G(s) 的增益、纯滞后和时间常数增大（例如 50 %），就像实际过程与模型不一样。对这个过程，哪一个使响应恶化得最多？</li></ul></div><div class=\"refs\"><h3>延伸阅读</h3><ul lang=\"en\"><li>Hägglund, T. (2023). <i>Process control in practice</i> (Chapter 3). De Gruyter. <a href=\"https://doi.org/10.1515/9783111104959\" target=\"_blank\" rel=\"noopener\">https://doi.org/10.1515/9783111104959</a></li><li>Ogata, K. (2010). <i>Modern control engineering</i> (5th ed., Chapter 8). Pearson.</li></ul></div>"}
 };
 // ---------------------------------------------------------------- shared/js/i18n.js
 // Languages. The build script defines I18N = {es: {...}, en: {...}, zh: {...}} before this file.
@@ -577,49 +578,61 @@ function polyMul(a, b) {
 /** Polynomial multiplied by a number. */
 const polyScale = (a, k) => a.map(x => x * k);
 
+/**
+ * True if the coefficient a[i] at one end of a polynomial is zero apart from rounding errors. A small one may be
+ * genuine: in (s + 0.001)^5 the independent term is 1e-15, but it gives roots of 0.001.
+ */
+function isRoundingError(a, i) {
+  const size = Math.abs(a[i]), others = a.filter((v, k) => v && k !== i);
+  return !size || (size < 1e-14 && (!others.length || a.some((v, k) => k !== i && size <= Math.abs(v) * 1e-7 ** Math.abs(k - i))));
+}
+
 /** Copy without the zero coefficients of highest degree. */
 function polyTrim(a) {
   a = a.slice();
-  while (a.length > 1 && Math.abs(a[a.length - 1]) < 1e-14) a.pop();
+  while (a.length > 1 && isRoundingError(a, a.length - 1)) a.pop();
   return a;
 }
 
 /** Number of roots at the origin (index of the first non-zero coefficient). */
 function lowestPower(a) {
   let k = 0;
-  while (k < a.length - 1 && Math.abs(a[k]) < 1e-12) k++;
+  while (k < a.length - 1 && isRoundingError(a.slice(k), 0)) k++;
   return k;
 }
 
-/** Roots of a polynomial, as a list of [real, imaginary], with the Durand-Kerner method. */
+/**
+ * Roots of a polynomial, as a list of [real, imaginary], with the Durand-Kerner method. Complex roots are exact
+ * conjugates, real roots have a zero imaginary part and multiple roots are repeated with the same value.
+ */
 function polyRoots(a) {
   a = polyTrim(a);
   let zeros = 0;                                       // roots at the origin are taken out first
-  while (a.length > 1 && Math.abs(a[0]) < 1e-14) { a.shift(); zeros++; }
+  while (a.length > 1 && isRoundingError(a, 0)) { a.shift(); zeros++; }
   const n = a.length - 1, atOrigin = [];
   for (let k = 0; k < zeros; k++) atOrigin.push([0, 0]);
   if (n < 1) return atOrigin;
   const c = a.map(x => x / a[n]);
   const evaluate = (re, im) => {
-    let pr = 1, pi = 0, sr = 0, si = 0;
-    for (let k = 0; k <= n; k++) {
-      sr += c[k] * pr;
-      si += c[k] * pi;
-      const t = pr * re - pi * im;
-      pi = pr * im + pi * re;
-      pr = t;
+    let sr = 1, si = 0;
+    for (let k = n - 1; k >= 0; k--) {
+      const t = sr * re - si * im + c[k];
+      si = sr * im + si * re;
+      sr = t;
     }
     return [sr, si];
   };
   // initial guesses on a circle that contains all the roots
   let r = [];
-  const radius = 1 + Math.max(...c.slice(0, n).map(Math.abs));
+  const radius = Math.min(1 + Math.max(...c.slice(0, n).map(Math.abs)),
+    2 * Math.max(...c.slice(0, n).map((x, k) => Math.abs(x) ** (1 / (n - k)))));
   for (let k = 0; k < n; k++) {
     const angle = 2 * Math.PI * k / n + 0.4;
     r.push([radius * 0.9 * Math.cos(angle), radius * 0.9 * Math.sin(angle)]);
   }
+  let smallest = Infinity, stalled = 0;                // smallest step until now and iterations without improving it
   for (let iteration = 0; iteration < 800; iteration++) {
-    let largestStep = 0;
+    let largestStep = 0;                               // relative to each root
     r = r.map((ri, k) => {
       const [fr, fi] = evaluate(ri[0], ri[1]);
       let dr = 1, di = 0;                              // product of the distances to the other roots
@@ -631,14 +644,104 @@ function polyRoots(a) {
           dr = t;
         }
       });
-      const den = dr * dr + di * di || 1e-30;
+      const den = dr * dr + di * di || 1e-300;
       const qr = (fr * dr + fi * di) / den, qi = (fi * dr - fr * di) / den;
-      largestStep = Math.max(largestStep, Math.hypot(qr, qi));
+      largestStep = Math.max(largestStep, Math.hypot(qr, qi) / Math.hypot(ri[0], ri[1]));
       return [ri[0] - qr, ri[1] - qi];
     });
-    if (largestStep < 1e-13) break;
+    if (largestStep < 1e-15) break;
+    if (largestStep < smallest) { smallest = largestStep; stalled = 0; }
+    else if (++stalled > 8 && smallest < 1e-2) break;  // only rounding errors are left
   }
-  return atOrigin.concat(r);
+  return atOrigin.concat(cleanRoots(c, r));
+}
+
+/**
+ * Exact conjugates, real roots and multiple roots from the approximate roots r of the monic polynomial c. A root of
+ * multiplicity m is calculated as a group of m close roots, with an error of about 1e-16^(1/m). The roots of a group
+ * are only joined if the polynomial with the joined roots is c, apart from rounding errors: (s+1)(s+1.01) is not touched.
+ */
+function cleanRoots(c, r) {
+  const n = r.length, size = z => Math.hypot(z[0], z[1]);
+  const distance = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  /** The number with 12 digits if the difference is only the last rounding error: 1 instead of 0.9999999999999998. */
+  const tidy = v => {
+    const short = +v.toPrecision(12);
+    return Math.abs(v - short) <= 1e-15 * Math.abs(v) ? short : v;
+  };
+  /** Same roots, in conjugate pairs or real. */
+  const symmetric = roots => {
+    const out = new Array(n), left = new Set(roots.keys());
+    roots.forEach((z, i) => {
+      if (!left.has(i)) return;
+      const mirror = [z[0], -z[1]];
+      let j = i;
+      for (const k of left) if (distance(roots[k], mirror) < distance(roots[j], mirror)) j = k;
+      left.delete(i);
+      left.delete(j);
+      let re = (z[0] + roots[j][0]) / 2, im = j === i ? 0 : (z[1] - roots[j][1]) / 2;
+      if (Math.abs(re) < 1e-14 * Math.abs(im)) re = 0;
+      [re, im] = [re, im].map(tidy);
+      out[i] = [re, im];
+      if (j !== i) out[j] = [re, -im];
+    });
+    return out;
+  };
+  /** Newton's method from z on the derivative of order m - 1, of which a root of multiplicity m is a simple root. */
+  const refine = (z, m) => {
+    let p = c;
+    for (let k = 1; k < m; k++) p = p.slice(1).map((v, i) => v * (i + 1));
+    for (let step = 0; step < 6; step++) {
+      let v = [0, 0], d = [0, 0];                      // value and derivative at z
+      for (let k = p.length - 1; k >= 0; k--) {
+        d = [d[0] * z[0] - d[1] * z[1] + v[0], d[0] * z[1] + d[1] * z[0] + v[1]];
+        v = [v[0] * z[0] - v[1] * z[1] + p[k], v[0] * z[1] + v[1] * z[0]];
+      }
+      const den = d[0] * d[0] + d[1] * d[1];
+      if (!den) break;
+      z = [z[0] - (v[0] * d[0] + v[1] * d[1]) / den, z[1] - (v[1] * d[0] - v[0] * d[1]) / den];
+    }
+    return z;
+  };
+  /** True if the polynomial with these roots is c. */
+  const isExact = roots => {
+    let p = [1], q = [1];                              // q: the same with the moduli, the scale of the rounding errors
+    for (const [re, im] of roots) {
+      if (im < 0) continue;
+      p = polyMul(p, im ? [re * re + im * im, -2 * re, 1] : [-re, 1]);
+      q = polyMul(q, im ? [re * re + im * im, 2 * Math.hypot(re, im), 1] : [Math.abs(re), 1]);
+    }
+    return p.length === c.length && p.every((v, k) => Math.abs(v - c[k]) <= 1e-11 * q[k]);
+  };
+  let previous = '';
+  for (const tolerance of [0.6, 0.3, 0.1, 0.03, 0.01, 3e-3, 1e-3, 1e-4, 1e-5, 1e-6, 1e-7]) {
+    // groups: roots that are close to another root of the group
+    const group = r.map((_, i) => i);
+    let some = false;
+    for (let i = 0; i < n; i++) {
+      for (let j = 0; j < i; j++) {
+        if (distance(r[i], r[j]) > tolerance * size(r[i])) continue;
+        some = true;
+        const from = group[i], to = group[j];
+        group.forEach((g, k) => { if (g === from) group[k] = to; });
+      }
+    }
+    if (!some) break;
+    if (group.join() === previous) continue;
+    previous = group.join();
+    const joined = r.slice();
+    for (const g of new Set(group)) {
+      const members = group.flatMap((v, i) => v === g ? [i] : []), m = members.length;
+      if (m < 2) continue;
+      const mean = [0, 1].map(k => members.reduce((sum, i) => sum + r[i][k], 0) / m);
+      if (Math.abs(mean[1]) < tolerance * size(mean)) mean[1] = 0;
+      const z = refine(mean, m);
+      members.forEach(i => { joined[i] = z; });
+    }
+    const candidate = symmetric(joined);
+    if (isExact(candidate)) return candidate;
+  }
+  return symmetric(r);
 }
 // ---------------------------------------------------------------- shared/js/transfer-function.js
 // A rational function is {n, d}: numerator and denominator polynomials. Needs polynomial.js.
@@ -656,13 +759,15 @@ function rationalPow(x, k) {
 
 /**
  * Read an expression in s, such as '10/(s(0.5s+1))' or '(s+2)^2/(s^2+0.4s+1)', and return {n, d}.
- * The product sign may be omitted and the decimal comma is accepted.
+ * The product sign may be omitted, and the decimal comma and the sign − (U+2212) are accepted.
  * Throws an Error with the translated message (texts eInv, eExp, eInc, ePar, eSym, eEnd, eDen).
  */
 function parseRational(text) {
-  const clean = text.replace(/\s+/g, '').replace(/·/g, '*').replace(/,/g, '.');
+  const signs = text.replace(/·/g, '*').replace(/−/g, '-').replace(/,/g, '.'), clean = signs.replace(/\s+/g, '');
   const tokens = clean.match(/\d*\.?\d+(?:e[-+]?\d+)?|[s()+\-*/^]/gi);
   if (!tokens || tokens.join('') !== clean) throw Error(tr('eInv'));
+  // two numbers without an operator between them, such as 1.2.3 or 2 3, are a typing error
+  if (tokens.some((v, k) => k && /^[\d.]/.test(v) && /^[\d.]/.test(tokens[k - 1])) || /[\d.]\s+[\d.]/.test(signs)) throw Error(tr('eInv'));
   let i = 0;
   const peek = () => tokens[i], next = () => tokens[i++];
   const startsFactor = v => v !== undefined && (/^[\d.]/.test(v) || v === 's' || v === 'S' || v === '(');
@@ -740,9 +845,39 @@ function parseTransferFunction(text, { controller = false } = {}) {
 // Simulation of a transfer function n/d without dead time. Needs polynomial.js.
 
 /**
+ * Exact response of a model to an input that is linear during a time, however fast its poles are: matrix exponential
+ * of the model with the input as two more states (its value and its change). Returns move(x, u0, u1): state at the end
+ * from the state x, with the input going from u0 to u1.
+ */
+function exactStep(model, time) {
+  const N = model.N, size = N + 2;
+  // the states are divided by the powers of a typical pole, so that all the elements have a similar size
+  const scale = Math.max(...model.a.slice(0, N).map((v, i) => Math.abs(v) ** (1 / (N - i))), 1e-300);
+  const M = Array.from({ length: size }, () => new Array(size).fill(0));
+  for (let i = 0; i < N - 1; i++) M[i][i + 1] = scale * time;
+  for (let i = 0; i < N; i++) M[N - 1][i] = -model.a[i] * scale ** (i - N + 1) * time;
+  M[N - 1][N] = scale ** (1 - N) * time;
+  M[N][N + 1] = 1;
+  const times = (P, Q) => P.map(row => Q[0].map((_, j) => row.reduce((sum, v, k) => sum + v * Q[k][j], 0)));
+  const norm = Math.max(...M.map(row => row.reduce((sum, v) => sum + Math.abs(v), 0)));
+  const halvings = Math.max(0, Math.ceil(Math.log2(norm)) + 2);
+  // Taylor series of exp(M / 2^halvings) and as many squares
+  let E = M.map((row, i) => row.map((_, j) => +(i === j))), term = E;
+  for (let k = 1; k <= 14; k++) {
+    term = times(term, M).map(row => row.map(v => v / k / 2 ** halvings));
+    E = E.map((row, i) => row.map((v, j) => v + term[i][j]));
+  }
+  for (let k = 0; k < halvings; k++) E = times(E, E);
+  return (x, u0, u1) => {
+    const z = Array.from(x, (v, i) => v / scale ** i).concat(u0, u1 - u0);
+    return Array.from(x, (_, i) => scale ** i * E[i].reduce((sum, v, j) => sum + v * z[j], 0));
+  };
+}
+
+/**
  * State-space model (controllable canonical form) of n/d, starting at rest.
  * plant.step(u, dt) advances the state with constant input u (4th-order Runge-Kutta);
- * plant.out(plant.x, u) is the output. With checkProper = true an improper n/d throws an Error.
+ * plant.jump(u0, u1, dt) is an exact step with an input that goes from u0 to u1; plant.out(plant.x, u) is the output. With checkProper = true an improper n/d throws an Error.
  */
 function makePlant(n, d, checkProper = false) {
   d = polyTrim(d);
@@ -767,6 +902,10 @@ function makePlant(n, d, checkProper = false) {
       let y = D * u;
       for (let i = 0; i < N; i++) y += c[i] * x[i];
       return y;
+    },
+    jump(u0, u1, dt) {                                 // advance dt at once, for poles much faster than dt
+      if (this.jumpTime !== dt) { this.jumpTime = dt; this.move = exactStep(this, dt); }
+      this.x = this.move(this.x, u0, u1);
     },
     step(u, dt) {
       const x = this.x, f = this.f.bind(this);
@@ -834,9 +973,12 @@ function makeLoopPlant(n, d, L, dt) {
 
   // ---- matrices of one step: state (N×N, by rows) and effect of the delayed input: a0 and b0 (start and end of the
   // input of one step) and a1 and b1 (the same for the next one), of which each step takes the parts it needs
-  /** State after one step from x, calculated with short Runge-Kutta steps. */
+  /** State after one step from x, calculated with short Runge-Kutta steps or, if some pole is very fast, exactly. */
+  const fastest = Math.max(0, ...polyRoots(d).map(([re, im]) => Math.hypot(re, im)));
+  const exact = fastest * dt > 0.5 && [part * dt, (1 - part) * dt].map(time => time && exactStep(model, time));
   const integrate = (x, a0, b0, a1, b1) => {
     const run = (u0, u1, time) => {
+      if (exact) { x = exact[time === part * dt ? 0 : 1](x, u0, u1); return; }
       const m = 16, h = time / m;
       const input = i => u0 + (u1 - u0) * i / m;
       const add = (k, f) => x.map((v, i) => v + f * k[i]);
@@ -935,6 +1077,17 @@ function stepDivisions(loopGain, T, dt, maxSteps) {
     if (loopGain(w) >= 1) return Math.min(most, Math.max(1, Math.ceil(w * dt * Math.sqrt(w * T / 0.05))));
   }
   return 1;
+}
+
+/**
+ * True if the loop has a crossover that the steps dt cannot follow. It only happens in loops much faster than the time
+ * window, whose steps are limited. loopGain(w): modulus of the open loop at the frequency w.
+ */
+function isTooFast(loopGain, dt, d) {
+  const fastest = Math.max(0, ...polyRoots(d).map(([re, im]) => Math.hypot(re, im)));
+  if (fastest * dt < 0.5) return false;
+  for (let w = 0.5 / dt; w < 100 * fastest; w *= 1.1) if (loopGain(w) >= 1) return true;
+  return false;
 }
 
 /** Modulus of a PID controller with derivative filter N (Infinity: without filter) at the frequency w. */
@@ -1070,21 +1223,28 @@ function setTimes() {
   state.ti = ti;
 }
 
+/** Longest simulation for a process with very different time constants. The fastest ones do not need shorter steps. */
+const MAX_BASE_STEPS = 120000;
+
 /** Integration step for a process with the time scales ti: a divisor of the time of the set-point step. */
 function integrationStep(ti) {
-  return stepTime / Math.ceil(stepTime / Math.min(timeEnd / 3000, 0.05 * ti.minTau) - 1e-9);
+  return stepTime / Math.ceil(stepTime / Math.max(timeEnd / MAX_BASE_STEPS, Math.min(timeEnd / 3000, 0.05 * ti.minTau)) - 1e-9);
 }
 
 /** Longest simulation, in steps: with more, the plots would not follow the pointer in a slow phone. */
 const MAX_STEPS = 12000;
 
-/** Step of the simulation: shorter than state.dt if the loop has fast or very long oscillations. */
-function simulationStep() {
-  if (state.noise) return state.dt; // always the same, so that the noise does not change with the controller
+/** Modulus of the open loop at a frequency. */
+function loopGain(w) {
   const { n, d } = state.G,
     integralTime = state.noI ? Infinity : state.Ti,
     filter = state.filt ? state.N : Infinity;
-  const loopGain = w => plantGain(n, d, w) * pidGain(w, state.K, integralTime, state.Td, filter);
+  return plantGain(n, d, w) * pidGain(w, state.K, integralTime, state.Td, filter);
+}
+
+/** Step of the simulation: shorter than state.dt if the loop has fast or very long oscillations. */
+function simulationStep() {
+  if (state.noise) return state.dt; // always the same, so that the noise does not change with the controller
   return state.dt / stepDivisions(loopGain, timeEnd, state.dt, MAX_STEPS);
 }
 
@@ -1246,6 +1406,7 @@ let lastData = null;
 /** Simulate and redraw both plots. */
 function draw() {
   if (!state.G) return;
+  $('fast').textContent = isTooFast(loopGain, simulationStep(), state.G.d) ? tr('tooFast') : '';
   const d = (lastData = simulate()),
     R = state.ref,
     sets = R ? [d, R] : [d];
@@ -1747,9 +1908,10 @@ redrawOnResize([$('c1')], draw);
    * Each part is {h: HTML, tall: has a fraction, group: content of a pair of parentheses}.
    */
   function formulaHtml(text) {
-    var clean = text.replace(/\s+/g, '').replace(/·/g, '*').replace(/,/g, '.');
+    var signs = text.replace(/·/g, '*').replace(/−/g, '-').replace(/,/g, '.'), clean = signs.replace(/\s+/g, '');
     var tokens = clean.match(/\d*\.?\d+(?:e[-+]?\d+)?|[s()+\-*/^]/gi);
-    if (!tokens || tokens.join('') !== clean) return null;
+    if (!tokens || tokens.join('') !== clean || /[\d.]\s+[\d.]/.test(signs)) return null;
+    if (tokens.some(function (v, k) { return k && /^[\d.]/.test(v) && /^[\d.]/.test(tokens[k - 1]); })) return null;
     var i = 0;
     function startsFactor(v) { return v !== undefined && /^[\d.s(]/i.test(v); }
 
@@ -2800,9 +2962,9 @@ return {QRCode:req('index'),EC:req('QRErrorCorrectLevel')}})();
     return values;
   }
 
-  // Changes made by an example, a process or a new G(s) in the other controls. The first listener runs
+  // Changes made by an example, a process, a view or a new G(s) in the other controls. The first listener runs
   // before those of the tool and the second one after them.
-  const setsOthers = event => event.type === 'click' ? !!event.target.closest('#ej button, #cAp')
+  const setsOthers = event => event.type === 'click' ? !!event.target.closest('#ej button, #cAp, #views button')
     : event.target.tagName === 'SELECT' || isText(event.target);
   let before = null;
   for (const type of ['change', 'click']) {

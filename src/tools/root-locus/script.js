@@ -1,4 +1,4 @@
-/* @include dom examples format canvas pointer polynomial complex transfer-function plant unstable specs */
+/* @include dom examples format canvas pointer polynomial complex transfer-function plant jw-axis unstable specs */
 
 /** Derivative of a polynomial. */
 const derivative = p => p.slice(1).map((c, i) => c * (i + 1));
@@ -231,14 +231,17 @@ function breakawayPoints() {
   const D = denominator(),
     N = numerator(),
     q = polyAdd(polyMul(derivative(D), N), polyScale(polyMul(D, derivative(N)), -1));
-  const out = [];
+  const out = [],
+    smallest = 1e-12 * Math.min(1, referenceGain()) + 1e-15 * referenceGain(); // K is 0 at a multiple pole
   for (const [re, im0] of polyRoots(polyTrim(q))) {
     const im = Math.abs(im0) < 1e-6 * (1 + Math.abs(re)) ? 0 : im0;
     if (im < 0) continue;
+    // at a zero K is infinite, or it is not defined if a pole cancels it
+    if (rootsOfType('z').some(z => Math.hypot(z[0] - re, z[1] - im) < 1e-6 * (1 + Math.hypot(re, im)))) continue;
     const kc = complexDiv(polyEval(D, [re, im]), polyEval(N, [re, im])),
       k = -kc[0];
     if (!Number.isFinite(k) || Math.abs(kc[1]) > 1e-6 * (1 + Math.abs(kc[0]))) continue;
-    if (state.inv ? k < -1e-12 : k > 1e-12) out.push({ s: re, im, K: Math.abs(k) });
+    if (state.inv ? k < -smallest : k > smallest) out.push({ s: re, im, K: Math.abs(k) });
   }
   return out;
 }
@@ -260,6 +263,8 @@ function axisCrossings() {
     const k = -polyEval(D, [0, 0])[0] / n0[0];
     if (sg * k > 1e-12) out.push({ w: 0, K: Math.abs(k) });
   }
+  // without other crossings if the poles move along the axis
+  if (axisPolynomial(N, D).every(v => !v)) return out;
   const sc = typicalModulus(),
     W = [];
   for (let i = 0; i <= 4000; i++) W.push(sc * 10 ** (-4 + (8 * i) / 4000));
@@ -288,42 +293,30 @@ function axisCrossings() {
   return out;
 }
 
-/** Departure and arrival angles, in degrees, of the complex poles and zeros. */
+/**
+ * Departure and arrival angles, in degrees, of the complex poles and zeros: one row {t, s, th} for each angle. From a
+ * pole of multiplicity m there are m branches, 360°/m apart.
+ */
 function departureAngles() {
   const sgA = state.inv ? 0 : 180,
     out = [];
   const P = rootsOfType('p'),
     Z = rootsOfType('z'),
-    ang = (a, b) => (Math.atan2(a[1] - b[1], a[0] - b[0]) * 180) / Math.PI;
+    ang = (a, b) => (Math.atan2(a[1] - b[1], a[0] - b[0]) * 180) / Math.PI,
+    isSame = (a, b) => Math.abs(a[0] - b[0]) < 1e-12 && Math.abs(a[1] - b[1]) < 1e-12;
   for (const e of state.E) {
     if (e.im <= 1e-12) continue;
     const s = [e.re, e.im];
-    let th;
-    if (e.t === 'p') {
-      th = sgA;
-      for (const z of Z) th += ang(s, z);
-      let skip = true;
-      for (const p of P) {
-        if (skip && Math.abs(p[0] - s[0]) < 1e-12 && Math.abs(p[1] - s[1]) < 1e-12) {
-          skip = false;
-          continue;
-        }
-        th -= ang(s, p);
-      }
-    } else {
-      th = sgA;
-      for (const p of P) th += ang(s, p);
-      let skip = true;
-      for (const z of Z) {
-        if (skip && Math.abs(z[0] - s[0]) < 1e-12 && Math.abs(z[1] - s[1]) < 1e-12) {
-          skip = false;
-          continue;
-        }
-        th -= ang(s, z);
-      }
+    if (out.some(a => a.t === e.t && isSame(a.s, s))) continue; // another one of the same multiple root
+    const [own, others] = e.t === 'p' ? [P, Z] : [Z, P],
+      m = own.filter(r => isSame(r, s)).length;
+    let sum = sgA;
+    for (const r of others) sum += ang(s, r);
+    for (const r of own) if (!isSame(r, s)) sum -= ang(s, r);
+    for (let k = 0; k < m; k++) {
+      const th = ((((sum + 360 * k) / m + 180) % 360) + 360) % 360 - 180;
+      out.push({ t: e.t, s, th: th < -180 + 1e-9 ? 180 : th });
     }
-    th = ((((th + 180) % 360) + 360) % 360) - 180;
-    out.push({ t: e.t, s, th });
   }
   return out;
 }
@@ -733,7 +726,8 @@ function stepResponse(T, k) {
     h = dt / sub;
   const out = [[0, pl.out(pl.x, 1)]];
   for (let i = 1; i <= M; i++) {
-    for (let j = 0; j < sub; j++) pl.step(1, h);
+    if (sub > 50) pl.jump(1, 1, dt);
+    else for (let j = 0; j < sub; j++) pl.step(1, h);
     const y = pl.out(pl.x, 1);
     out.push([i * dt, y]);
     if (!Number.isFinite(y) || Math.abs(y) > 1e8) break;

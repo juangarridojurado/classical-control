@@ -39,6 +39,7 @@
   "gPen": "G(s) = Δθ(s)/ΔT(s) = 1/(m·l²·s² + b·s + m·g·l·cos θ<sub>0</sub>)",
   "wNoEq": "El par aplicado supera m·g·l = ",
   "wNoEq2": " N·m: no hay equilibrio y el péndulo da vueltas.",
+  "wEsc": "El péndulo supera el equilibrio inestable (θ = {th}°) y no se queda en el equilibrio final. El modelo lineal no puede predecirlo.",
   "w90": "En θ<sub>0</sub> = 90° el término lineal se anula: el modelo lineal no tiene término de posición.",
   "wUnst": "Por encima de 90° el equilibrio es inestable: el modelo linealizado tiene un polo en el semiplano derecho y su respuesta diverge.",
   "diverge": "diverge",

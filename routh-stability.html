@@ -570,49 +570,61 @@ function polyMul(a, b) {
 /** Polynomial multiplied by a number. */
 const polyScale = (a, k) => a.map(x => x * k);
 
+/**
+ * True if the coefficient a[i] at one end of a polynomial is zero apart from rounding errors. A small one may be
+ * genuine: in (s + 0.001)^5 the independent term is 1e-15, but it gives roots of 0.001.
+ */
+function isRoundingError(a, i) {
+  const size = Math.abs(a[i]), others = a.filter((v, k) => v && k !== i);
+  return !size || (size < 1e-14 && (!others.length || a.some((v, k) => k !== i && size <= Math.abs(v) * 1e-7 ** Math.abs(k - i))));
+}
+
 /** Copy without the zero coefficients of highest degree. */
 function polyTrim(a) {
   a = a.slice();
-  while (a.length > 1 && Math.abs(a[a.length - 1]) < 1e-14) a.pop();
+  while (a.length > 1 && isRoundingError(a, a.length - 1)) a.pop();
   return a;
 }
 
 /** Number of roots at the origin (index of the first non-zero coefficient). */
 function lowestPower(a) {
   let k = 0;
-  while (k < a.length - 1 && Math.abs(a[k]) < 1e-12) k++;
+  while (k < a.length - 1 && isRoundingError(a.slice(k), 0)) k++;
   return k;
 }
 
-/** Roots of a polynomial, as a list of [real, imaginary], with the Durand-Kerner method. */
+/**
+ * Roots of a polynomial, as a list of [real, imaginary], with the Durand-Kerner method. Complex roots are exact
+ * conjugates, real roots have a zero imaginary part and multiple roots are repeated with the same value.
+ */
 function polyRoots(a) {
   a = polyTrim(a);
   let zeros = 0;                                       // roots at the origin are taken out first
-  while (a.length > 1 && Math.abs(a[0]) < 1e-14) { a.shift(); zeros++; }
+  while (a.length > 1 && isRoundingError(a, 0)) { a.shift(); zeros++; }
   const n = a.length - 1, atOrigin = [];
   for (let k = 0; k < zeros; k++) atOrigin.push([0, 0]);
   if (n < 1) return atOrigin;
   const c = a.map(x => x / a[n]);
   const evaluate = (re, im) => {
-    let pr = 1, pi = 0, sr = 0, si = 0;
-    for (let k = 0; k <= n; k++) {
-      sr += c[k] * pr;
-      si += c[k] * pi;
-      const t = pr * re - pi * im;
-      pi = pr * im + pi * re;
-      pr = t;
+    let sr = 1, si = 0;
+    for (let k = n - 1; k >= 0; k--) {
+      const t = sr * re - si * im + c[k];
+      si = sr * im + si * re;
+      sr = t;
     }
     return [sr, si];
   };
   // initial guesses on a circle that contains all the roots
   let r = [];
-  const radius = 1 + Math.max(...c.slice(0, n).map(Math.abs));
+  const radius = Math.min(1 + Math.max(...c.slice(0, n).map(Math.abs)),
+    2 * Math.max(...c.slice(0, n).map((x, k) => Math.abs(x) ** (1 / (n - k)))));
   for (let k = 0; k < n; k++) {
     const angle = 2 * Math.PI * k / n + 0.4;
     r.push([radius * 0.9 * Math.cos(angle), radius * 0.9 * Math.sin(angle)]);
   }
+  let smallest = Infinity, stalled = 0;                // smallest step until now and iterations without improving it
   for (let iteration = 0; iteration < 800; iteration++) {
-    let largestStep = 0;
+    let largestStep = 0;                               // relative to each root
     r = r.map((ri, k) => {
       const [fr, fi] = evaluate(ri[0], ri[1]);
       let dr = 1, di = 0;                              // product of the distances to the other roots
@@ -624,14 +636,104 @@ function polyRoots(a) {
           dr = t;
         }
       });
-      const den = dr * dr + di * di || 1e-30;
+      const den = dr * dr + di * di || 1e-300;
       const qr = (fr * dr + fi * di) / den, qi = (fi * dr - fr * di) / den;
-      largestStep = Math.max(largestStep, Math.hypot(qr, qi));
+      largestStep = Math.max(largestStep, Math.hypot(qr, qi) / Math.hypot(ri[0], ri[1]));
       return [ri[0] - qr, ri[1] - qi];
     });
-    if (largestStep < 1e-13) break;
+    if (largestStep < 1e-15) break;
+    if (largestStep < smallest) { smallest = largestStep; stalled = 0; }
+    else if (++stalled > 8 && smallest < 1e-2) break;  // only rounding errors are left
   }
-  return atOrigin.concat(r);
+  return atOrigin.concat(cleanRoots(c, r));
+}
+
+/**
+ * Exact conjugates, real roots and multiple roots from the approximate roots r of the monic polynomial c. A root of
+ * multiplicity m is calculated as a group of m close roots, with an error of about 1e-16^(1/m). The roots of a group
+ * are only joined if the polynomial with the joined roots is c, apart from rounding errors: (s+1)(s+1.01) is not touched.
+ */
+function cleanRoots(c, r) {
+  const n = r.length, size = z => Math.hypot(z[0], z[1]);
+  const distance = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  /** The number with 12 digits if the difference is only the last rounding error: 1 instead of 0.9999999999999998. */
+  const tidy = v => {
+    const short = +v.toPrecision(12);
+    return Math.abs(v - short) <= 1e-15 * Math.abs(v) ? short : v;
+  };
+  /** Same roots, in conjugate pairs or real. */
+  const symmetric = roots => {
+    const out = new Array(n), left = new Set(roots.keys());
+    roots.forEach((z, i) => {
+      if (!left.has(i)) return;
+      const mirror = [z[0], -z[1]];
+      let j = i;
+      for (const k of left) if (distance(roots[k], mirror) < distance(roots[j], mirror)) j = k;
+      left.delete(i);
+      left.delete(j);
+      let re = (z[0] + roots[j][0]) / 2, im = j === i ? 0 : (z[1] - roots[j][1]) / 2;
+      if (Math.abs(re) < 1e-14 * Math.abs(im)) re = 0;
+      [re, im] = [re, im].map(tidy);
+      out[i] = [re, im];
+      if (j !== i) out[j] = [re, -im];
+    });
+    return out;
+  };
+  /** Newton's method from z on the derivative of order m - 1, of which a root of multiplicity m is a simple root. */
+  const refine = (z, m) => {
+    let p = c;
+    for (let k = 1; k < m; k++) p = p.slice(1).map((v, i) => v * (i + 1));
+    for (let step = 0; step < 6; step++) {
+      let v = [0, 0], d = [0, 0];                      // value and derivative at z
+      for (let k = p.length - 1; k >= 0; k--) {
+        d = [d[0] * z[0] - d[1] * z[1] + v[0], d[0] * z[1] + d[1] * z[0] + v[1]];
+        v = [v[0] * z[0] - v[1] * z[1] + p[k], v[0] * z[1] + v[1] * z[0]];
+      }
+      const den = d[0] * d[0] + d[1] * d[1];
+      if (!den) break;
+      z = [z[0] - (v[0] * d[0] + v[1] * d[1]) / den, z[1] - (v[1] * d[0] - v[0] * d[1]) / den];
+    }
+    return z;
+  };
+  /** True if the polynomial with these roots is c. */
+  const isExact = roots => {
+    let p = [1], q = [1];                              // q: the same with the moduli, the scale of the rounding errors
+    for (const [re, im] of roots) {
+      if (im < 0) continue;
+      p = polyMul(p, im ? [re * re + im * im, -2 * re, 1] : [-re, 1]);
+      q = polyMul(q, im ? [re * re + im * im, 2 * Math.hypot(re, im), 1] : [Math.abs(re), 1]);
+    }
+    return p.length === c.length && p.every((v, k) => Math.abs(v - c[k]) <= 1e-11 * q[k]);
+  };
+  let previous = '';
+  for (const tolerance of [0.6, 0.3, 0.1, 0.03, 0.01, 3e-3, 1e-3, 1e-4, 1e-5, 1e-6, 1e-7]) {
+    // groups: roots that are close to another root of the group
+    const group = r.map((_, i) => i);
+    let some = false;
+    for (let i = 0; i < n; i++) {
+      for (let j = 0; j < i; j++) {
+        if (distance(r[i], r[j]) > tolerance * size(r[i])) continue;
+        some = true;
+        const from = group[i], to = group[j];
+        group.forEach((g, k) => { if (g === from) group[k] = to; });
+      }
+    }
+    if (!some) break;
+    if (group.join() === previous) continue;
+    previous = group.join();
+    const joined = r.slice();
+    for (const g of new Set(group)) {
+      const members = group.flatMap((v, i) => v === g ? [i] : []), m = members.length;
+      if (m < 2) continue;
+      const mean = [0, 1].map(k => members.reduce((sum, i) => sum + r[i][k], 0) / m);
+      if (Math.abs(mean[1]) < tolerance * size(mean)) mean[1] = 0;
+      const z = refine(mean, m);
+      members.forEach(i => { joined[i] = z; });
+    }
+    const candidate = symmetric(joined);
+    if (isExact(candidate)) return candidate;
+  }
+  return symmetric(r);
 }
 // ---------------------------------------------------------------- shared/js/transfer-function.js
 // A rational function is {n, d}: numerator and denominator polynomials. Needs polynomial.js.
@@ -649,13 +751,15 @@ function rationalPow(x, k) {
 
 /**
  * Read an expression in s, such as '10/(s(0.5s+1))' or '(s+2)^2/(s^2+0.4s+1)', and return {n, d}.
- * The product sign may be omitted and the decimal comma is accepted.
+ * The product sign may be omitted, and the decimal comma and the sign − (U+2212) are accepted.
  * Throws an Error with the translated message (texts eInv, eExp, eInc, ePar, eSym, eEnd, eDen).
  */
 function parseRational(text) {
-  const clean = text.replace(/\s+/g, '').replace(/·/g, '*').replace(/,/g, '.');
+  const signs = text.replace(/·/g, '*').replace(/−/g, '-').replace(/,/g, '.'), clean = signs.replace(/\s+/g, '');
   const tokens = clean.match(/\d*\.?\d+(?:e[-+]?\d+)?|[s()+\-*/^]/gi);
   if (!tokens || tokens.join('') !== clean) throw Error(tr('eInv'));
+  // two numbers without an operator between them, such as 1.2.3 or 2 3, are a typing error
+  if (tokens.some((v, k) => k && /^[\d.]/.test(v) && /^[\d.]/.test(tokens[k - 1])) || /[\d.]\s+[\d.]/.test(signs)) throw Error(tr('eInv'));
   let i = 0;
   const peek = () => tokens[i], next = () => tokens[i++];
   const startsFactor = v => v !== undefined && (/^[\d.]/.test(v) || v === 's' || v === 'S' || v === '(');
@@ -733,9 +837,39 @@ function parseTransferFunction(text, { controller = false } = {}) {
 // Simulation of a transfer function n/d without dead time. Needs polynomial.js.
 
 /**
+ * Exact response of a model to an input that is linear during a time, however fast its poles are: matrix exponential
+ * of the model with the input as two more states (its value and its change). Returns move(x, u0, u1): state at the end
+ * from the state x, with the input going from u0 to u1.
+ */
+function exactStep(model, time) {
+  const N = model.N, size = N + 2;
+  // the states are divided by the powers of a typical pole, so that all the elements have a similar size
+  const scale = Math.max(...model.a.slice(0, N).map((v, i) => Math.abs(v) ** (1 / (N - i))), 1e-300);
+  const M = Array.from({ length: size }, () => new Array(size).fill(0));
+  for (let i = 0; i < N - 1; i++) M[i][i + 1] = scale * time;
+  for (let i = 0; i < N; i++) M[N - 1][i] = -model.a[i] * scale ** (i - N + 1) * time;
+  M[N - 1][N] = scale ** (1 - N) * time;
+  M[N][N + 1] = 1;
+  const times = (P, Q) => P.map(row => Q[0].map((_, j) => row.reduce((sum, v, k) => sum + v * Q[k][j], 0)));
+  const norm = Math.max(...M.map(row => row.reduce((sum, v) => sum + Math.abs(v), 0)));
+  const halvings = Math.max(0, Math.ceil(Math.log2(norm)) + 2);
+  // Taylor series of exp(M / 2^halvings) and as many squares
+  let E = M.map((row, i) => row.map((_, j) => +(i === j))), term = E;
+  for (let k = 1; k <= 14; k++) {
+    term = times(term, M).map(row => row.map(v => v / k / 2 ** halvings));
+    E = E.map((row, i) => row.map((v, j) => v + term[i][j]));
+  }
+  for (let k = 0; k < halvings; k++) E = times(E, E);
+  return (x, u0, u1) => {
+    const z = Array.from(x, (v, i) => v / scale ** i).concat(u0, u1 - u0);
+    return Array.from(x, (_, i) => scale ** i * E[i].reduce((sum, v, j) => sum + v * z[j], 0));
+  };
+}
+
+/**
  * State-space model (controllable canonical form) of n/d, starting at rest.
  * plant.step(u, dt) advances the state with constant input u (4th-order Runge-Kutta);
- * plant.out(plant.x, u) is the output. With checkProper = true an improper n/d throws an Error.
+ * plant.jump(u0, u1, dt) is an exact step with an input that goes from u0 to u1; plant.out(plant.x, u) is the output. With checkProper = true an improper n/d throws an Error.
  */
 function makePlant(n, d, checkProper = false) {
   d = polyTrim(d);
@@ -761,6 +895,10 @@ function makePlant(n, d, checkProper = false) {
       for (let i = 0; i < N; i++) y += c[i] * x[i];
       return y;
     },
+    jump(u0, u1, dt) {                                 // advance dt at once, for poles much faster than dt
+      if (this.jumpTime !== dt) { this.jumpTime = dt; this.move = exactStep(this, dt); }
+      this.x = this.move(this.x, u0, u1);
+    },
     step(u, dt) {
       const x = this.x, f = this.f.bind(this);
       if (!N) return;
@@ -772,18 +910,43 @@ function makePlant(n, d, checkProper = false) {
     }
   };
 }
+// Points of the jω axis where a closed-loop pole may cross it. Needs polynomial.js.
+
+/** Difference a − b of two polynomials, in which the terms that cancel are exactly zero. */
+function polyCancel(a, b, tolerance = 1e-10) {
+  const r = [];
+  for (let i = 0; i < Math.max(a.length, b.length); i++) {
+    const x = a[i] || 0, y = b[i] || 0;
+    r.push(Math.abs(x - y) <= tolerance * (Math.abs(x) + Math.abs(y)) ? 0 : x - y);
+  }
+  return r;
+}
+
+/**
+ * The gain K = −D(jω)/N(jω) of a pole on the jω axis is real where the imaginary part of D(jω)·N(−jω) is zero. That
+ * part is ω·g(ω²): this function returns g, as a polynomial in ω². It is zero ([0]) if K is real on the whole axis,
+ * as with D = s² + 1, whose poles move along it.
+ */
+function axisPolynomial(n, d) {
+  // p(jω) = even(ω²) + jω·odd(ω²)
+  const part = (p, first) => p.filter((_, i) => i % 2 === first).map((v, k) => k % 2 ? -v : v);
+  const times = (a, b) => a.length && b.length ? polyMul(a, b) : [0];
+  const g = polyCancel(times(part(d, 1), part(n, 0)), times(part(d, 0), part(n, 1)));
+  return g.some(v => v) ? g : [0];
+}
 
 /** Exponent k as HTML (nothing for 1). */
 const superscriptTag = k => (k === 1 ? '' : `<sup>${k}</sup>`);
 
+/** Copy without the zero coefficients of highest degree. */
+const dropZeros = p => p.slice(0, Math.max(1, p.length - [...p].reverse().findIndex(c => c)));
+
 /** Real roots of a polynomial. */
 function realRoots(p) {
-  p = polyTrim(p);
+  p = dropZeros(p);
   if (p.length < 2) return [];
-  const sc = Math.max(...p.map(Math.abs));
-  if (sc === 0) return [];
   return polyRoots(p)
-    .filter(([re, im]) => Math.abs(im) < 1e-6 * (1 + Math.abs(re)))
+    .filter(([re, im]) => Math.abs(im) <= 1e-6 * Math.abs(re))
     .map(([re]) => re);
 }
 
@@ -798,18 +961,18 @@ function polyFromRoots(rs) {
   return p;
 }
 
-/** Cancel common factors of a rational function. tol: coefficients below it are zero. */
-function simplify(r, tol) {
-  let n = polyTrim(r.n),
-    d = polyTrim(r.d);
-  if (n.every(c => Math.abs(c) <= tol)) return { n: [0], d: [1] };
+/** Cancel common factors of a rational function. */
+function simplify(r) {
+  if (r.n.every(c => !c)) return { n: [0], d: [1] };
+  let n = dropZeros(r.n),
+    d = dropZeros(r.d);
   if (n.length > 1 && d.length > 1) {
     const rn = polyRoots(n),
       rd = polyRoots(d);
     let cut = false;
     for (let i = rn.length - 1; i >= 0; i--) {
       const j = rd.findIndex(
-        q => Math.hypot(q[0] - rn[i][0], q[1] - rn[i][1]) < 1e-6 * (1 + Math.hypot(rn[i][0], rn[i][1]))
+        q => Math.hypot(q[0] - rn[i][0], q[1] - rn[i][1]) <= 1e-6 * Math.hypot(rn[i][0], rn[i][1])
       );
       if (j >= 0) {
         rn.splice(i, 1);
@@ -828,7 +991,6 @@ function simplify(r, tol) {
   }
   return { n, d };
 }
-let tolerance = 1e-12;
 
 /**
  * rationalZero: The rational function 0.
@@ -837,21 +999,24 @@ let tolerance = 1e-12;
 const rationalZero = () => ({ n: [0], d: [1] }),
   rationalConst = v => ({ n: [v], d: [1] });
 
-/** Difference of rational functions in one variable. */
+/**
+ * Difference of rational functions in one variable. A coefficient is zero if both terms cancel, whatever their size:
+ * the array may have elements of very different sizes.
+ */
 const rationalSub = (a, b) =>
-  simplify({ n: polyAdd(polyMul(a.n, b.d), polyScale(polyMul(b.n, a.d), -1)), d: polyMul(a.d, b.d) }, tolerance);
+  simplify({ n: polyCancel(polyMul(a.n, b.d), polyMul(b.n, a.d), 1e-9), d: polyMul(a.d, b.d) });
 
 /** Product. */
-const rationalProduct = (a, b) => simplify({ n: polyMul(a.n, b.n), d: polyMul(a.d, b.d) }, tolerance);
+const rationalProduct = (a, b) => simplify({ n: polyMul(a.n, b.n), d: polyMul(a.d, b.d) });
 
 /** Quotient. */
-const rationalQuotient = (a, b) => simplify({ n: polyMul(a.n, b.d), d: polyMul(a.d, b.n) }, tolerance);
+const rationalQuotient = (a, b) => simplify({ n: polyMul(a.n, b.d), d: polyMul(a.d, b.n) });
 
 /** Product by a number. */
 const rationalScale = (a, k) => ({ n: polyScale(a.n, k), d: a.d });
 
 /** True if it is zero. */
-const isZero = a => a.n.every(c => Math.abs(c) <= tolerance);
+const isZero = a => a.n.every(c => !c);
 
 /** Value of a rational function at v. */
 const rationalValue = (a, v) => {
@@ -860,10 +1025,7 @@ const rationalValue = (a, v) => {
 };
 
 /** Sign of the first non-zero coefficient. */
-const lowestSign = p => {
-  for (const c of p) if (Math.abs(c) > tolerance) return Math.sign(c);
-  return 0;
-};
+const lowestSign = p => Math.sign(p.find(c => c) || 0);
 
 /** Sign when ε → 0⁺. */
 const signForSmallEpsilon = a => lowestSign(a.n) * lowestSign(a.d);
@@ -974,7 +1136,7 @@ const gcd = (a, b) => {
 function withIntegers(r) {
   const all = r.n.concat(r.d);
   for (let m = 1; m <= 120; m++) {
-    if (all.every(c => Math.abs(c * m - Math.round(c * m)) < 1e-7 * Math.max(1, Math.abs(c * m)))) {
+    if (all.every(c => Math.abs(c * m - Math.round(c * m)) < 1e-7 * Math.abs(c * m) || !c)) {
       let n = r.n.map(c => Math.round(c * m)),
         d = r.d.map(c => Math.round(c * m));
       let g = 0;
@@ -1012,7 +1174,7 @@ function formatRational(r, v, desc) {
 function toFraction(v) {
   for (let q = 1; q <= 60; q++) {
     const p = Math.round(v * q);
-    if (Math.abs(v - p / q) < 1e-9 * Math.max(1, Math.abs(v))) return { p, q, v: p / q };
+    if (Math.abs(v - p / q) <= Math.max(1e-9 * Math.min(1, Math.abs(v)), 1e-13 * Math.abs(v))) return { p, q, v: p / q };
   }
   return null;
 }
@@ -1060,88 +1222,63 @@ function characteristicParts() {
 }
 
 /** Characteristic polynomial for a value of K. */
-const characteristicPolynomial = K => characteristicParts().map(([a, b]) => a + K * b);
-
-/** Hurwitz determinant of order k of a polynomial with ascending coefficients c. */
-function hurwitzDeterminant(c, k) {
-  const N = c.length - 1,
-    a = j => (j >= 0 && j <= N ? c[N - j] : 0),
-    M = [];
-  for (let i = 1; i <= k; i++) {
-    const r = [];
-    for (let j = 1; j <= k; j++) r.push(a(2 * j - i));
-    M.push(r);
-  }
-  let det = 1;
-  for (let i = 0; i < k; i++) {
-    let p = i;
-    for (let r = i + 1; r < k; r++) if (Math.abs(M[r][i]) > Math.abs(M[p][i])) p = r;
-    if (Math.abs(M[p][i]) < 1e-300) return 0;
-    if (p !== i) {
-      [M[p], M[i]] = [M[i], M[p]];
-      det = -det;
-    }
-    det *= M[i][i];
-    for (let r = i + 1; r < k; r++) {
-      const f = M[r][i] / M[i][i];
-      for (let j = i; j < k; j++) M[r][j] -= f * M[i][j];
-    }
-  }
-  return det;
-}
-
-/** Polynomial of degree deg or lower that goes through f(0), ..., f(deg). */
-function interpolate(f, deg) {
-  const xs = [],
-    ys = [];
-  for (let i = 0; i <= deg; i++) {
-    xs.push(i);
-    ys.push(f(i));
-  }
-  let p = [0];
-  for (let i = 0; i <= deg; i++) {
-    let b = [1],
-      den = 1;
-    for (let j = 0; j <= deg; j++)
-      if (j !== i) {
-        b = polyMul(b, [-xs[j], 1]);
-        den *= xs[i] - xs[j];
-      }
-    p = polyAdd(p, polyScale(b, ys[i] / den));
-  }
-  return p.map(c => (Math.abs(c) < 1e-9 * Math.max(1, ...p.map(Math.abs)) ? 0 : c));
-}
-
-/** Largest coefficient in absolute value. */
-const largestCoefficient = c => Math.max(1e-300, ...c.map(Math.abs));
+const characteristicPolynomial = K =>
+  polyCancel(
+    state.G.d,
+    state.G.n.map(b => -K * b),
+    1e-12
+  );
 
 /** Closed-loop poles for a value of K. */
 function closedLoopPoles(K) {
   return polyRoots(characteristicPolynomial(K));
 }
 
+/** Position of a pole: −1 in the left half-plane, 0 on the jω axis and 1 in the right half-plane. */
+const poleSide = ([re, im]) => (Math.abs(re) <= 1e-9 * Math.hypot(re, im) ? 0 : Math.sign(re));
+
 /** True if the closed loop is stable for a value of K. */
 function isStableAt(K) {
-  const c = characteristicPolynomial(K),
-    N = state.G.d.length - 1;
-  if (Math.abs(c[N]) < 1e-12 * largestCoefficient(c)) return false;
-  return polyRoots(c).every(([re, im]) => re < -1e-9 * (1 + Math.hypot(re, im)));
+  const c = characteristicPolynomial(K);
+  return c[c.length - 1] !== 0 && polyRoots(c).every(p => poleSide(p) < 0);
+}
+
+/**
+ * Gains for which some closed-loop pole may change of half-plane: with a pole at s = 0, at infinity or at ±jω. Some of
+ * them do not change the stability.
+ */
+function candidateGains() {
+  const { n, d } = state.G,
+    out = [],
+    order = d.length - 1;
+  if (n[0]) out.push(-d[0] / n[0]);
+  if (n.length > order) out.push(-d[order] / n[order]);
+  const g = axisPolynomial(n, d);
+  let points = realRoots(g)
+    .filter(u => u > 0)
+    .map(u => [0, Math.sqrt(u)]);
+  if (g.every(v => !v)) {
+    // the poles move along the jω axis: they enter and leave it at breakaway points
+    const slope = p => p.slice(1).map((v, i) => v * (i + 1)),
+      times = (a, b) => (a.length && b.length ? polyMul(a, b) : [0]);
+    points = polyRoots(polyCancel(times(slope(d), n), times(d, slope(n)))).filter(p => p[1] > 0 && poleSide(p) === 0);
+  }
+  for (const [, w] of points) {
+    const value = p => [0, 1].map(k => p.reduce((sum, v, i) => (i % 2 === k ? sum + v * (i & 2 ? -1 : 1) * w ** i : sum), 0)),
+      [a, b] = value(d),
+      [c, e] = value(n),
+      size = c * c + e * e;
+    if (size) out.push(-(a * c + b * e) / size);
+  }
+  return out.filter(Number.isFinite);
 }
 
 /** Intervals iv of K with a stable closed loop, critical gains crit and all the candidate limits B. */
 function stableIntervals() {
-  const P = characteristicParts(),
-    N = P.length - 1;
-  const aN = [P[N][0], P[N][1]],
-    a0 = [P[0][0], P[0][1]];
-  const dH = N >= 2 ? interpolate(K => hurwitzDeterminant(characteristicPolynomial(K), N - 1), N - 1) : [1];
-  let B = [...realRoots(aN), ...realRoots(a0), ...realRoots(dH)]
-    .map(v => {
-      const f = toFraction(v);
-      return f ? f.v : v;
-    })
+  let B = candidateGains()
+    .map(v => (v ? snapToFraction(v) : 0))
     .sort((x, y) => x - y);
-  B = B.filter((v, i) => i === 0 || Math.abs(v - B[i - 1]) > 1e-9 * (1 + Math.abs(v)));
+  B = B.filter((v, i) => i === 0 || Math.abs(v - B[i - 1]) > 1e-8 * Math.max(Math.abs(v), Math.abs(B[i - 1])));
   const iv = [];
   if (!B.length) {
     if (isStableAt(0)) iv.push([-Infinity, Infinity]);
@@ -1398,7 +1535,8 @@ function stepResponse(K, T) {
     h = dt / sub;
   const out = [[0, pl.out(pl.x, 1)]];
   for (let k = 1; k <= M; k++) {
-    for (let j = 0; j < sub; j++) pl.step(1, h);
+    if (sub > 50) pl.jump(1, 1, dt);
+    else for (let j = 0; j < sub; j++) pl.step(1, h);
     const y = pl.out(pl.x, 1);
     out.push([k * dt, y]);
     if (!Number.isFinite(y) || Math.abs(y) > 1e8) break;
@@ -1537,7 +1675,7 @@ function drawStep(stable, marg) {
 function update() {
   const K = state.K;
   let c = characteristicPolynomial(K);
-  while (c.length > 2 && Math.abs(c[c.length - 1]) < 1e-12 * largestCoefficient(c)) c.pop();
+  while (c.length > 2 && !c[c.length - 1]) c.pop();
   const N = c.length - 1;
   // characteristic equation with K
   const P = characteristicParts();
@@ -1553,13 +1691,8 @@ function update() {
     terms.push(i === 0 ? co : (co === '1' ? '' : co === '−1' ? '−' : co) + 's' + superscriptTag(i));
   }
   $('ce').innerHTML = `1 + K·G(s) = 0 &nbsp;⇒&nbsp; ${terms.join(' + ').replace(/\+ −/g, '− ')} = 0`;
-  $('cek').innerHTML = `K = ${formatNumberText(K)}: &nbsp;${formatPolynomial(
-    c.map(v => (Math.abs(v) < 1e-12 * largestCoefficient(c) ? 0 : v)),
-    's',
-    true
-  )} = 0`;
+  $('cek').innerHTML = `K = ${formatNumberText(K)}: &nbsp;${formatPolynomial(c, 's', true)} = 0`;
   // numerical array
-  tolerance = 1e-9 * largestCoefficient(c);
   const Tn = routhArray(c.slice().reverse().map(rationalConst), true);
   const tn = arrayHtml(Tn, 'n');
   $('tnT').innerHTML = tr('tnT') + formatNumberText(K);
@@ -1575,31 +1708,35 @@ function update() {
       });
       for (let p = 0; p < A.length; p++) A[p] = A[p] || 0;
       for (const [re, im] of polyRoots(A))
-        if (Math.abs(re) < 1e-6 * (1 + Math.abs(im)) && im >= -1e-9) jw.push(Math.abs(im));
+        if (Math.abs(re) <= 1e-6 * Math.abs(im) && im >= 0) jw.push(im);
     }
   });
-  jw = jw.filter((v, i) => jw.findIndex(u => Math.abs(u - v) < 1e-6 * (1 + v)) === i);
+  jw = jw.filter((v, i) => jw.findIndex(u => Math.abs(u - v) <= 1e-6 * v) === i);
   let note = specialCaseNotes(Tn, 'n');
   const ch = tn.changes;
   note += `<p class="note">${ch === 0 ? tr('ch0') : ch === 1 ? tr('ch1') : tr('chN').replace(/\{n\}/g, ch)}</p>`;
   $('tnN').innerHTML = note;
+  // the verdict is that of the poles shown; the array gives the same one, except for rounding errors
+  const rs = closedLoopPoles(K),
+    unstable = rs.some(p => poleSide(p) > 0),
+    marginal = !unstable && rs.some(p => poleSide(p) === 0);
+  if (marginal && !jw.length) jw = rs.filter(p => poleSide(p) === 0 && p[1] >= 0).map(([, im]) => im);
   const vd = $('vd');
-  if (ch > 0) {
+  if (unstable) {
     vd.className = 'verd un';
     vd.textContent = tr('vUn');
-  } else if (jw.length) {
+  } else if (marginal) {
     vd.className = 'verd cr';
     vd.textContent = tr('vCr');
   } else {
     vd.className = 'verd st';
     vd.textContent = tr('vSt');
   }
-  drawStep(ch === 0 && !jw.length, ch === 0 && jw.length > 0);
+  drawStep(!unstable && !marginal, marginal);
   $('vn').innerHTML = jw.length
     ? tr('jw') + jw.map(w => (w < 1e-9 ? 's = 0' : `±j${formatNumberText(w)}`)).join(', ')
     : '';
   // poles
-  const rs = closedLoopPoles(K);
   drawPoles(rs);
   const shown = [];
   for (const r of rs) {
@@ -1613,9 +1750,8 @@ function update() {
 function updateSymbolic() {
   const P = characteristicParts(),
     N = P.length - 1;
-  tolerance = 1e-9 * Math.max(1, ...P.flat().map(Math.abs));
   const c = [];
-  for (let i = N; i >= 0; i--) c.push(simplify({ n: [P[i][0], P[i][1]], d: [1] }, tolerance));
+  for (let i = N; i >= 0; i--) c.push(simplify({ n: [P[i][0], P[i][1]], d: [1] }));
   const T = routhArray(c, false);
   $('ts').innerHTML = arrayHtml(T, 's').h;
   let o = specialCaseNotes(T, 's');
@@ -1643,7 +1779,7 @@ function updateSymbolic() {
     ? analysis.crit
         .map(v => {
           const rs = closedLoopPoles(v).filter(
-            ([re, im]) => Math.abs(re) < 1e-5 * (1 + Math.hypot(re, im)) && im >= -1e-9
+            ([re, im]) => Math.abs(re) <= 1e-5 * Math.hypot(re, im) && im >= -1e-9
           );
           const ws = [...new Set(rs.map(([, im]) => +Math.abs(im).toPrecision(6)))];
           const desc = ws.map(w => (w < 1e-6 ? tr('pole0') : `ω = ${formatNumberText(w)} rad/s`)).join(', ');
@@ -1733,9 +1869,10 @@ redrawOnResize([$('cp'), $('cy')], () => state.G && update());
    * Each part is {h: HTML, tall: has a fraction, group: content of a pair of parentheses}.
    */
   function formulaHtml(text) {
-    var clean = text.replace(/\s+/g, '').replace(/·/g, '*').replace(/,/g, '.');
+    var signs = text.replace(/·/g, '*').replace(/−/g, '-').replace(/,/g, '.'), clean = signs.replace(/\s+/g, '');
     var tokens = clean.match(/\d*\.?\d+(?:e[-+]?\d+)?|[s()+\-*/^]/gi);
-    if (!tokens || tokens.join('') !== clean) return null;
+    if (!tokens || tokens.join('') !== clean || /[\d.]\s+[\d.]/.test(signs)) return null;
+    if (tokens.some(function (v, k) { return k && /^[\d.]/.test(v) && /^[\d.]/.test(tokens[k - 1]); })) return null;
     var i = 0;
     function startsFactor(v) { return v !== undefined && /^[\d.s(]/i.test(v); }
 
@@ -2786,9 +2923,9 @@ return {QRCode:req('index'),EC:req('QRErrorCorrectLevel')}})();
     return values;
   }
 
-  // Changes made by an example, a process or a new G(s) in the other controls. The first listener runs
+  // Changes made by an example, a process, a view or a new G(s) in the other controls. The first listener runs
   // before those of the tool and the second one after them.
-  const setsOthers = event => event.type === 'click' ? !!event.target.closest('#ej button, #cAp')
+  const setsOthers = event => event.type === 'click' ? !!event.target.closest('#ej button, #cAp, #views button')
     : event.target.tagName === 'SELECT' || isText(event.target);
   let before = null;
   for (const type of ['change', 'click']) {
